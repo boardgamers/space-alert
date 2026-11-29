@@ -264,7 +264,10 @@ export function effectDescription(e, locale, threat = null) {
       text = `${t("text.drain")} ${e.amount ?? t("text.all_energy")} · ${w(e.system)}${e.zones ? " · " + w(e.zones) : ""}`;
       break;
     case "move":
-      text = `${t("text.move")} ${w(e.direction)}`;
+      text =
+        e.direction === "lift"
+          ? t("text.change_deck_lift")
+          : `${t("text.move")} ${w(e.direction)}`;
       break;
     case "drain-or-damage":
       text = t("text.drain_1_reactor_energy_or_deal_1_damage");

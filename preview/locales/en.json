@@ -433,6 +433,7 @@
   "text.drain": "Drain",
   "text.all_energy": "all energy",
   "text.move": "Move",
+  "text.change_deck_lift": "Change deck (use gravolift)",
   "text.drain_1_reactor_energy_or_deal_1_damage": "Drain 1 reactor energy, or deal 1 damage if it is empty.",
   "text.knock_out_crew": "Knock out crew",
   "text.delay_crew": "Delay crew",

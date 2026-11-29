@@ -433,6 +433,7 @@
   "text.drain": "Retire",
   "text.all_energy": "toute l’énergie",
   "text.move": "Se déplace",
+  "text.change_deck_lift": "Change de pont (ascenseur)",
   "text.drain_1_reactor_energy_or_deal_1_damage": "Retire 1 énergie du réacteur, ou inflige 1 dégât s’il est vide.",
   "text.knock_out_crew": "Assomme les équipiers",
   "text.delay_crew": "Retarde les équipiers",

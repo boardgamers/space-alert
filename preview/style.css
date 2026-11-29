@@ -3546,16 +3546,22 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
 }
 .approach-track .track .mark-effect {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
 }
 .approach-track .track .mark-effect .pictogram {
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
+}
+.approach-track .track .mark-effect.icon-only .pictogram {
+  width: 16px;
+  height: 16px;
 }
 .approach-track .track .mark-effect b {
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 800;
   line-height: 1;
 }
 .approach-track .track .current {

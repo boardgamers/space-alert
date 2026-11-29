@@ -539,10 +539,11 @@ export function mountConsole(root, host = null) {
         locale,
       )
         .map((text) => `<p class="trait">${esc(text)}</p>`)
-        .join("")}${Object.entries(th.effects)
+        .join(""        )}${Object.entries(th.effects)
+        .filter(([, es]) => es.length)
         .map(
           ([mark, es]) =>
-            `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, th))).join(" · ") || "-"}</p>`,
+            `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, th))).join(" · ")}</p>`,
         )
         .join(
           "",
@@ -927,15 +928,16 @@ export function mountConsole(root, host = null) {
         const spaceInfo = external
           ? t("app.distance_range", { space: n, range })
           : `${t("app.space")} ${n}`;
-        const markInfo = mark
-          ? `${mark}: ${effects.map((effect) => effectDescription(effect, locale, th)).join(" · ") || t("app.no_effect")}`
-          : "";
+        const markInfo =
+          mark && effects.length
+            ? `${mark}: ${effects.map((effect) => effectDescription(effect, locale, th)).join(" · ")}`
+            : "";
         const phaseNote = group?.phasedOut ? ` · ${t("app.phased_out")}` : "";
         const description = `${spaceInfo}${markInfo ? ` · ${markInfo}` : ""}${group ? ` · ${turnLabel(group.turn)}${phaseNote}` : ""}`;
         const current = !pending && th.positionOnTrack === n;
         const rangeDivider = external && (n === 11 || n === 6);
         const showNum = n === track.length || n === 10 || n === 5 || n === 1;
-        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${mark ? "has-mark" : ""} ${appearance ? "mark effect-mark" : ""} ${rangeDivider ? "range-divider" : ""} ${group?.phasedOut ? "phased-out" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${mark ? `<i class="mark-letter" aria-hidden="true">${mark}</i>` : showNum ? `<i class="space-num" aria-hidden="true">${n}</i>` : ""}${appearance ? `<span class="mark-effect">${pictogram(appearance.icon)}<b>${esc(appearance.value)}</b></span>` : ""}${current ? '<i class="threat-token" aria-hidden="true"></i>' : ""}</span>`;
+        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${appearance ? "mark effect-mark" : ""} ${rangeDivider ? "range-divider" : ""} ${group?.phasedOut ? "phased-out" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${appearance ? `<span class="mark-effect ${appearance.value ? "" : "icon-only"}">${pictogram(appearance.icon)}${appearance.value ? `<b>${esc(appearance.value)}</b>` : ""}</span>` : showNum ? `<i class="space-num" aria-hidden="true">${n}</i>` : ""}${current ? '<i class="threat-token" aria-hidden="true"></i>' : ""}</span>`;
       })
       .join(
         "",
