@@ -59,6 +59,7 @@ export const LESSONS = [
       "lesson.specializations.instruction.1",
     ],
     {
+      threat: "E1-07", turn: 1,
       specializations: [
         { name: "rocketeer", level: 3 },
         { name: "data-analyst", level: 1 },
@@ -134,7 +135,7 @@ export function createLesson(id, now, { timing = false } = {}) {
   s.game.tracks = Object.fromEntries(
     ["red", "white", "blue", "internal"].map((z) => [
       z,
-      structuredClone(TRACKS[6]),
+      structuredClone(TRACKS[id === "specializations" ? 2 : 6]),
     ]),
   );
   // Teach ordinary refueling before introducing heroic overflow bonuses.

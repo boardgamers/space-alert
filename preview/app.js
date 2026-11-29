@@ -529,7 +529,12 @@ export function mountConsole(root, host = null) {
           : internalZones.length === 1
             ? internalZones[0]
             : null;
-      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
+      const traitTag = th.phasing
+        ? `<span class="threat-trait-pill phasing" title="${esc(t("text.alternates_visible_phased_out_while_phased_out_cannot"))}">${esc(t("app.phasing_badge"))}</span>`
+        : th.stealth && !th.flags?.includes("revealed")
+          ? `<span class="threat-trait-pill stealth" title="${esc(t("text.cannot_be_targeted_until_x_reveals_it"))}">${esc(t("app.stealth_badge"))}</span>`
+          : "";
+      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${traitTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
         th,
         locale,
       )
@@ -590,14 +595,13 @@ export function mountConsole(root, host = null) {
       );
     }
     const announcements = view.log.filter((x) => x.type === "announcement");
-    $("#latest").textContent =
-      view.stage === "resolution"
-        ? t("app.programming_complete_resolving_actions")
-        : view.stage === "cancelled"
-          ? t("app.launch_cancelled_not_everyone_confirmed_within_two_minutes")
-          : announcements.length
-            ? announcement(announcements.at(-1).event)
-            : t("app.everyone_confirms_their_presence_before_launch");
+    $("#latest").textContent = view.tutorial
+      ? ""
+      : view.stage === "cancelled"
+        ? t("app.launch_cancelled_not_everyone_confirmed_within_two_minutes")
+        : view.stage === "programming" && announcements.length
+          ? announcement(announcements.at(-1).event)
+          : "";
     $("#program-crew").innerHTML = Array.from(
       { length: view.crewSize },
       (_, i) =>
@@ -634,7 +638,7 @@ export function mountConsole(root, host = null) {
           phaseFor(slot.turn) >= ownPhase;
         const destination = route[slot.turn - 1];
         const routeDescription = destination
-          ? `${t("route.planned", { turn: slot.turn, room: stationLabel(destination, locale) })}. ${t("route.assumption")}`
+          ? stationLabel(destination, locale)
           : "";
         const description = `${t("app.turn")} ${slot.turn} · ${slot.cards.map((c) => (c.sides ? c.sides[c.side].map(label).join(" → ") : c.category === "movement" ? t("app.movement") : t("app.action"))).join(" + ") || t("app.empty")}`;
         return `<button class="slot ${slot.cards.length ? "filled" : "empty"} ${slot.turn === activeTurn ? "current" : ""} ${phaseFor(slot.turn) < ownPhase ? "locked" : ""} ${phaseFor(slot.turn) > ownPhase ? "future" : ""}" data-turn="${slot.turn}" ${slot.turn === activeTurn ? 'aria-current="step"' : ""} ${editable ? "" : "disabled"} title="${esc(description + (routeDescription ? " · " + routeDescription : ""))}" aria-label="${esc(description + (routeDescription ? " · " + routeDescription : ""))}">${firstShot && slot.turn === 2 ? `<span class="slot-arrival" title="${t("app.target_arrives_before_this_shot")}">${pictogram("down")}${t("app.arrival")}</span>` : ""}<span class="turn">${slot.turn} ${phaseFor(slot.turn) < ownPhase ? pictogram("lock") : ""}</span><span class="action">${slot.cards.map((c) => (c.sides ? c.sides[c.side].map(icon).join(" ") : pictogram(c.category === "movement" ? "move" : "cards"))).join(" + ") || pictogram("wait")}</span>${slot.cards.length && destination ? `<span class="planned-location" aria-hidden="true">${shipLocator([destination])}</span>` : ""}</button>`;
@@ -923,15 +927,16 @@ export function mountConsole(root, host = null) {
         const markInfo = mark
           ? `${mark}: ${effects.map((effect) => effectDescription(effect, locale, th)).join(" · ") || t("app.no_effect")}`
           : "";
-        const description = `${spaceInfo}${markInfo ? ` · ${markInfo}` : ""}${group ? ` · ${turnLabel(group.turn)} · ${projection}` : ""}`;
+        const phaseNote = group?.phasedOut ? ` · ${t("app.phased_out")}` : "";
+        const description = `${spaceInfo}${markInfo ? ` · ${markInfo}` : ""}${group ? ` · ${turnLabel(group.turn)}${phaseNote}` : ""}`;
         const current = !pending && th.positionOnTrack === n;
         const rangeDivider = external && (n === 11 || n === 6);
         const showNum = n === track.length || n === 10 || n === 5 || n === 1;
-        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${mark ? "has-mark" : ""} ${appearance ? "mark effect-mark" : ""} ${rangeDivider ? "range-divider" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${mark ? `<i class="mark-letter" aria-hidden="true">${mark}</i>` : showNum ? `<i class="space-num" aria-hidden="true">${n}</i>` : ""}${appearance ? `<span class="mark-effect">${pictogram(appearance.icon)}<b>${esc(appearance.value)}</b></span>` : ""}${current ? '<i class="threat-token" aria-hidden="true"></i>' : ""}</span>`;
+        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${mark ? "has-mark" : ""} ${appearance ? "mark effect-mark" : ""} ${rangeDivider ? "range-divider" : ""} ${group?.phasedOut ? "phased-out" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${mark ? `<i class="mark-letter" aria-hidden="true">${mark}</i>` : showNum ? `<i class="space-num" aria-hidden="true">${n}</i>` : ""}${appearance ? `<span class="mark-effect">${pictogram(appearance.icon)}<b>${esc(appearance.value)}</b></span>` : ""}${current ? '<i class="threat-token" aria-hidden="true"></i>' : ""}</span>`;
       })
       .join(
         "",
-      )}</div>${groups.length ? `<div class="track-turns" aria-label="${esc(projection)}"><small title="${esc(projection)}">${t("app.turn")}</small>${groups.map((group, i) => `<span class="forecast-tone-${i % 2}" style="grid-column:${track.length - group.positions[0] + 1} / span ${group.positions.length}" title="${esc(`${turnLabel(group.turn)} · ${group.positions.length} ${t("app.spaces")} · ${projection}`)}" aria-label="${esc(`${turnLabel(group.turn)} · ${projection}`)}">${group.turn === finalTurn ? pictogram("ship") : group.turn}</span>`).join("")}</div>` : ""}</div>${pictogram("ship")}</div>`;
+      )}</div>${groups.length ? `<div class="track-turns" aria-label="${esc(projection)}"><small title="${esc(projection)}">${t("app.turn")}</small>${groups.map((group, i) => { const tip = `${turnLabel(group.turn)} · ${group.positions.length} ${t("app.spaces")}${group.phasedOut ? ` · ${t("app.phased_out")}` : ""}`; return `<span class="forecast-tone-${i % 2} ${group.phasedOut ? "phased-out" : ""}" style="grid-column:${track.length - group.positions[0] + 1} / span ${group.positions.length}" title="${esc(tip)}" aria-label="${esc(tip)}">${group.turn === finalTurn ? pictogram("ship") : group.turn}</span>`; }).join("")}</div>` : ""}</div>${pictogram("ship")}</div>`;
   }
   function logText(e) {
     return eventDescription(
@@ -1186,8 +1191,9 @@ export function mountConsole(root, host = null) {
       $("#connection").textContent = t("app.reconnecting");
     }
   }
+  let nextAutoAt = 0;
   intervals.push(setInterval(() => {
-    if (!autoMode || pending || effects.busy() || root.ownerDocument.hidden) return;
+    if (!autoMode || pending || performance.now() < nextAutoAt || effects.busy() || root.ownerDocument.hidden) return;
     const res = view?.game?.resolution;
     if (seat !== 0 || view?.stage !== "resolution" || res?.outcome || replayFrame !== null) {
       autoMode = null;
@@ -1203,6 +1209,7 @@ export function mountConsole(root, host = null) {
       try {
         await command("resolve");
         const nextRes = view?.game?.resolution;
+        nextAutoAt = performance.now() + (nextRes?.step === "damage" ? 160 : 380);
         if (autoMode === "turn" && (nextRes?.step === "appear" || nextRes?.outcome)) {
           autoMode = null;
           rerender();
@@ -1213,7 +1220,7 @@ export function mountConsole(root, host = null) {
         throw error;
       }
     });
-  }, 450));
+  }, 100));
   function rerender() {
     if (view) render(view, true);
   }

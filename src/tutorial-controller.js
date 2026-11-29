@@ -55,7 +55,7 @@ export async function createLessonTutorial(
   return createTutorial({
     game: "space-alert",
     id,
-    version: lesson.basics ? 4 : id === "energy" || id === "repairs" ? 3 : 2,
+    version: lesson.basics ? 4 : ["energy", "repairs", "specializations"].includes(id) ? 3 : 2,
     storage,
     onProgress,
     initialState: () => createLesson(id, 1000, { timing: lesson.basics }),
@@ -114,7 +114,7 @@ export async function createLessonTutorial(
         if (state.stage !== "programming") throw Error("Planning has ended");
         // Record the objective-based ending in new histories. Older saved
         // full-mission runs remain replayable without losing completed progress.
-        state.tutorial.stopAtTarget = id === "first-shot";
+        state.tutorial.stopAtTarget = id === "first-shot" || id === "specializations";
         if (lesson.basics || lesson.phaseLesson) {
           const result = submit(
             state,
@@ -233,7 +233,9 @@ export async function createLessonTutorial(
             id: "execute",
             title: t("basics.run_the_turns"),
             text: (state) =>
-              id === "energy" && completedTurns(state) >= 4 && !energyObjective(state).complete
+              id === "specializations" && completedTurns(state) >= 2 && !state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
+                ? t("lesson.specializations.retry")
+                : id === "energy" && completedTurns(state) >= 4 && !energyObjective(state).complete
                 ? t("lesson.energy.retry", { count: energyObjective(state).shots })
                 : id === "repairs" && !!state.game.resolution?.outcome && !repairsObjective(state).complete
                   ? t("lesson.repairs.retry", { count: repairsObjective(state).repairs })
@@ -251,6 +253,8 @@ export async function createLessonTutorial(
                   ? completedTurns(state) >= 4 && energyObjective(state).complete
                   : id === "repairs"
                     ? repairsObjective(state).complete
+                    : id === "specializations"
+                      ? !!state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
                     : id === "first-shot" && state.tutorial.stopAtTarget
                       ? state.game.resolution.threats.some(
                           (threat) =>

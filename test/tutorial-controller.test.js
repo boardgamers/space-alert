@@ -149,7 +149,10 @@ test("BGS chapter metadata accepts the progress version emitted by every tutoria
   const info = JSON.parse(
     await readFile(new URL("../bgs/gameinfo.json", import.meta.url)),
   );
+  const sectionIds = new Set(info.version.tutorial.sections.map(section => section.id));
+  assert.deepEqual([...sectionIds], ['flight-school', 'expansion-threats', 'specialists']);
   for (const chapter of info.version.tutorial.chapters) {
+    assert.ok(sectionIds.has(chapter.section), `missing section for ${chapter.id}`);
     let progress;
     const tutorial = await createLessonTutorial(chapter.id, {
       onProgress: (value) => {
@@ -185,6 +188,12 @@ test("every chapter can plan, execute, complete, and replay through native contr
       await place(tutorial, 2, 'B');
       await place(tutorial, 3, 'B');
       await place(tutorial, 4, 'B');
+    } else if (lesson.id === 'specializations') {
+      const s = tutorial.snapshot.state;
+      const card = s.game.androidCards.find(id => s.game.cards[id].sides[0]?.[0] === 'special:rocketeer:basic');
+      assert.ok(card, 'basic Rocketeer card in the hand');
+      assert.equal(await tutorial.play({ type: 'program', crew: 0, turn: 1,
+        slotVersion: s.game.slotVersions[0][0], cards: [{ id: card, side: 0 }] }), true);
     }
     while (tutorial.snapshot.state.stage === "programming")
       assert.equal(
@@ -207,6 +216,32 @@ test("every chapter can plan, execute, complete, and replay through native contr
     assert.equal(completedTurns(tutorial.snapshot.state), 0, lesson.id);
     tutorial.destroy();
   }
+});
+
+test('Rocketeer lesson requires a rocket hit on the next turn, not merely running out the clock', async () => {
+  const noRocket = await createLessonTutorial('specializations');
+  await noRocket.continue();
+  await noRocket.play({ type: 'practice-run' });
+  for (let i = 0; i < 70 && !noRocket.snapshot.state.game.resolution.outcome; i++)
+    await noRocket.play({ type: 'resolve' });
+  assert.equal(noRocket.snapshot.completed, false);
+  assert.match(noRocket.snapshot.text, /rocket missed/);
+  noRocket.destroy();
+
+  const success = await createLessonTutorial('specializations');
+  await success.continue();
+  const s = success.snapshot.state;
+  const id = s.game.androidCards.find(id => s.game.cards[id].sides[0]?.[0] === 'special:rocketeer:basic');
+  await success.play({ type: 'program', crew: 0, turn: 1, slotVersion: s.game.slotVersions[0][0], cards: [{ id, side: 0 }] });
+  await success.play({ type: 'practice-run' });
+  for (let i = 0; i < 15 && !success.snapshot.completed; i++)
+    await success.play({ type: 'resolve' });
+  assert.equal(success.snapshot.completed, true);
+  const log = success.snapshot.state.game.resolution.log;
+  assert.ok(log.some(e => e.turn === 1 && e.type === 'rocket-launched'));
+  assert.ok(log.some(e => e.turn === 2 && e.type === 'threat-hit' && e.weapons.includes('rocket') && e.damage > 0));
+  assert.equal(success.snapshot.state.game.resolution.ship.crew[0].station, 'white-upper');
+  success.destroy();
 });
 
 test('repairs tutorial requires eliminating Hacked Shields, not wrong actions', async () => {

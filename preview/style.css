@@ -2583,8 +2583,9 @@ input:not([type="checkbox"]):not([type="range"]) {
   .native-tutorial.learning-basics .flight-layout { grid-template-columns: 1fr; gap: 20px; }
 }
 
-/* Native tutorials own their action bar via .lesson-program-controls; never duplicate #controls. */
-.native-tutorial #controls { display: none !important; }
+/* Native tutorials own their action bar via .lesson-program-controls; never duplicate #controls or show mission ticker #latest. */
+.native-tutorial #controls,
+.native-tutorial #latest { display: none !important; }
 
 .native-tutorial .native-guide-top { justify-content: flex-end; }
 .native-tutorial[data-tutorial-step="0"] #lesson-guide,
@@ -2779,7 +2780,19 @@ input:not([type="checkbox"]):not([type="range"]) {
   background: #ffad70;
   box-shadow: 0 0 4px #ffad7055;
 }
+.specialization-discovery h2 { display: flex; align-items: center; gap: 8px; }
+.specialization-discovery h2 .pictogram { width: 24px; height: 24px; flex: none; }
+.specialization-demo-abilities { display: grid; gap: 10px; }
+.specialization-demo-abilities > div { border: 1px solid var(--m-border, #405363); border-radius: 8px; padding: 10px; }
+.specialization-demo-abilities b { color: #e6c37c; }
+.specialization-demo-abilities p { margin: 5px 0 0; }
+.specialization-demo-progress { font-variant-numeric: tabular-nums; }
+.specialization-picker { display: flex; gap: 5px; overflow-x: auto; padding: 8px 2px; scrollbar-width: thin; }
+.specialization-picker button { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; padding: 5px 8px; border: 1px solid #405363; border-radius: 6px; font-size: 12px; }
+.specialization-picker button.active { border-color: #e6c37c; color: #ffe3a6; }
+.specialization-picker .pictogram { width: 16px; height: 16px; }
 .rocket-pip.empty {
+  padding: 0;
   border-style: dashed;
   border-color: #4f6a7c;
   background: transparent;
@@ -2857,12 +2870,17 @@ input:not([type="checkbox"]):not([type="range"]) {
 }
 .crew-pawn .bot-carry .pictogram { width: 13px; height: 13px; }
 
-/* Active interceptors flying in space right above the left/red hangar */
+/* Active interceptors flying in space right above the left/red hangar (no layout shift) */
+.ship-vessel { position: relative; }
 .interceptor-space {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  z-index: 6;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 6px;
+  pointer-events: none;
 }
 .space-pilot {
   display: inline-flex;
@@ -2880,15 +2898,8 @@ input:not([type="checkbox"]):not([type="range"]) {
 }
 .space-ship { display: inline-flex; }
 .space-ship .equipment-art { width: 28px; height: 28px; }
-@media (prefers-reduced-motion: no-preference) {
-  .space-pilot:not(.out) .space-ship {
-    animation: interceptor-hover 2.2s ease-in-out infinite;
-  }
-  @keyframes interceptor-hover {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2.5px); }
-  }
-}
+/* The ship rerenders every resolution substep; animating here restarts the
+   hover motion on each substep and makes a continuously launched pilot blink. */
 .space-pilot-crew {
   display: inline-flex;
   align-items: center;
@@ -3048,7 +3059,7 @@ input:not([type="checkbox"]):not([type="range"]) {
 .resolution-effects > span { position: absolute; pointer-events: none; }
 .resolution-effects .fx-pawn { z-index: 2; margin: 0; filter: drop-shadow(0 0 8px #91e7ed90); }
 .fx-beam { width: 0; height: 0; transform-origin: 0 0; }
-.fx-beam i { position: absolute; right: 0; top: -2px; width: 46px; height: 4px; border-radius: 50%; background: linear-gradient(90deg,transparent,var(--fx-color),#fff); box-shadow: 0 0 9px var(--fx-color); }
+.fx-beam i { position: absolute; left: 0; top: -2px; width: 46px; height: 4px; border-radius: 50%; transform-origin: 0 50%; background: linear-gradient(90deg,transparent,var(--fx-color),#fff); box-shadow: 0 0 9px var(--fx-color); }
 .fx-pulse i { width: 24px; height: 24px; top: -12px; border: 2px solid var(--fx-color); background: #8eeaff40; border-radius: 50%; }
 .fx-rocket i,.fx-impact i { width: 20px; height: 10px; top: -5px; }
 .fx-ring { width: 52px; height: 52px; border: 2px solid var(--fx-color); border-radius: 50%; box-shadow: inset 0 0 20px var(--fx-color),0 0 12px var(--fx-color); }
@@ -3505,6 +3516,60 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
 .approach-track .track .current .mark-letter,
 .approach-track .track .current .space-num {
   color: #13202c;
+}
+.approach-track .track .phased-out,
+.track-turns .phased-out {
+  opacity: 0.42;
+  outline: 1px dashed #b99cff;
+  outline-offset: -1px;
+}
+.threat-trait-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.threat-trait-pill.phasing {
+  background: #231b3d;
+  border: 1px solid #9c82e8;
+  color: #d5c7ff;
+}
+.threat-trait-pill.stealth {
+  background: #1a2736;
+  border: 1px solid #6c89a0;
+  color: #bfd6e6;
+}
+.phased-threat > .equipment-art {
+  opacity: 0.28;
+  filter: hue-rotate(20deg) saturate(0.5);
+}
+.stealth-threat > .equipment-art {
+  opacity: 0.35;
+  filter: saturate(0.25);
+}
+.threat-state-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+}
+.threat-state-badge.phased {
+  background: #1d1536eb;
+  border: 1px dashed #b99cff;
+  color: #e2d8ff;
+}
+.threat-state-badge.stealth {
+  background: #0d1c29eb;
+  border: 1px dashed #7f9fb5;
+  color: #d0e3f0;
 }
 .approach-track .track .threat-token {
   position: absolute;

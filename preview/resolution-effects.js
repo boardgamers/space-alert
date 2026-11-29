@@ -75,11 +75,18 @@ export function createResolutionEffects(root, cue) {
   const threat = id => q(`[data-threat="${id}"] .threat-portrait`);
   const room = station => q(`[data-station="${station}"]`);
   const weapon = station => q(`[data-inspect="system-${station}-A"] > .equipment-art`) ?? room(station);
+  const launcher = () => q('[data-inspect="system-blue-lower-C"] > .equipment-art') ?? room('blue-lower');
   const art = element => element?.querySelector(":scope > .equipment-art") ?? element;
   function point(element) {
     if (!element?.getClientRects().length) return null;
     const r = element.getBoundingClientRect(), base = layer.getBoundingClientRect();
     return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top, width: r.width, height: r.height };
+  }
+  function muzzle(station) {
+    const element = weapon(station);
+    if (!element?.getClientRects().length) return null;
+    const r = element.getBoundingClientRect(), base = layer.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - base.left, y: r.top + 3 - base.top, width: r.width, height: r.height };
   }
   function later(callback, ms) {
     const id = win.setTimeout(() => { timers.delete(id); callback(); }, ms);
@@ -136,20 +143,22 @@ export function createResolutionEffects(root, cue) {
       later(() => spark.remove(), 750);
     }
   }
-  function flash(element, color) {
+  function flash(element, color, duration = 380) {
     animate(element, [{ boxShadow: `inset 0 0 24px ${color}`, filter: "brightness(1.35)" },
-      { boxShadow: "inset 0 0 0 transparent", filter: "brightness(1)" }], 380);
+      { boxShadow: "inset 0 0 0 transparent", filter: "brightness(1)" }], duration);
   }
   function fly(from, to, color, kind = "laser") {
     if (!from || !to || reduced.matches) return;
     const dx = to.x - from.x, dy = to.y - from.y;
+    const distance = Math.hypot(dx, dy);
     const beam = node(`fx-beam fx-${kind}`, from, color);
     beam.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
     const bolt = doc.createElement("i");
     beam.append(bolt);
-    animateTransient(bolt, [{ transform: "translateX(0)", opacity: 1 },
-      { transform: `translateX(${Math.hypot(dx, dy)}px)`, opacity: 1 }], 300);
-    later(() => beam.remove(), 310);
+    const travel = Math.max(0, distance - (kind === "laser" ? 32 : 16));
+    animateTransient(bolt, [{ transform: "translateX(0) scaleX(.4)", opacity: 1 },
+      { transform: `translateX(${travel}px) scaleX(1)`, opacity: 1 }], 280);
+    later(() => beam.remove(), 295);
   }
   function delta(p, value, color, icon = "") {
     if (!p || !value) return;
@@ -263,17 +272,22 @@ export function createResolutionEffects(root, cue) {
         animate(clone, points.map(p => ({ transform: `translate(calc(-50% + ${p.x - from.x}px),calc(-50% + ${p.y - from.y}px))` })), 460, 0, "ease-out", finish);
       }
       if (e.kind === "charge") {
-        flash(weapon(e.station), "#8eeaff80");
-        sound("charge", point(weapon(e.station)));
+        flash(weapon(e.station), "#8eeaff90", 180);
+        sound("charge", muzzle(e.station));
       }
       if (e.kind === "miss") {
-        const from = point(weapon(e.station));
+        const from = muzzle(e.station);
+        flash(weapon(e.station), "#ffca8690", 200);
         if (from) fly(from, { x: from.x, y: from.y - 100 }, "#8eeaff");
         sound("laser-fire", from);
       }
       if (e.kind === "hit") {
         const portrait = threat(e.threat), targetArt = art(portrait), to = point(targetArt);
-        for (const source of e.sources) fly(point(weapon(source.station)), to, "#8eeaff", source.weapon);
+        for (const source of e.sources) {
+          const firingArt = source.weapon === 'rocket' ? launcher() : weapon(source.station);
+          flash(firingArt, "#ffca8690", 200);
+          fly(source.weapon === 'rocket' ? point(firingArt) : muzzle(source.station), to, "#8eeaff", source.weapon);
+        }
         if (e.sources.length) sound("laser-fire", to);
         deferMarkup(portrait?.querySelector(".threat-hud"), oldMeters.get(`threat-${e.threat}`), delay);
         later(() => {
@@ -314,8 +328,13 @@ export function createResolutionEffects(root, cue) {
         }, delay);
       }
     }
-    if (events.length) busyUntil = Math.max(busyUntil, performance.now() +
-      (events.some(e => ["hit", "attack", "direct-damage", "destroy", "ship-destroy"].includes(e.kind)) ? delay + 780 : 480));
+    if (events.length) {
+      const chargeOnly = events.every(e => e.kind === "charge");
+      busyUntil = Math.max(busyUntil, performance.now() +
+        (events.some(e => ["hit", "attack", "direct-damage", "destroy", "ship-destroy"].includes(e.kind))
+          ? delay + 780
+          : chargeOnly ? 180 : 480));
+    }
   }
   let oldMeters = new Map();
   function beforeRender() {

@@ -140,6 +140,14 @@ test("ship cutaway renders rockets, computer phases, battlebot bay states, and a
     assert.match(html, /bay-deployed/);
     assert.match(html, /class="interceptor-space"/);
     assert.match(html, /class="reached active">2<\/i>/);
+    // Every specialist has a localized basic/advanced discovery card.
+    const { SPECIALIZATION_DEMOS, specializationDiscovery } = await import('../preview/tutorial-specializations.js');
+    assert.equal(SPECIALIZATION_DEMOS.length, 12);
+    for (let i = 0; i < SPECIALIZATION_DEMOS.length; i++) {
+      const slide = specializationDiscovery(i, locale);
+      assert.match(slide, new RegExp(`${i + 1} / 12`));
+      assert.doesNotMatch(slide, /\[\[action:/);
+    }
     // Battlebots discovery has 3 localized visual steps
     assert.equal(BATTLEBOTS_DEMOS.length, 3);
     for (let i = 0; i < 3; i++) {

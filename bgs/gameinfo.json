@@ -244,58 +244,72 @@
       }
     ],
     "tutorial": {
+      "sections": [
+        { "id": "flight-school", "title": "Flight school", "description": "" },
+        { "id": "expansion-threats", "title": "Expansion threats", "description": "" },
+        { "id": "specialists", "title": "Specializations", "description": "" }
+      ],
       "chapters": [
         {
           "id": "basics",
+          "section": "flight-school",
           "version": 4,
           "title": "Start here: planning turns",
           "description": ""
         },
         {
           "id": "planning-phases",
+          "section": "flight-school",
           "version": 2,
           "title": "The clock and planning phases",
           "description": ""
         },
         {
           "id": "first-shot",
+          "section": "flight-school",
           "version": 2,
           "title": "Your first shot",
           "description": ""
         },
         {
           "id": "energy",
+          "section": "flight-school",
           "version": 3,
           "title": "Energy and coordination",
           "description": ""
         },
         {
           "id": "repairs",
+          "section": "flight-school",
           "version": 3,
           "title": "Repairing a malfunction",
           "description": ""
         },
         {
           "id": "battlebots",
+          "section": "flight-school",
           "version": 2,
           "title": "Battlebots and interceptors",
           "description": ""
         },
         {
           "id": "double-actions",
+          "section": "flight-school",
           "version": 2,
           "title": "Two actions, in order",
           "description": ""
         },
         {
           "id": "phasing",
+          "section": "expansion-threats",
           "version": 2,
           "title": "Expansion threats",
           "description": ""
         },
         {
           "id": "specializations",
-          "version": 2,
+          "section": "specialists",
+          "version": 3,
           "title": "Specializations",
           "description": ""
         }

@@ -24,7 +24,7 @@ export function forecastMovement(threat, track, context = {}) {
     const speed = Math.max(0, t.speed);
     if (!speed) break;
     const end = Math.max(1, position - speed);
-    const group = { turn, speed, positions: [] };
+    const group = { turn, speed, phasedOut: !!t.phasedOut, positions: [] };
     let stop = false;
     for (let at = position - 1; at >= end; at--) {
       group.positions.push(at);

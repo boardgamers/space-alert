@@ -201,6 +201,13 @@ export function createTacticalView({
             : null;
     const status = outcome ? t(`tactical.${outcome}`) : null;
     const outcomeIcon = { destroyed: "check", impact: "impact", escaped: "escape", discarded: "close" }[outcome];
+    const phased = !gone && !!th.phasedOut;
+    const hiddenStealth = !gone && !pending && !!th.stealth && !th.flags?.includes("revealed");
+    const phaseStateBadge = phased
+      ? `<span class="threat-state-badge phased">${esc(t("app.phased_out"))}</span>`
+      : hiddenStealth
+        ? `<span class="threat-state-badge stealth">${esc(t("app.stealth_badge"))}</span>`
+        : "";
     const visual = threatIllustration(th);
     const internal = th.position === "internal";
     const stations = internal
@@ -215,7 +222,7 @@ export function createTacticalView({
           .join(", ")}`
       : `${t("tactical.trajectory")} : ${zoneName(th.zone)}`;
     const target = `<span class="threat-target" style="--zone:var(--${["red", "white", "blue"].includes(th.zone) ? th.zone : "cyan"})" role="img" aria-label="${esc(targetName)}" title="${esc(targetName)}">${shipLocator(stations, internal ? null : th.zone)}</span>`;
-    return `<span class="threat-portrait ${pending ? "pending-threat" : ""} ${gone ? "resolved-threat" : ""}" ${outcome ? `data-outcome="${outcome}"` : ""}>${target}${visual}<span class="threat-hud"><span class="hull-gauge"><span>${symbol("hull", `${t("app.hit_points")} : ${hp}/${th.hp}`, `<b>${hp}<small>/${th.hp}</small></b>`)}</span><span class="hull-bar"><i style="width:${Math.max(0, Math.min(100, (hp / Math.max(1, th.hp)) * 100))}%"></i></span></span>${!internal || th.shield ? `<span class="shield-badge">${symbol("shield", `${t("app.shield")} : ${th.shield}`, `<b>${th.shield}</b>`)}</span>` : ""}</span>${status ? `<span class="threat-outcome"><span class="outcome-symbol">${pictogram(outcomeIcon)}</span><span>${esc(status)}</span></span>` : ""}</span>`;
+    return `<span class="threat-portrait ${pending ? "pending-threat" : ""} ${gone ? "resolved-threat" : ""} ${phased ? "phased-threat" : ""} ${hiddenStealth ? "stealth-threat" : ""}" ${outcome ? `data-outcome="${outcome}"` : ""}>${target}${visual}${phaseStateBadge}<span class="threat-hud"><span class="hull-gauge"><span>${symbol("hull", `${t("app.hit_points")} : ${hp}/${th.hp}`, `<b>${hp}<small>/${th.hp}</small></b>`)}</span><span class="hull-bar"><i style="width:${Math.max(0, Math.min(100, (hp / Math.max(1, th.hp)) * 100))}%"></i></span></span>${!internal || th.shield ? `<span class="shield-badge">${symbol("shield", `${t("app.shield")} : ${th.shield}`, `<b>${th.shield}</b>`)}</span>` : ""}</span>${status ? `<span class="threat-outcome"><span class="outcome-symbol">${pictogram(outcomeIcon)}</span><span>${esc(status)}</span></span>` : ""}</span>`;
   }
   return { shipCutaway, threatPortrait };
 }
