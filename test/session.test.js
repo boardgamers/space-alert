@@ -189,8 +189,10 @@ test("personal phase advancement locks only that player, then shared deadlines c
   ).state;
   assert.equal(canEditTurn(state, 0, 1), false);
   assert.equal(canEditTurn(state, 0, 4), true);
+  assert.equal(canEditTurn(state, 0, 8), true);
   assert.equal(canEditTurn(state, 1, 1), true);
-  assert.equal(canEditTurn(state, 1, 4), false);
+  // Future phases can be planned speculatively before locking past phases.
+  assert.equal(canEditTurn(state, 1, 4), true);
   state = submit(
     state,
     0,
@@ -310,4 +312,62 @@ test("resending a committed phase command never advances twice", () => {
   const second = submit(first.state, 0, command, state.observedAt);
   assert.equal(second.duplicate, true);
   assert.deepEqual(second.state, first.state);
+});
+
+test("untimed missions reveal threats phase-by-phase with no deadline wakeups and allow manual solo advance", () => {
+  const mission = getMission("firstTestRun");
+  let state = createSession(
+    { players: 1, mission, untimed: true, gameOptions: { seed: "untimed-test1" } },
+    epoch,
+  );
+  state = submit(state, 0, { type: "ready", sequence: 1 }, epoch).state;
+  state = advanceClock(state, state.missionStartAt);
+  assert.equal(state.stage, "programming");
+  assert.equal(state.phase, 1);
+  assert.equal(nextWakeup(state), null);
+  assert.equal(snapshot(state, 0).untimed, true);
+  assert.equal(snapshot(state, 0).clockRunning, false);
+  // All phase-1 threats are revealed immediately when phase 1 starts.
+  assert.equal(state.game.threats.length, 3);
+  // Official Test Run 1 setup: Red T6, White T2, Blue T4 and E1-01..E1-03.
+  assert.equal(state.game.tracks.red.id, 6);
+  assert.equal(state.game.tracks.white.id, 2);
+  assert.equal(state.game.tracks.blue.id, 4);
+  assert.deepEqual(
+    state.game.threats.map((t) => t.cardId).sort(),
+    ["E1-01", "E1-02", "E1-03"],
+  );
+  // Speculative future-phase card placement works in phase 1 before locking.
+  const cardId = state.game.hands[0][0];
+  let placed = submit(
+    state,
+    0,
+    {
+      type: "program",
+      sequence: 2,
+      crew: 0,
+      turn: 4,
+      slotVersion: 0,
+      cards: [{ id: cardId, side: 0 }],
+    },
+    state.observedAt,
+  );
+  assert.equal(placed.accepted, true, placed.error);
+  // Clock advance does not expire untimed planning.
+  const later = advanceClock(placed.state, state.observedAt + 999_999);
+  assert.equal(later.stage, "programming");
+  assert.equal(later.phase, 1);
+  // Manual phase advance unlocks phase 2 and locks phase 1.
+  const p2 = submit(later, 0, { type: "advance-phase", sequence: 3 }, later.observedAt);
+  assert.equal(p2.accepted, true, p2.error);
+  assert.equal(p2.state.phase, 2);
+  assert.equal(canEditTurn(p2.state, 0, 1), false);
+  assert.equal(canEditTurn(p2.state, 0, 4), true);
+  // Lock final program transitions to resolution with lastTurn/finalTurn exposed.
+  const done = submit(p2.state, 0, { type: "finish-planning", sequence: 4 }, p2.state.observedAt);
+  assert.equal(done.accepted, true, done.error);
+  assert.equal(done.state.stage, "resolution");
+  const view = snapshot(done.state, 0);
+  assert.equal(view.game.resolution.lastTurn, 7);
+  assert.equal(view.game.resolution.finalTurn, 8);
 });

@@ -7,10 +7,10 @@ import { tutorialTextHtml } from './tutorial-text.js';
 // Undamaged ship capacities: central reactor 5, side reactor 3, central shield 3.
 // The shield example uses the central zone's reactor and shield.
 export const ENERGY_DEMOS = [
-  { id: 'shot', rows: [['reactor', 'central', 3, 2, 5], ['laser', 'shots', '+1']] },
   { id: 'refill', rows: [['reactor', 'central', 1, 5, 5], ['fuel', 'fuel', 3, 2]] },
-  { id: 'shield', rows: [['reactor', 'zone', 1, 0, 5], ['shield', 'shield', 0, 1, 3], ['fuel', 'fuel', 3, 3]] },
   { id: 'side', rows: [['reactor', 'central', 2, 0, 5], ['reactor', 'side', 0, 2, 3], ['fuel', 'fuel', 3, 3]] },
+  { id: 'shield', rows: [['reactor', 'zone', 1, 0, 5], ['shield', 'shield', 0, 1, 3], ['fuel', 'fuel', 3, 3]] },
+  { id: 'shot', rows: [['reactor', 'central', 3, 2, 5], ['laser', 'shots', '+1']] },
 ];
 
 export function energyDiscovery(index, locale) {

@@ -65,6 +65,8 @@ try {
     await page.waitForSelector('.fx-jump-success');
     await page.waitForTimeout(3500);
     assert.deepEqual(await page.evaluate(() => jumpQA), expected(2));
+    assert.equal(await page.locator('#live').count(), 0, 'reaching the latest frame exits review mode');
+    await scrub(0);
     await page.click('#live');
     await page.waitForTimeout(500);
     assert.deepEqual(await page.evaluate(() => jumpQA), expected(2));

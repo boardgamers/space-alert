@@ -34,6 +34,7 @@
           <strong id="clock">02:00</strong><small id="clock-caption"></small>
         </div>
       </div>
+      <div id="latest" class="latest" aria-live="polite"></div>
       <div id="crew" class="crew"></div>
       <section id="preparation" hidden>
         <p id="ready-help"></p>
@@ -44,18 +45,17 @@
       <section id="lesson-guide" hidden></section>
       <div class="flight-layout">
         <section class="tactical">
-          <div class="section-heading">
+          <div class="section-heading threat-section-heading">
+            <h2 id="threat-title"></h2>
+            <span id="phase"></span>
+          </div>
+          <div id="threats"></div>
+          <div class="section-heading ship-section-heading">
             <h2 id="ship-title"></h2>
             <span id="comms"></span>
           </div>
           <div id="ship" class="ship cutaway"></div>
           <div id="resources" class="resources"></div>
-          <div class="section-heading">
-            <h2 id="threat-title"></h2>
-            <span id="phase"></span>
-          </div>
-          <div id="threats"></div>
-          <div id="latest" class="latest" aria-live="polite"></div>
         </section>
         <section id="planning">
           <div class="section-heading">
@@ -151,6 +151,11 @@
               </select></label
             >
             <label
+              > <select id="untimed-mode">
+                <option value="0"></option>
+                <option value="1"></option>
+              </select></label
+            ><label
               > <select id="careers-enabled">
                 <option value="0"></option>
                 <option value="1"></option>

@@ -71,7 +71,12 @@ export function mountConsole(root, host = null) {
   root.ownerDocument.addEventListener("pointerdown", unlockSound, true);
   root.ownerDocument.addEventListener("keydown", unlockSound, true);
   const effects = createResolutionEffects(root, cue);
-  let autoResolve = false;
+  let autoMode = null; // null | "turn" | "all"
+  let alertSession = null,
+    knownThreats = 0,
+    knownPhase = 0,
+    recentThreats = new Set(),
+    recentThreatTimer = null;
   const replay = createReplay({
     index: () => replayFrame,
     count: () => view?.game?.resolution?.frames.length ?? 0,
@@ -81,7 +86,11 @@ export function mountConsole(root, host = null) {
   intervals.push(setInterval(() => {
     const wasPlaying = replay.playing;
     replay.tick();
-    if (wasPlaying && !replay.playing) rerender();
+    if (wasPlaying && !replay.playing) {
+      const latest = (view?.game?.resolution?.frames.length ?? 0) - 1;
+      if (latest >= 0 && replayFrame === latest) replayFrame = null;
+      rerender();
+    }
   }, 100));
   const t = (key, params) => translate(locale, key, params);
   const navigation = mountNavigation(root, {
@@ -232,6 +241,7 @@ export function mountConsole(root, host = null) {
       difficulty: "app.common_threats",
       "serious-difficulty": "app.serious_threats",
       "campaign-limit": "app.format",
+      "untimed-mode": "app.untimed_planning",
       "careers-enabled": "app.experience",
       "explorer-name": "app.name",
       "explorer-cloning": "app.cloning",
@@ -258,6 +268,7 @@ export function mountConsole(root, host = null) {
         "app.campaign_3_missions",
         "app.campaign_5_missions",
       ],
+      "untimed-mode": ["app.standard", "app.untimed_badge"],
       "careers-enabled": ["app.free_play", "app.saved_careers"],
       "explorer-cloning": ["app.allowed", "app.hardcore_permanent_death"],
     };
@@ -469,31 +480,86 @@ export function mountConsole(root, host = null) {
           )
           .join("")}`;
     }
+    const sessionKey = `${view.mission?.id ?? ""}/${view.missionStartAt ?? ""}/${view.tutorial?.id ?? ""}`;
+    const currentThreatCount = g?.threats?.length ?? 0;
+    if (alertSession !== sessionKey) {
+      alertSession = sessionKey;
+      knownThreats = currentThreatCount;
+      knownPhase = view.phase ?? 0;
+      recentThreats = new Set();
+    } else if (!host?.tutorial && view.stage === "programming") {
+      if (currentThreatCount > knownThreats) {
+        cue("alert");
+        for (let i = knownThreats; i < currentThreatCount; i++)
+          recentThreats.add(String(g.threats[i].instance));
+        clearTimeout(recentThreatTimer);
+        recentThreatTimer = setTimeout(() => {
+          recentThreats.clear();
+          for (const node of root.querySelectorAll(".threat-new"))
+            node.classList.remove("threat-new");
+        }, 4000);
+      }
+      if ((view.phase ?? 0) > knownPhase) cue("lock");
+      knownThreats = currentThreatCount;
+      knownPhase = view.phase ?? 0;
+    } else {
+      knownThreats = currentThreatCount;
+      knownPhase = view.phase ?? 0;
+    }
     const threats =
       frame?.threats ??
       resolution?.frames.at(-1)?.threats ??
       g?.threats.map((x) => ({ ...x, ...x.card, status: "announced" })) ??
       [];
-    $("#threats").innerHTML =
-      threats
+    const renderThreatCard = (th) => {
+      const track = th.track ?? g?.tracks?.[th.zone ?? "internal"];
+      const pending = ["pending", "announced", "waiting"].includes(th.status);
+      const gone = ["destroyed", "survived", "discarded"].includes(th.status);
+      const space = pending ? track?.length : th.positionOnTrack;
+      const range =
+        th.position !== "internal" && Number.isFinite(space)
+          ? Math.min(3, Math.ceil(space / 5))
+          : null;
+      const distanceTag =
+        !gone && Number.isFinite(space)
+          ? range !== null
+            ? `<span class="threat-distance" title="${esc(t("app.distance_range", { space, range }))}">${esc(t("app.distance_range", { space, range }))}</span>`
+            : `<span class="threat-distance">${t("app.space")} ${space}</span>`
+          : "";
+      const isNew = recentThreats.has(String(th.instance));
+      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
+        th,
+        locale,
+      )
+        .map((text) => `<p class="trait">${esc(text)}</p>`)
+        .join("")}${Object.entries(th.effects)
         .map(
-          (th) =>
-            `<article class="threat illustrated-threat" data-threat="${esc(th.instance)}" style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">${t("app.arrival")} · ${t("app.turn")} ${th.turn}</span></span>${threatPortrait(th)}<span class="threat-footer">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}<span>${t("app.details")}</span></span></button>${(th.track ?? g.tracks[th.zone ?? "internal"]) ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
-              th,
-              locale,
-            )
-              .map((text) => `<p class="trait">${esc(text)}</p>`)
-              .join("")}${Object.entries(th.effects)
-              .map(
-                ([mark, es]) =>
-                  `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale))).join(" · ") || "-"}</p>`,
-              )
-              .join(
-                "",
-              )}${calledHtml(th.calledCard)}${(th.track ?? g.tracks[th.zone ?? "internal"]) ? trackHtml(th, g) : ""}</template></article>`,
+          ([mark, es]) =>
+            `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, th))).join(" · ") || "-"}</p>`,
         )
-        .join("") ||
-      `<p class="empty">${t("app.awaiting_the_first_detections")}</p>`;
+        .join(
+          "",
+        )}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template></article>`;
+    };
+    const radarMode = !view.tutorial && !!g?.tracks;
+    $("#threats").classList.toggle("threat-radar", radarMode);
+    if (radarMode) {
+      const zones = ["red", "white", "blue"];
+      const internalThreats = threats.filter((th) => th.position === "internal");
+      $("#threats").innerHTML = `<div class="radar-lanes">${zones
+        .map((zone) => {
+          const laneTrack = g.tracks[zone];
+          const laneThreats = threats.filter(
+            (th) => th.position !== "internal" && th.zone === zone,
+          );
+          return `<div class="radar-lane" data-zone="${zone}" style="--zone:var(--${zone})"><div class="radar-lane-head"><strong>${esc(zoneName(zone))}</strong>${laneTrack ? `<small>T${laneTrack.id} · ${laneTrack.length}</small>` : ""}</div><div class="radar-lane-list">${laneThreats.map(renderThreatCard).join("") || `<p class="radar-clear">${t("app.no_zone_threats")}</p>`}</div></div>`;
+        })
+        .join("")}</div>${internalThreats.length ? `<div class="radar-internal"><div class="radar-lane-head"><strong>${t("app.internal_threats")}</strong>${g.tracks.internal ? `<small>T${g.tracks.internal.id} · ${g.tracks.internal.length}</small>` : ""}</div><div class="radar-internal-list">${internalThreats.map(renderThreatCard).join("")}</div></div>` : ""}`;
+    } else {
+      $("#threats").innerHTML =
+        threats.map(renderThreatCard).join("") ||
+        `<p class="empty">${t("app.awaiting_the_first_detections")}</p>`;
+    }
     if (host?.tutorial) {
       const focus = {
         "first-shot": ["white-upper-A"],
@@ -545,7 +611,7 @@ export function mountConsole(root, host = null) {
       )
       .map((slot) => {
         const editable =
-          (!phaseLesson || slot.turn === 1 || slot.turn === 4) &&
+          (!phaseLesson || (ownPhase === 1 ? slot.turn === 1 : slot.turn === 4)) &&
           (!basic ||
             slot.turn < (view.tutorial.scenario === "deadline" ? 2 : 3)) &&
           (!view.tutorial?.timing ||
@@ -557,7 +623,7 @@ export function mountConsole(root, host = null) {
           canOwn &&
           (g.solo || crew < view.players.length || !slot.cards.length) &&
           !own.finishedPlanning &&
-          phaseFor(slot.turn) === ownPhase;
+          phaseFor(slot.turn) >= ownPhase;
         const destination = route[slot.turn - 1];
         const routeDescription = destination
           ? `${t("route.planned", { turn: slot.turn, room: stationLabel(destination, locale) })}. ${t("route.assumption")}`
@@ -610,9 +676,9 @@ export function mountConsole(root, host = null) {
           'class="primary"',
         )
       : planning
-        ? `${g?.solo ? "" : button("advance-phase", t("app.next_phase"), own.finishedPlanning || own.planningPhase >= view.mission.phaseEndsMs.length)}${button("finish-planning", t("app.lock_my_program"), own.finishedPlanning || view.phase < view.mission.phaseEndsMs.length)}${g.dataCredits ? button("draw", `${t("app.draw")} +${g.dataCredits}`) : ""}${g.androidDataCredits ? button("draw-android", t("app.android_card") + ` +${g.androidDataCredits}`, !g.canDrawAndroid) : ""}`
+        ? `${!g?.solo || view.untimed ? button("advance-phase", t("app.next_phase"), own.finishedPlanning || own.planningPhase >= view.mission.phaseEndsMs.length, view.untimed && own.planningPhase < view.mission.phaseEndsMs.length ? 'class="primary"' : "") : ""}${!view.untimed || view.phase >= view.mission.phaseEndsMs.length ? button("finish-planning", t("app.lock_my_program"), own.finishedPlanning || view.phase < view.mission.phaseEndsMs.length, view.phase >= view.mission.phaseEndsMs.length && !own.finishedPlanning ? 'class="primary"' : "") : ""}${!view.untimed && view.phase < view.mission.phaseEndsMs.length && !own.finishedPlanning ? `<small class="control-note">${t("app.lock_in_final_phase", { phase: view.mission.phaseEndsMs.length })}</small>` : ""}${g.dataCredits ? button("draw", `${t("app.draw")} +${g.dataCredits}`) : ""}${g.androidDataCredits ? button("draw-android", t("app.android_card") + ` +${g.androidDataCredits}`, !g.canDrawAndroid) : ""}`
         : view.stage === "resolution"
-          ? `<button data-command="resolve" class="primary icon-button" title="${t("app.next_resolution_step")}" aria-label="${t("app.next_resolution_step")}" ${seat !== 0 || replayFrame !== null || !!resolution?.outcome ? "disabled" : ""}>${pictogram("step")}</button><button data-command="resolve-all" class="quiet icon-button" title="${t(autoResolve ? "basics.pause" : "app.resolve_mission")}" aria-label="${t(autoResolve ? "basics.pause" : "app.resolve_mission")}" ${seat !== 0 || replayFrame !== null || !!resolution?.outcome ? "disabled" : ""}>${pictogram(autoResolve ? "pause" : "right")}</button>`
+          ? `${!resolution?.outcome ? `<button data-command="resolve-turn" class="${autoMode === "all" ? "quiet" : "primary"} icon-label" title="${t("app.next_turn")}" ${seat !== 0 ? "disabled" : ""}>${pictogram(autoMode === "turn" ? "pause" : "right")}<span>${t(autoMode === "turn" ? "basics.pause" : "app.next_turn")}</span></button><button data-command="resolve" class="quiet icon-label" title="${t("app.next_resolution_step")}" ${seat !== 0 ? "disabled" : ""}>${pictogram("step")}<span>${t("app.next_step")}</span></button><button data-command="resolve-all" class="${autoMode === "all" ? "primary" : "quiet"} icon-label" title="${t(autoMode === "all" ? "basics.pause" : "app.auto_play")}" ${seat !== 0 ? "disabled" : ""}>${pictogram(autoMode === "all" ? "pause" : "forward")}<span>${t(autoMode === "all" ? "basics.pause" : "app.auto_play")}</span></button>${seat !== 0 ? `<small class="control-note">${t("app.captain_only_resolution")}</small>` : ""}` : ""}`
           : view.stage === "cancelled"
             ? '<button id="open-setup">' + t("app.new_session") + "</button>"
             : "";
@@ -791,13 +857,14 @@ export function mountConsole(root, host = null) {
       .join("")}${Object.entries(c.effects)
       .map(
         ([mark, es]) =>
-          `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale))).join(" · ") || "-"}</p>`,
+          `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, c))).join(" · ") || "-"}</p>`,
       )
       .join("")}${calledHtml(data.calledCard)}</div>`;
   }
   function trackHtml(th, g) {
     const track = th.track ?? g.tracks[th.zone ?? "internal"];
     const pending = ["pending", "announced", "waiting"].includes(th.status);
+    const external = th.position !== "internal";
     const context =
       (replayFrame !== null
         ? g.resolution?.frames[replayFrame]
@@ -816,7 +883,16 @@ export function mountConsole(root, host = null) {
     const projection = t(
       "app.forecast_without_crew_intervention_includes_the_threat_s",
     );
-    return `<div class="approach-track"><div class="track-distance" style="--track-length:${track.length}"><div class="track" aria-label="${t("app.approach_track")}">${Array.from(
+    const r3Count = Math.max(0, track.length - 10);
+    const r2Count = Math.min(5, Math.max(0, track.length - 5));
+    const r1Count = Math.min(5, track.length);
+    const rangePrefix = locale.startsWith("fr") ? "P" : "R";
+    const bandLabel = (r, count) =>
+      count <= 3 ? `${rangePrefix}${r}` : t("app.range_band", { range: r });
+    const rangeBands = external
+      ? `<div class="track-ranges">${r3Count ? `<span class="range-band range-3" style="grid-column:1 / span ${r3Count}" title="${esc(t("app.range_band", { range: 3 }))}">${esc(bandLabel(3, r3Count))}</span>` : ""}${r2Count ? `<span class="range-band range-2" style="grid-column:${r3Count + 1} / span ${r2Count}" title="${esc(t("app.range_band", { range: 2 }))}">${esc(bandLabel(2, r2Count))}</span>` : ""}${r1Count ? `<span class="range-band range-1" style="grid-column:${r3Count + r2Count + 1} / span ${r1Count}" title="${esc(t("app.range_band", { range: 1 }))}">${esc(bandLabel(1, r1Count))}</span>` : ""}</div>`
+      : "";
+    return `<div class="approach-track"><div class="track-distance" style="--track-length:${track.length}">${rangeBands}<div class="track" aria-label="${t("app.approach_track")}">${Array.from(
       { length: track.length },
       (_, i) => track.length - i,
     )
@@ -828,9 +904,18 @@ export function mountConsole(root, host = null) {
           group.positions.includes(n),
         );
         const group = groups[groupIndex];
-        const description = `${mark ? effects.map((effect) => effectDescription(effect, locale)).join(" · ") || t("app.no_effect") : t("app.space") + " " + n}${group ? ` · ${turnLabel(group.turn)} · ${projection}` : ""}`;
+        const range = Math.min(3, Math.ceil(n / 5));
+        const spaceInfo = external
+          ? t("app.distance_range", { space: n, range })
+          : `${t("app.space")} ${n}`;
+        const markInfo = mark
+          ? `${mark}: ${effects.map((effect) => effectDescription(effect, locale, th)).join(" · ") || t("app.no_effect")}`
+          : "";
+        const description = `${spaceInfo}${markInfo ? ` · ${markInfo}` : ""}${group ? ` · ${turnLabel(group.turn)} · ${projection}` : ""}`;
         const current = !pending && th.positionOnTrack === n;
-        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${appearance ? "mark effect-mark" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${appearance ? `${pictogram(appearance.icon)}<b>${esc(appearance.value)}</b>` : current ? "●" : ""}</span>`;
+        const rangeDivider = external && (n === 11 || n === 6);
+        const showNum = n === track.length || n === 10 || n === 5 || n === 1;
+        return `<span title="${esc(description)}" aria-label="${esc(description)}" ${current ? 'aria-current="step"' : ""} ${group ? `data-forecast-turn="${group.turn}"` : ""} class="${current ? "current" : ""} ${pending && n === track.length ? "entry" : ""} ${mark ? "has-mark" : ""} ${appearance ? "mark effect-mark" : ""} ${rangeDivider ? "range-divider" : ""} ${group ? `forecast-cell forecast-tone-${groupIndex % 2} ${n === group.positions[0] ? "forecast-start" : ""} ${n === group.positions.at(-1) ? "forecast-end" : ""}` : ""}">${mark ? `<i class="mark-letter" aria-hidden="true">${mark}</i>` : showNum ? `<i class="space-num" aria-hidden="true">${n}</i>` : ""}${appearance ? `<span class="mark-effect">${pictogram(appearance.icon)}<b>${esc(appearance.value)}</b></span>` : ""}${current ? '<i class="threat-token" aria-hidden="true"></i>' : ""}</span>`;
       })
       .join(
         "",
@@ -1090,14 +1175,31 @@ export function mountConsole(root, host = null) {
     }
   }
   intervals.push(setInterval(() => {
-    if (!autoResolve || pending || effects.busy() || root.ownerDocument.hidden) return;
-    if (seat !== 0 || view?.stage !== "resolution" || view.game.resolution?.outcome || replayFrame !== null) {
-      autoResolve = false;
+    if (!autoMode || pending || effects.busy() || root.ownerDocument.hidden) return;
+    const res = view?.game?.resolution;
+    if (seat !== 0 || view?.stage !== "resolution" || res?.outcome || replayFrame !== null) {
+      autoMode = null;
+      rerender();
+      return;
+    }
+    if (autoMode === "turn" && res?.step === "appear") {
+      autoMode = null;
+      rerender();
       return;
     }
     void perform(async () => {
-      try { await command("resolve"); }
-      catch (error) { autoResolve = false; throw error; }
+      try {
+        await command("resolve");
+        const nextRes = view?.game?.resolution;
+        if (autoMode === "turn" && (nextRes?.step === "appear" || nextRes?.outcome)) {
+          autoMode = null;
+          rerender();
+        }
+      } catch (error) {
+        autoMode = null;
+        rerender();
+        throw error;
+      }
     });
   }, 450));
   function rerender() {
@@ -1476,32 +1578,54 @@ export function mountConsole(root, host = null) {
       else { cue('select'); rerender(); }
       return;
     }
-    if (el.dataset.command && replayFrame !== null) return;
-    if (el.dataset.command === "resolve-all") {
-      autoResolve = !autoResolve;
-      rerender();
-      return;
-    }
     if (el.dataset.command) {
-      if (el.dataset.command === "resolve") autoResolve = false;
+      const type = el.dataset.command;
+      const isResolutionCommand = ["resolve", "resolve-turn", "resolve-all"].includes(type);
+      if (replayFrame !== null) {
+        if (!isResolutionCommand) return;
+        replay.pause();
+        effects.reset();
+        replayFrame = null;
+      }
+      if (type === "resolve-all") {
+        autoMode = autoMode === "all" ? null : "all";
+        rerender();
+        return;
+      }
+      if (type === "resolve-turn") {
+        if (autoMode === "turn") {
+          autoMode = null;
+          rerender();
+          return;
+        }
+        autoMode = "turn";
+        rerender();
+        perform(async () => {
+          try {
+            await command("resolve");
+            const nextRes = view?.game?.resolution;
+            if (nextRes?.step === "appear" || nextRes?.outcome) {
+              autoMode = null;
+              rerender();
+            }
+          } catch (error) {
+            autoMode = null;
+            rerender();
+            throw error;
+          }
+        });
+        return;
+      }
+      if (type === "resolve") autoMode = null;
       perform(async () => {
-        const type = el.dataset.command;
         if (
           type === "advance-phase" &&
           !confirm(t("app.this_permanently_locks_the_current_phase_continue"))
         )
           return;
         await command(
-          type === "resolve-all"
-            ? "resolve"
-            : type === "draw-android"
-              ? "draw"
-              : type,
-          type === "resolve-all"
-            ? { all: true }
-            : type === "draw-android"
-              ? { android: true }
-              : {},
+          type === "draw-android" ? "draw" : type,
+          type === "draw-android" ? { android: true } : {},
         );
       });
       return;
@@ -1539,7 +1663,7 @@ export function mountConsole(root, host = null) {
         render(result);
       });
     if (el.id === "replay-play") {
-      autoResolve = false;
+      autoMode = null;
       if (replay.playing) replay.pause();
       else {
         effects.reset(); // Establish a silent starting frame, then animate adjacent frames.
@@ -1572,16 +1696,18 @@ export function mountConsole(root, host = null) {
   listenRoot("input", (e) => {
     if (e.target.id === "replay-slider") {
       replay.pause();
-      autoResolve = false;
+      autoMode = null;
       effects.reset();
     }
   });
   listenRoot("change", (e) => {
     if (e.target.id === "replay-slider") {
       replay.pause();
-      autoResolve = false;
+      autoMode = null;
       effects.reset();
-      replayFrame = Number(e.target.value);
+      const val = Number(e.target.value);
+      const latest = (view?.game?.resolution?.frames.length ?? 0) - 1;
+      replayFrame = latest >= 0 && val >= latest ? null : val;
       rerender();
     }
   });
@@ -1611,6 +1737,7 @@ export function mountConsole(root, host = null) {
           players,
           mission: $("#mission").value,
           crewSize: setupCrewSize(),
+          untimed: $("#untimed-mode").value === "1",
           careerIds:
             $("#careers-enabled").value === "1"
               ? [...root.querySelectorAll("#career-seats select")].map(
@@ -1669,20 +1796,25 @@ export function mountConsole(root, host = null) {
         });
         if (phaseTime.textContent !== text) phaseTime.textContent = text;
       }
-      $("#clock").textContent = paused
-        ? t("app.paused_afa0b8")
-        : view.stage === "presence" && !view.players[seat]?.ready
-          ? t("app.waiting_bade46")
-          : duration((end ?? now) - now);
+      const untimedPlanning = view.stage === "programming" && !!view.untimed;
+      $("#clock").textContent = untimedPlanning
+        ? t("app.untimed_badge")
+        : paused
+          ? t("app.paused_afa0b8")
+          : view.stage === "presence" && !view.players[seat]?.ready
+            ? t("app.waiting_bade46")
+            : duration((end ?? now) - now);
       $("#clock-caption").textContent = view.tutorial
         ? ""
-        : view.stage === "programming"
-          ? t("app.until_jump")
-          : view.stage === "presence"
-            ? view.players[seat]?.ready
-              ? t("app.ready_for")
-              : ""
-            : "";
+        : untimedPlanning
+          ? `${t("app.phase_ed3301")} ${view.phase}/${view.mission.phaseEndsMs.length}`
+          : view.stage === "programming"
+            ? t("app.until_jump")
+            : view.stage === "presence"
+              ? view.players[seat]?.ready
+                ? t("app.ready_for")
+                : ""
+              : "";
     }, 100),
   );
   function fillMissions(missions) {
@@ -1715,6 +1847,7 @@ export function mountConsole(root, host = null) {
       basicsPicked = false;
       basicsStarted = false;
       selected = [];
+      autoMode = null;
       replay.pause();
       effects.reset();
       replayFrame = null;
@@ -1752,6 +1885,8 @@ export function mountConsole(root, host = null) {
       rerender();
     },
     destroy() {
+      autoMode = null;
+      clearTimeout(recentThreatTimer);
       replay.pause();
       effects.destroy();
       audio?.destroy();

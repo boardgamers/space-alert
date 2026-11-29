@@ -230,14 +230,22 @@ export function stationLabel(x, locale) {
   const [z, d] = x.split("-");
   return `${zoneLabel(z, locale)} ${d === "upper" ? "↑" : "↓"}`;
 }
-export function effectDescription(e, locale) {
+export function effectDescription(e, locale, threat = null) {
   const t = (key, params) => translate(locale, key, params),
     w = (x) => word(x, locale);
   let text;
   switch (e.type) {
-    case "attack":
-      text = `${t("text.attack")} ${w(e.amount)}${e.zones && e.zones !== "own" ? " · " + w(e.zones) : ""}${e.mode && e.mode !== "normal" ? " · " + w(e.mode) : ""}`;
+    case "attack": {
+      const direct =
+        (threat?.position === "internal" && e.mode !== "shielded") ||
+        e.mode === "direct";
+      const extraMode =
+        e.mode && e.mode !== "normal" && !(direct && e.mode === "direct")
+          ? " · " + w(e.mode)
+          : "";
+      text = `${direct ? t("text.direct_damage_amount", { amount: w(e.amount) }) : `${t("text.attack")} ${w(e.amount)}`}${e.zones && e.zones !== "own" ? " · " + w(e.zones) : ""}${extraMode}`;
       break;
+    }
     case "heal":
       text = `${t("text.heal")} ${w(e.amount)}`;
       break;

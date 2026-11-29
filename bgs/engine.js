@@ -107,11 +107,7 @@ export function init(players, expansions, options, seed, creator, context) {
   if (campaignLimit && !/^(realmission|double)/.test(mission.id))
     throw Error("Campaigns require full missions");
   const crewSize =
-    players === 1
-      ? 5
-      : options.crewSize === "3" && players === 3
-        ? 3
-        : Math.max(4, players);
+    options.crewSize === "3" && players === 3 ? 3 : Math.max(4, players);
   const playerIds =
     context.playerIds ?? Array.from({ length: players }, (_, i) => String(i));
   const progress = context.table?.progress;
@@ -144,6 +140,7 @@ export function init(players, expansions, options, seed, creator, context) {
     {
       players,
       connectionChecks: true,
+      untimed: Boolean(options.untimed),
       crewSize,
       mission,
       gameOptions: {
@@ -249,6 +246,7 @@ export function move(input, command, seat, context) {
         {
           players: state.players.length,
           connectionChecks: true,
+          untimed: Boolean(state.untimed),
           crewSize: state.crewSize,
           mission,
           gameOptions: {

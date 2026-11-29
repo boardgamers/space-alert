@@ -375,6 +375,7 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
             {
               players: command.players,
               crewSize: command.crewSize,
+              untimed: Boolean(command.untimed),
               mission: getMission(command.mission),
               gameOptions: { ...options, seed: randomUUID() },
             },

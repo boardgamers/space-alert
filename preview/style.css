@@ -132,7 +132,7 @@ header {
 main {
   max-width: none;
   margin: auto;
-  padding: 22px 28px;
+  padding: 14px 24px;
 }
 .mission-line {
   display: flex;
@@ -186,12 +186,13 @@ h1 {
 }
 .flight-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 30px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 .tactical {
   width: 100%;
-  max-width: 760px;
+  max-width: 880px;
   min-width: 0;
 }
 .section-heading {
@@ -2849,4 +2850,426 @@ input:not([type="checkbox"]):not([type="range"]) {
 @media (max-width: 480px) {
   .energy-demo-diagram > div { grid-template-columns: 1.5rem minmax(0, 1fr); }
   .energy-demo-diagram .resource-transition { grid-column: 2; justify-content: flex-start; }
+}
+
+/* Compact top live announcement bar */
+#latest.latest {
+  margin: 2px 0 10px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border-left: 3px solid var(--cyan);
+  background: #102230;
+  color: #d6e7f2;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#latest.latest:empty { display: none; }
+
+/* Control explanation caption & pulse range badge */
+.control-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  align-self: center;
+}
+.weapon-range {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #4d9cb4;
+  background: #103242;
+  color: #9eeaff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+/* Tighten ship cutaway vertically so Threats + Ship + Program fit together on desktop */
+header { padding: 10px 24px; }
+.console-nav { padding: 4px 24px; }
+h1 { margin: 2px 0 6px; font-size: 20px; }
+.timer strong { font-size: 26px; }
+.ship-bow { height: 24px; }
+.ship-zones { inset: 24px 14px 8px; }
+.between-decks { height: 28px; }
+.station { padding: 5px; gap: 4px; }
+.station-title { min-height: 0; }
+.weapon-system button,
+.special-system button { min-height: 54px; padding: 4px 3px; }
+.weapon-system .equipment-art,
+.special-system .equipment-art { width: 42px; height: 36px; }
+.energy-system button { min-height: 40px; padding-top: 3px; padding-bottom: 3px; }
+.energy-system .equipment-art { width: 24px; height: 22px; }
+.occupants { min-height: 22px; }
+.ship-key { margin-top: 4px; padding-top: 3px; }
+.resources { padding: 5px 0 6px; }
+.threat-section-heading { margin-bottom: 6px; }
+.ship-section-heading { margin-top: 10px; margin-bottom: 6px; }
+
+/* Zone-aligned Threat Radar above the ship */
+#threats.threat-radar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.radar-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.radar-lane {
+  min-width: 0;
+  border: 1px solid #2b4456;
+  border-top: 2px solid var(--zone);
+  border-radius: 8px;
+  background: #0a1722;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.radar-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #cfe1ec;
+}
+.radar-lane-head strong {
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-size: 10px;
+}
+.radar-lane-head small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+}
+.radar-lane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.radar-clear {
+  margin: 0;
+  padding: 6px 4px;
+  text-align: center;
+  color: #627d8f;
+  font-size: 11px;
+}
+.radar-internal {
+  border: 1px solid #594b2a;
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  background: #14191e;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.radar-internal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 8px;
+}
+
+/* Compact board threat cards (inspection modal stays large) */
+.illustrated-threat {
+  border: 1px solid color-mix(in srgb, var(--zone) 45%, #375365);
+  border-radius: 7px;
+}
+.illustrated-threat .threat-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 5px 7px;
+  font-size: 12px;
+  gap: 3px;
+}
+.threat-name-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.illustrated-threat .threat-heading strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.threat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.threat-meta .symbol-stat {
+  font-size: 11px;
+  color: #dcebf4;
+  gap: 2px;
+}
+.threat-meta .pictogram {
+  width: 14px;
+  height: 14px;
+}
+.threat-distance {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #152b3b;
+  border: 1px solid #3c6075;
+  color: #cde8f6;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.illustrated-threat .threat-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: auto;
+  min-height: 60px;
+  padding: 6px 8px;
+}
+.illustrated-threat .threat-portrait > .equipment-art {
+  width: 48px;
+  height: 44px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.illustrated-threat .threat-target {
+  position: static;
+  transform: none;
+  width: auto;
+  min-height: 0;
+}
+.illustrated-threat .threat-target .ship-locator {
+  width: 38px;
+}
+.threat-radar .radar-lane .threat-target {
+  display: none;
+}
+.illustrated-threat .threat-hud {
+  position: static;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.illustrated-threat .hull-gauge,
+.illustrated-threat .shield-badge {
+  padding: 3px 6px;
+  min-width: 0;
+}
+.illustrated-threat .hull-gauge b,
+.illustrated-threat .shield-badge b {
+  font-size: 16px;
+}
+.illustrated-threat .hull-gauge small {
+  font-size: 10px;
+}
+.illustrated-threat .hull-bar {
+  margin-top: 3px;
+  height: 4px;
+}
+.illustrated-threat .threat-hud .pictogram {
+  width: 16px;
+  height: 16px;
+}
+.illustrated-threat .threat-outcome {
+  top: 50%;
+  flex-direction: row;
+  gap: 5px;
+  max-width: calc(100% - 16px);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #081520e8;
+  border: 1px solid currentColor;
+  font-size: 12px;
+}
+.illustrated-threat .outcome-symbol {
+  width: 22px;
+  height: 22px;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+}
+.illustrated-threat .outcome-symbol .pictogram {
+  width: 16px;
+  height: 16px;
+}
+#inspection .threat-portrait {
+  display: block;
+  height: 210px;
+  padding: 0;
+}
+#inspection .threat-portrait > .equipment-art {
+  width: 156px;
+  height: 142px;
+  margin: 26px auto 0;
+}
+#inspection .threat-target {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
+#inspection .threat-hud {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  justify-content: space-between;
+}
+
+/* Upgraded trajectory track: Range 3/2/1 bands, X/Y/Z letters, space numbers, persistent threat token */
+.approach-track {
+  padding: 6px 7px;
+  gap: 5px;
+}
+.approach-track > .pictogram {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.track-ranges {
+  display: grid;
+  grid-template-columns: repeat(var(--track-length), minmax(10px, 1fr));
+  gap: 1px;
+  margin-bottom: 2px;
+}
+.track-ranges .range-band {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-align: center;
+  padding: 1px 0;
+  border-radius: 3px 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-ranges .range-3 {
+  background: #172736;
+  color: #8ba6b8;
+  border-bottom: 1px solid #355066;
+}
+.track-ranges .range-2 {
+  background: #143342;
+  color: #8be2f4;
+  border-bottom: 1px solid #3b8da3;
+}
+.track-ranges .range-1 {
+  background: #3a231c;
+  color: #ffb88c;
+  border-bottom: 1px solid #c7764b;
+}
+.approach-track .track,
+.track-turns {
+  grid-template-columns: repeat(var(--track-length), minmax(10px, 1fr));
+  gap: 1px;
+}
+.approach-track .track > span {
+  position: relative;
+  height: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  background: #132533;
+}
+.approach-track .track .range-divider {
+  border-right: 2px solid #76b6cb;
+}
+.approach-track .track .mark-letter {
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 800;
+  color: #ffca8a;
+  line-height: 1;
+}
+.approach-track .track .has-mark:not(.mark) .mark-letter {
+  color: #8da6b8;
+}
+.approach-track .track .space-num {
+  font-style: normal;
+  font-size: 8px;
+  color: #6b889c;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.approach-track .track .mark-effect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.approach-track .track .mark-effect .pictogram {
+  width: 10px;
+  height: 10px;
+}
+.approach-track .track .mark-effect b {
+  font-size: 9px;
+  line-height: 1;
+}
+.approach-track .track .current {
+  background: #ffe19a;
+  color: #13202c;
+  outline: 2px solid #fff5d8;
+  z-index: 2;
+}
+.approach-track .track .current .mark-letter,
+.approach-track .track .current .space-num {
+  color: #13202c;
+}
+.approach-track .track .threat-token {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6e54;
+  border: 1px solid #fff7e2;
+  box-shadow: 0 0 6px #ff6e54;
+}
+
+/* Newly arrived threat cue */
+.threat-new {
+  box-shadow: 0 0 0 2px #ffe19a, 0 0 16px #ffe19a66;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .threat-new {
+    animation: threat-arrive-pulse 1.1s ease-in-out 3;
+  }
+  @keyframes threat-arrive-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px #ffe19a, 0 0 12px #ffe19a55; }
+    50% { box-shadow: 0 0 0 3px #ff9c6e, 0 0 22px #ff9c6e88; }
+  }
+}
+
+@media (max-width: 960px) {
+  .radar-lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  main { padding: 12px 14px; }
+  .ship-zones { inset: 26px 9px 10px; }
+  .ship-bow { height: 26px; }
+  .illustrated-threat .threat-portrait {
+    height: auto;
+    min-height: 56px;
+  }
 }

@@ -101,3 +101,19 @@ test("energy cells preserve exact capacity, empty and heroic excess in live/repl
     assert.doesNotMatch(html, /charge-pips/);
   }
 });
+
+test("pulse cannon displays explicit range 1-2 (and range 1 when damaged) across all external zones", async () => {
+  for (const locale of ["en", "fr"]) {
+    await loadLocale(locale);
+    const t = (k, p) => translate(locale, k, p);
+    const view = createTacticalView({ t, esc: String, zoneName: String, symbol: (_, __, v) => String(v ?? "") });
+    const ship = structuredClone(createLesson("energy", 0).game.initialShip);
+    const normal = view.shipCutaway({ ship, crewLabel: String });
+    assert.ok(normal.includes(t("tactical.range_short", { range: 2 })));
+    assert.ok(normal.includes(t("tactical.pulse_cannon_description", { range: 2 })));
+    ship.zones.white.damage.push("lower-weapon");
+    const damaged = view.shipCutaway({ ship, crewLabel: String });
+    assert.ok(damaged.includes(t("tactical.range_one_short")));
+    assert.ok(damaged.includes(t("tactical.pulse_cannon_damaged_description")));
+  }
+});

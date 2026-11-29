@@ -15,7 +15,7 @@ try {
     await page.waitForSelector(".energy-discovery");
     const before = await page.evaluate(() => JSON.stringify(localStorage));
     for (let i = 0; i < 4; i++) {
-      assert.equal(await page.locator('.energy-demo-diagram .energy-cells').count(), i < 2 ? 2 : 4);
+      assert.equal(await page.locator('.energy-demo-diagram .energy-cells').count(), [2, 4, 4, 2][i]);
       assert.doesNotMatch(await page.locator('.energy-demo-diagram').innerText(), /\d+\/\d+/);
       if (i === 0) await page.screenshot({ path: `/tmp/space-alert-cells-demo-${locale}-${width}.png` });
       assert.equal(await page.locator('[data-tutorial-step="0"]').count(), 1);

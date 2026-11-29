@@ -292,3 +292,39 @@ test("table careers survive sitting out a game without gating the current crew",
   assert.equal(returned.players[1].ready, false);
   assert.equal(progress.data.explorers.alice.xp, 24);
 });
+
+test("BGS solo defaults to 4 androids (no unconfirmed reports), official Test Run 1, and untimed option", () => {
+  const solo = e.init(
+    1,
+    [],
+    { mission: "realmission1", difficulty: "1,2" },
+    "solo-4-androids",
+    0,
+    ctx(1000, { present: [0], playerIds: ["alice"] }),
+  );
+  assert.equal(solo.crewSize, 4);
+  assert.equal(
+    solo.timeline.some((ev) => ev.type === "threat" && !ev.confirmed),
+    false,
+  );
+  let test1 = e.init(
+    1,
+    [],
+    { mission: "firstTestRun", difficulty: "1,2", untimed: true },
+    "bgs-test1",
+    0,
+    ctx(1000, { present: [0], playerIds: ["alice"] }),
+  );
+  assert.equal(test1.untimed, true);
+  assert.equal(test1.game.tracks.red.id, 6);
+  assert.equal(test1.game.tracks.white.id, 2);
+  assert.equal(test1.game.tracks.blue.id, 4);
+  test1 = e.move(test1, { type: "ready", sequence: 1 }, 0, ctx(1000));
+  test1 = e.advanceTime(test1, ctx(11_000));
+  assert.equal(test1.stage, "programming");
+  assert.equal(e.nextWakeup(test1), null);
+  assert.deepEqual(
+    test1.game.threats.map((t) => t.cardId).sort(),
+    ["E1-01", "E1-02", "E1-03"],
+  );
+});

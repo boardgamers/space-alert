@@ -97,3 +97,21 @@ test("a seven-turn mission includes the final threat movement, reports impact, a
   assert.match(portrait, />Impact<\/span>/);
   assert.doesNotMatch(portrait, /Escaped/);
 });
+
+test("internal threat attack effects show direct damage and impact icon unless explicitly shielded", async () => {
+  const { effectDescription } = await import("../preview/text.js");
+  await loadLocale("en");
+  await loadLocale("fr");
+  const hacked = THREATS.find(t => t.id === "I1-05");
+  const shortCircuit = THREATS.find(t => t.id === "I3-102");
+  const gunship = THREATS.find(t => t.id === "E1-05");
+  assert.deepEqual(checkpointAppearance(hacked, hacked.effects.Z), { icon: "impact", value: 2 });
+  assert.match(effectDescription(hacked.effects.Z[0], "en", hacked), /Direct damage 2/i);
+  assert.match(effectDescription(hacked.effects.Z[0], "fr", hacked), /Dégâts directs 2/i);
+  // Pulse Cannon Short Circuit is the one internal threat explicitly absorbed by shields.
+  assert.deepEqual(checkpointAppearance(shortCircuit, shortCircuit.effects.Z), { icon: "laser", value: 1 });
+  assert.match(effectDescription(shortCircuit.effects.Z[0], "en", shortCircuit), /Attack 1.*shields apply/i);
+  // External normal attacks remain shielded attacks.
+  assert.deepEqual(checkpointAppearance(gunship, gunship.effects.Z), { icon: "laser", value: 3 });
+  assert.match(effectDescription(gunship.effects.Z[0], "en", gunship), /^Attack 3$/);
+});

@@ -53,10 +53,23 @@ export function createTacticalView({
         ? t("tactical.light_laser")
         : t("tactical.heavy_laser");
     const powerLabel = t("tactical.weapon_power", { power });
+    const pulseRange = pulse ? 2 - Number(s.damage.includes("lower-weapon")) : 3;
+    const pulseRangeShort =
+      pulseRange === 1
+        ? t("tactical.range_one_short")
+        : t("tactical.range_short", { range: pulseRange });
+    const pulseRangeLabel =
+      pulseRange === 1
+        ? t("tactical.range_one_label")
+        : t("tactical.range_label", { range: pulseRange });
     const weaponArt = pulse ? "pulse" : light ? "light-laser" : "laser";
-    const fireText = light
-      ? t("tactical.the_light_laser_has_its_own_battery_it")
-      : t("tactical.firing_uses_1_energy_from_this_zone_s");
+    const fireText = pulse
+      ? pulseRange === 1
+        ? t("tactical.pulse_cannon_damaged_description")
+        : t("tactical.pulse_cannon_description", { range: pulseRange })
+      : light
+        ? t("tactical.the_light_laser_has_its_own_battery_it")
+        : t("tactical.firing_uses_1_energy_from_this_zone_s");
     const chargeText = centralRefuel
       ? t("tactical.one_fuel_capsule_fills_the_central_reactor_to")
       : system === "shield"
@@ -78,7 +91,7 @@ export function createTacticalView({
     const details = (key, art, text, extra = "") =>
       `<template>${key === "B" ? "" : `<div class="system-detail-art">${illustration(art)}</div>`}<p class="room-location">${esc(zoneName(zone))} · ${deck === "upper" ? t("tactical.upper_deck") : t("tactical.lower_deck")}</p>${extra}<p>${esc(actionWords(text))}</p><p class="planning-note">${t("tactical.program_on_a_turn_when_your_crew_member", { value1: actionName(key) })}</p>${canPlan ? `<button class="primary icon-label" data-pick-action="${key}"><span class="action-key">${pictogram(key)}</span>${t("tactical.show_my_cards", { value1: actionName(key) })}</button>` : ""}</template>`;
     return `<div class="systems illustrated-systems">
-      <div class="system-card weapon-system"><button title="${esc(weapon)}" data-inspect="system-${station}-A" data-inspect-title="${esc(weapon)}" aria-haspopup="dialog" aria-label="${esc(`${weapon} · ${powerLabel}`)}"><span class="action-key">${pictogram("A")}</span>${illustration(weaponArt)}<span class="system-caption"><strong>${t("tactical.fire")}</strong><span class="power-value">${symbol("impact", powerLabel, power)}</span></span></button>${details("A", weaponArt, fireText, `<div class="weapon-facts">${symbol("impact", powerLabel, power)}${symbol(light ? "check" : "reactor", light ? t("tactical.own_battery") : t("tactical.cost_1_energy"), light ? t("tactical.own_battery_defc21") : "−1")}</div>`)}</div>
+      <div class="system-card weapon-system"><button title="${esc(pulse ? `${weapon} · ${pulseRangeLabel}` : weapon)}" data-inspect="system-${station}-A" data-inspect-title="${esc(weapon)}" aria-haspopup="dialog" aria-label="${esc(pulse ? `${weapon} · ${powerLabel} · ${pulseRangeLabel}` : `${weapon} · ${powerLabel}`)}"><span class="action-key">${pictogram("A")}</span>${illustration(weaponArt)}<span class="system-caption"><strong>${t("tactical.fire")}</strong><span class="power-value">${symbol("impact", powerLabel, power)}${pulse ? `<span class="weapon-range" title="${esc(pulseRangeLabel)}">${esc(pulseRangeShort)}</span>` : ""}</span></span></button>${details("A", weaponArt, fireText, `<div class="weapon-facts">${symbol("impact", powerLabel, power)}${pulse ? symbol("pulse", pulseRangeLabel, pulseRangeLabel) : ""}${symbol(light ? "check" : "reactor", light ? t("tactical.own_battery") : t("tactical.cost_1_energy"), light ? t("tactical.own_battery_defc21") : "−1")}</div>`)}</div>
       <div class="system-card energy-system ${s[system] === 0 ? "depleted" : ""}"><button title="${esc(t("tactical.energy_cells", { value: s[system], capacity }))}" data-inspect="system-${station}-B" data-inspect-title="${esc(charge)}" aria-haspopup="dialog" aria-label="${esc(`${charge} · ${s[system]}/${capacity}`)}"><span class="action-key">${pictogram("B")}</span>${illustration(system)}<span class="system-caption"><strong>${t("tactical.charge")}</strong>${energyCells(s[system], capacity, t)}</span></button>${details("B", system, chargeText, flow)}</div>
       <div class="system-card special-system"><button title="${esc(c)}" data-inspect="system-${station}-C" data-inspect-title="${esc(c)}" aria-haspopup="dialog" aria-label="${esc(c)}"><span class="action-key">${pictogram("C")}</span>${illustration(cIcon)}<span class="system-caption"><strong>${esc(c)}</strong></span></button>${details("C", cIcon, cText)}</div>
     </div>`;

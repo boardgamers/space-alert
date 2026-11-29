@@ -65,7 +65,8 @@ export function checkpointAppearance(threat, effects) {
   if (effect.type === "attack") {
     const hpMultiplier = { hp: 1, "double-hp": 2, "triple-hp": 3 }[effect.amount];
     if (hpMultiplier) return { icon: "impact", value: hpMultiplier * Math.max(0, threat.hp - (threat.damage ?? 0)) };
-    return { icon: "laser", value: typeof effect.amount === "number" ? effect.amount : "?" };
+    const direct = (threat.position === "internal" && effect.mode !== "shielded") || effect.mode === "direct";
+    return { icon: direct ? "impact" : "laser", value: typeof effect.amount === "number" ? effect.amount : "?" };
   }
   if (effect.type === "heal") return { icon: "medic", value: typeof effect.amount === "number" ? effect.amount : "½" };
   if (["change", "set"].includes(effect.type) && ["speed", "shield"].includes(effect.stat))

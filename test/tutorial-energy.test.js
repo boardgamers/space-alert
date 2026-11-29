@@ -7,7 +7,7 @@ import { energyDiscovery, ENERGY_DEMOS } from "../preview/tutorial-energy.js";
 for (const locale of ["en", "fr"]) {
   test(`energy Discover has four short illustrated examples (${locale})`, async () => {
     await loadLocale(locale);
-    assert.deepEqual(ENERGY_DEMOS.map(demo => demo.id), ["shot", "refill", "shield", "side"]);
+    assert.deepEqual(ENERGY_DEMOS.map(demo => demo.id), ["refill", "side", "shield", "shot"]);
     for (const [index, demo] of ENERGY_DEMOS.entries()) {
       const html = energyDiscovery(index, locale);
       for (const [icon, , before, after, capacity] of demo.rows) {

@@ -35,6 +35,7 @@ export function createGame(
     seriousDifficulty = difficulty,
     actionDeck,
     threatAssignments,
+    fixedTracks,
     campaign = null,
     campaignLimit = 0,
     carried = campaign?.carried ?? null,
@@ -98,9 +99,28 @@ export function createGame(
     androidDataCredits: 0,
     androidDataDraws: Array(humans).fill(0),
     teleportTokens: Array.from({ length: state.crewSize }, (_, id) => [id, id]),
-    tracks: Object.fromEntries(
-      ["red", "white", "blue", "internal"].map((z, i) => [z, tracks[i]]),
-    ),
+    tracks: (() => {
+      const spec =
+        fixedTracks ??
+        (state.mission.id === "firstTestRun"
+          ? { red: 6, white: 2, blue: 4 }
+          : null);
+      if (!spec)
+        return Object.fromEntries(
+          ["red", "white", "blue", "internal"].map((z, i) => [z, tracks[i]]),
+        );
+      const used = new Set(Object.values(spec));
+      const remaining = tracks.filter((t) => !used.has(t.id));
+      let next = 0;
+      return Object.fromEntries(
+        ["red", "white", "blue", "internal"].map((z) => [
+          z,
+          spec[z]
+            ? structuredClone(TRACKS.find((t) => t.id === spec[z]))
+            : remaining[next++],
+        ]),
+      );
+    })(),
     initialShip: createShip(state.crewSize, seed, carried),
     resolution: null,
   };
@@ -167,10 +187,15 @@ export function createGame(
         ),
         rng,
       );
+  const defaultAssignments =
+    threatAssignments ??
+    (state.mission.id === "firstTestRun"
+      ? shuffle(["E1-01", "E1-02", "E1-03"], rng)
+      : null);
   const scheduled = state.timeline.filter((e) => e.type === "threat");
   for (const [index, event] of scheduled.entries()) {
     const key = `${event.position}/${event.severity}`;
-    const explicit = threatAssignments?.[index];
+    const explicit = defaultAssignments?.[index];
     let card = explicit ? threatById(explicit) : pools[key].pop();
     requireRule(
       card,
@@ -292,10 +317,11 @@ function editable(state, seat, crew, turn) {
   );
   const phase =
     g.solo || crew >= state.players.length ? state.phase : p.planningPhase;
+  const maxTurn = PHASE_TURNS[state.mission.phaseEndsMs.length - 1][1];
   requireRule(
     Number.isInteger(turn) &&
       turn >= PHASE_TURNS[phase - 1][0] &&
-      turn <= PHASE_TURNS[phase - 1][1],
+      turn <= maxTurn,
     "This turn is locked or not open yet",
   );
 }
@@ -560,6 +586,8 @@ export function gameView(state, seat) {
       ? {
           turn: g.resolution.turn,
           step: g.resolution.step,
+          lastTurn: g.resolution.lastTurn,
+          finalTurn: g.resolution.finalTurn,
           outcome: g.resolution.outcome,
           log: g.resolution.log,
           frames: g.resolution.frames.map((f) => ({

@@ -26,6 +26,7 @@ export function createSession(
     mission,
     gameOptions,
     connectionChecks = false,
+    untimed = false,
   },
   now,
 ) {
@@ -42,6 +43,7 @@ export function createSession(
     observedAt: now,
     createdAt: now,
     connectionChecks,
+    untimed: Boolean(untimed),
     missionStartAt: null,
     mission: {
       id: mission.id,
@@ -78,6 +80,32 @@ function finish(state, at, early = false) {
   finishGamePlanning(state);
   append(state, at, "programming-complete", { early });
 }
+function drainUntimedPhase(state, targetPhase, at) {
+  state.transferClosesAt = null;
+  while (state.cursor < state.timeline.length) {
+    const event = state.timeline[state.cursor];
+    if (event.type === "mission-complete") break;
+    if (event.type === "phase-start" && event.phase > targetPhase) break;
+    state.cursor++;
+    if (
+      event.type === "phase-warning" ||
+      event.type === "communications-down" ||
+      event.type === "communications-restored" ||
+      event.type === "data-transfer-end"
+    )
+      continue;
+    if (event.type === "phase-start") {
+      state.phase = event.phase;
+      for (const player of state.players)
+        player.planningPhase = Math.max(player.planningPhase, state.phase);
+    } else if (event.type === "data-transfer") {
+      state.transferClosesAt = Number.MAX_SAFE_INTEGER;
+    }
+    onAnnouncement(state, event);
+    const { atMs, ...announcement } = event;
+    append(state, at, "announcement", { event: announcement });
+  }
+}
 
 // Only the trusted host may call this with its clock. Browser timestamps and
 // timer callbacks are presentation hints, never authoritative game inputs.
@@ -108,8 +136,9 @@ export function advanceClock(input, now) {
   }
   if (state.stage === "countdown" && now >= state.missionStartAt) {
     state.stage = "programming";
+    if (state.untimed) drainUntimedPhase(state, 1, state.missionStartAt);
   }
-  if (state.stage !== "programming") return state;
+  if (state.stage !== "programming" || state.untimed) return state;
   while (state.cursor < state.timeline.length) {
     const event = state.timeline[state.cursor];
     const at = state.missionStartAt + event.atMs;
@@ -159,7 +188,9 @@ export function nextWakeup(state) {
     return deadlines.length ? Math.min(...deadlines) : null;
   }
   if (state.stage === "programming")
-    return state.missionStartAt + state.timeline[state.cursor].atMs;
+    return state.untimed
+      ? null
+      : state.missionStartAt + state.timeline[state.cursor].atMs;
   return null;
 }
 
@@ -241,13 +272,17 @@ export function submit(input, seat, command, receivedAt) {
     if (state.stage !== "programming") return reject("Programming is closed");
     if (player.finishedPlanning) return reject("Your plan is locked");
     if (command.type === "advance-phase") {
-      if (state.game?.solo)
+      if (state.game?.solo && !state.untimed)
         return reject("Solo phases follow the shared clock");
       if (player.planningPhase >= state.mission.phaseEndsMs.length)
         return reject("Already in the last phase");
       player.planningPhase++;
       dealPhase(state, seat, player.planningPhase);
       append(state, now, "player-phase", { seat, phase: player.planningPhase });
+      if (state.untimed) {
+        const minPhase = Math.min(...state.players.map((p) => p.planningPhase));
+        if (minPhase > state.phase) drainUntimedPhase(state, minPhase, now);
+      }
     } else {
       if (state.phase < state.mission.phaseEndsMs.length)
         return reject("The final phase has not begun");
@@ -275,8 +310,9 @@ export function canEditTurn(state, seat, turn) {
     [4, 7],
     [8, 12],
   ];
-  const range = ranges[player.planningPhase - 1];
-  return Boolean(range && turn >= range[0] && turn <= range[1]);
+  const minTurn = ranges[player.planningPhase - 1]?.[0];
+  const maxTurn = ranges[state.mission.phaseEndsMs.length - 1]?.[1];
+  return Boolean(minTurn && maxTurn && turn >= minTurn && turn <= maxTurn);
 }
 
 export { snapshot } from "./view.js";

@@ -21,6 +21,8 @@ export function snapshot(state, seat) {
     transferClosesAt: state.transferClosesAt,
     log: state.log,
     cancellation: state.cancellation,
-    clockRunning: active.has(state.stage),
+    untimed: Boolean(state.untimed),
+    clockRunning:
+      active.has(state.stage) && !(state.stage === "programming" && state.untimed),
   });
 }
