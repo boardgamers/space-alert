@@ -150,7 +150,13 @@ test("BGS chapter metadata accepts the progress version emitted by every tutoria
     await readFile(new URL("../bgs/gameinfo.json", import.meta.url)),
   );
   const sectionIds = new Set(info.version.tutorial.sections.map(section => section.id));
-  assert.deepEqual([...sectionIds], ['flight-school', 'expansion-threats', 'specialists']);
+  assert.deepEqual([...sectionIds], ['flight-school', 'new-frontier']);
+  for (const id of sectionIds) {
+    assert.ok(
+      info.version.tutorial.chapters.filter((c) => c.section === id).length >= 2,
+      `section ${id} must contain multiple chapters`,
+    );
+  }
   for (const chapter of info.version.tutorial.chapters) {
     assert.ok(sectionIds.has(chapter.section), `missing section for ${chapter.id}`);
     let progress;

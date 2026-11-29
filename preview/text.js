@@ -1,5 +1,7 @@
 import { translate } from "./i18n.js";
-const choose = (key, locale) => (key ? translate(locale, key) : undefined);
+import { tutorialTextPlain } from "./tutorial-text.js";
+const choose = (key, locale) =>
+  key ? tutorialTextPlain(translate(locale, key), locale) : undefined;
 const zoneLabels = {
   red: "text.left",
   white: "text.center",
@@ -435,7 +437,7 @@ export function effectDescription(e, locale, threat = null) {
   if (e.belowDamage !== undefined)
     text += t("text.if_fewer_than_damage", { belowDamage: e.belowDamage });
   if (e.unlessFlag) text += t("text.unless_off_course");
-  return text;
+  return tutorialTextPlain(text, locale);
 }
 export function eventDescription(e, locale, threats) {
   const t = (key, params) => translate(locale, key, params),

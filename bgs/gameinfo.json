@@ -246,8 +246,7 @@
     "tutorial": {
       "sections": [
         { "id": "flight-school", "title": "Flight school", "description": "" },
-        { "id": "expansion-threats", "title": "Expansion threats", "description": "" },
-        { "id": "specialists", "title": "Specializations", "description": "" }
+        { "id": "new-frontier", "title": "The New Frontier", "description": "" }
       ],
       "chapters": [
         {
@@ -294,21 +293,21 @@
         },
         {
           "id": "double-actions",
-          "section": "flight-school",
+          "section": "new-frontier",
           "version": 2,
           "title": "Two actions, in order",
           "description": ""
         },
         {
           "id": "phasing",
-          "section": "expansion-threats",
+          "section": "new-frontier",
           "version": 2,
           "title": "Expansion threats",
           "description": ""
         },
         {
           "id": "specializations",
-          "section": "specialists",
+          "section": "new-frontier",
           "version": 3,
           "title": "Specializations",
           "description": ""
