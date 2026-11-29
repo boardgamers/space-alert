@@ -33,6 +33,30 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
   const info = JSON.parse(
     await readFile(new URL("../bgs/gameinfo.json", import.meta.url)),
   );
+  // Every literal translation key in viewer/controller sources must exist in EN & FR.
+  const literalSources = [
+    "../preview/app.js",
+    "../preview/text.js",
+    "../preview/tactical.js",
+    "../preview/basics.js",
+    "../bgs/tutorial.js",
+    "../src/tutorial-controller.js",
+  ];
+  for (const rel of literalSources) {
+    const source = await readFile(new URL(rel, import.meta.url), "utf8");
+    for (const match of source.matchAll(
+      /\b(?:t|translate)\(\s*(?:locale\s*,\s*)?["']([a-z0-9_.-]+\.[a-z0-9_.-]+)["']/g,
+    )) {
+      assert.ok(
+        Object.hasOwn(en, match[1]),
+        `Missing EN translation key referenced in ${rel}: ${match[1]}`,
+      );
+      assert.ok(
+        Object.hasOwn(fr, match[1]),
+        `Missing FR translation key referenced in ${rel}: ${match[1]}`,
+      );
+    }
+  }
   for (const chapter of info.version.tutorial.chapters) {
     assert.equal(chapter.title, en[`lesson.${chapter.id}.title`]);
     assert.equal(chapter.description, "");

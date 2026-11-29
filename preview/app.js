@@ -103,12 +103,34 @@ export function mountConsole(root, host = null) {
   if (host && !host.tutorial) {
     const header = $("header");
     header.classList.add("compact-console-header");
-    header.insertBefore(
-      $("#console-nav"),
-      header.querySelector(".header-tools"),
-    );
+    const tools = header.querySelector(".header-tools");
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "header-mission";
+    titleWrap.append($("#connection"), $("#status"));
+    header.querySelector(".brand")?.after(titleWrap);
+    header.insertBefore($("#console-nav"), tools);
+    tools.prepend($(".timer"));
+    $(".mission-line")?.remove();
   }
   let appearance = {};
+  let avatars = [];
+  const avatarUrl = (value) => {
+    if (typeof value !== "string") return "";
+    const trimmed = value.trim();
+    if (!trimmed) return "";
+    if (/^(https?:\/\/|\/(?!\/)|\.\/|data:image\/)/i.test(trimmed))
+      return trimmed;
+    return "";
+  };
+  const avatarHtml = (i, sizeClass = "") => {
+    const src = avatarUrl(avatars[i]);
+    const color = playerColor(i);
+    const style = color ? ` style="--player-color:${color}"` : "";
+    if (src)
+      return `<span class="player-avatar-wrap ${sizeClass}"${style}><img class="player-avatar" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+    const initial = (view?.players[i]?.name ?? `${i + 1}`).trim().charAt(0).toUpperCase() || String(i + 1);
+    return `<span class="player-avatar-wrap player-avatar-fallback ${sizeClass}"${style} aria-hidden="true">${esc(initial)}</span>`;
+  };
   const language = createLocaleSelection((next) => {
     locale = next;
     rerender();
@@ -405,11 +427,22 @@ export function mountConsole(root, host = null) {
         : t("app.mission_resolution"),
       cancelled: t("app.launch_cancelled"),
     }[view.stage];
+    const isPreparing = ["presence", "countdown"].includes(view.stage);
     $("#crew").innerHTML = view.players
-      .map(
-        (p) =>
-          `<span style="${playerColor(p.seat) ? `--player-color:${playerColor(p.seat)}` : ""}" class="crew-member ${p.ready ? "ready" : ""} ${p.seat === seat ? "own" : ""}">${playerName(p.seat)}${playerBadge(p.seat)} · ${p.planningPhase ? `${p.finishedPlanning ? "🔒" : t("app.phase")} ${p.planningPhase}` : p.ready ? t("app.ready") : t("app.waiting")}</span>`,
-      )
+      .map((p) => {
+        const statusText = p.planningPhase
+          ? `${p.finishedPlanning ? "🔒" : t("app.phase")} ${p.planningPhase}`
+          : p.ready
+            ? t("app.ready")
+            : t("app.waiting");
+        const colorStyle = playerColor(p.seat)
+          ? `--player-color:${playerColor(p.seat)}`
+          : "";
+        if (isPreparing) {
+          return `<div style="${colorStyle}" class="crew-card ${p.ready ? "ready" : ""} ${p.seat === seat ? "own" : ""}">${avatarHtml(p.seat, "avatar-lg")}<div class="crew-card-meta"><span class="crew-card-name"><strong>${playerName(p.seat)}</strong>${playerBadge(p.seat)}</span><span class="crew-card-state">${p.ready ? pictogram("check") : pictogram("clock")}<span>${statusText}</span></span></div></div>`;
+        }
+        return `<span style="${colorStyle}" class="crew-member ${p.ready ? "ready" : ""} ${p.seat === seat ? "own" : ""}">${avatarHtml(p.seat, "avatar-sm")}<span class="crew-member-name">${playerName(p.seat)}${playerBadge(p.seat)}</span><small>${statusText}</small></span>`;
+      })
       .join("");
     $("#ship-title").textContent = t("app.the_ship");
     $("#threat-title").textContent = t("app.detected_threats");
@@ -482,6 +515,8 @@ export function mountConsole(root, host = null) {
         isAndroid: (id) => g.solo || id >= view.players.length,
         crewLabel: (id) =>
           view.players[id]?.name ?? `${t("app.android")} ${id + 1}`,
+        crewAvatar: (id) =>
+          !g?.solo && id < view.players.length ? avatarUrl(avatars[id]) : "",
         threats: simpleShip ? [] : threats,
       });
       if (simpleShip && view.tutorial.targetStation) {
@@ -629,7 +664,7 @@ export function mountConsole(root, host = null) {
       const traitTag = th.phasing
         ? `<span class="threat-trait-pill phasing" title="${esc(t("text.alternates_visible_phased_out_while_phased_out_cannot"))}">${esc(t("app.phasing_badge"))}</span>`
         : th.stealth && !th.flags?.includes("revealed")
-          ? `<span class="threat-trait-pill stealth" title="${esc(t("text.cannot_be_targeted_until_x_reveals_it"))}">${esc(t("app.stealth_badge"))}</span>`
+          ? `<span class="threat-trait-pill stealth" title="${esc(t("text.untargetable_until_x_weapons_ignore_it"))}">${esc(t("app.stealth_badge"))}</span>`
           : "";
       const detailTemplate = `<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
         th,
@@ -739,9 +774,12 @@ export function mountConsole(root, host = null) {
     }
     $("#program-crew").innerHTML = Array.from(
       { length: view.crewSize },
-      (_, i) =>
-        host?.tutorial && view.tutorial?.id === 'energy' && ![0, 2].includes(i) ? '' :
-        `<option value="${i}" data-kind="${g?.solo || i >= view.players.length ? "android" : "crew"}" data-short-label="${g?.solo || i >= view.players.length ? i + 1 : playerName(i)}" data-specialization="${g?.specializations[i]?.name ?? ""}" ${crew === i ? "selected" : ""}>${g?.solo || i >= view.players.length ? `${t("app.android")} ${i + 1}` : playerName(i)}${g?.specializations[i] ? " · " + esc(specialName(g.specializations[i].name)) : ""}</option>`,
+      (_, i) => {
+        if (host?.tutorial && view.tutorial?.id === 'energy' && ![0, 2].includes(i)) return '';
+        const isBot = g?.solo || i >= view.players.length;
+        const av = !isBot ? avatarUrl(avatars[i]) : "";
+        return `<option value="${i}" data-kind="${isBot ? "android" : "crew"}" data-avatar="${esc(av)}" data-color="${esc(!isBot ? playerColor(i) : "")}" data-short-label="${isBot ? i + 1 : playerName(i)}" data-specialization="${g?.specializations[i]?.name ?? ""}" ${crew === i ? "selected" : ""}>${isBot ? `${t("app.android")} ${i + 1}` : playerName(i)}${g?.specializations[i] ? " · " + esc(specialName(g.specializations[i].name)) : ""}</option>`;
+      },
     ).join("");
     const planning = view.stage === "programming",
       canOwn =
@@ -836,9 +874,13 @@ export function mountConsole(root, host = null) {
     $("#ready-controls").replaceChildren(
       ...(preparing ? [...$("#controls").childNodes] : []),
     );
-    if (preparing)
-      $("#ready-help").textContent =
-        view.mission.title + " · " + $("#ready-help").textContent;
+    if (preparing) {
+      const clockTag = view.untimed
+        ? `<span class="prep-pill">${pictogram("clock")}${esc(t("app.untimed_badge"))}</span>`
+        : `<span class="prep-pill">${pictogram("clock")}${duration(view.mission.phaseEndsMs.at(-1))}</span>`;
+      $("#ready-help").innerHTML =
+        `<div class="prep-mission-meta"><strong class="prep-mission-title">${esc(view.mission.title)}</strong>${clockTag}</div><p class="prep-hint">${esc($("#player-help").textContent)}</p>`;
+    }
     $("#crew").hidden = view.players.length === 1 && !preparing;
     const hand = [
       ...(g?.hand ?? []),
@@ -2066,6 +2108,10 @@ export function mountConsole(root, host = null) {
       cursor.reset();
       previewTurn = null;
       selected = [];
+      rerender();
+    },
+    setAvatars(next) {
+      avatars = Array.isArray(next) ? next : [];
       rerender();
     },
     setPreferences(prefs) {

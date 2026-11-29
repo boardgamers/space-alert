@@ -56,10 +56,24 @@ export function mountNavigation(root, { locale, hosted }) {
     button.type = "button";
     button.textContent = option.textContent;
     if (select.id === "program-crew") {
-      button.innerHTML =
-        option.dataset.kind === "android"
-          ? equipmentPicture("android")
-          : pictogram(option.dataset.kind);
+      if (option.dataset.kind === "android") {
+        button.innerHTML = equipmentPicture("android");
+      } else if (option.dataset.avatar) {
+        const wrap = document.createElement("span");
+        wrap.className = "player-avatar-wrap avatar-sm";
+        if (option.dataset.color)
+          wrap.style.setProperty("--player-color", option.dataset.color);
+        const img = document.createElement("img");
+        img.className = "player-avatar";
+        img.src = option.dataset.avatar;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        wrap.append(img);
+        button.replaceChildren(wrap);
+      } else {
+        button.innerHTML = pictogram(option.dataset.kind);
+      }
       const name = document.createElement("span");
       name.textContent = option.dataset.shortLabel;
       button.append(name);

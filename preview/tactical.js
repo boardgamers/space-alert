@@ -146,6 +146,7 @@ export function createTacticalView({
     canPlan,
     crewLabel,
     isAndroid = () => false,
+    crewAvatar = () => "",
     threats = [],
   }) {
     const internalThreats = threats.filter(
@@ -205,7 +206,7 @@ export function createTacticalView({
             level === "upper"
               ? t("tactical.upper_deck")
               : t("tactical.lower_deck");
-          return `<section class="station ${occupants.some((p) => p.id === selectedCrew) ? "selected-station" : ""} ${roomThreats.length ? "has-threat" : ""}" data-station="${station}" style="--zone:var(--${zone})" aria-label="${esc(zoneName(zone))} · ${deckName}"><div class="station-title">${level === "upper" && s.damage.length ? `<span class="damage">${symbol("warning", `${t("tactical.zone_damage")} : ${s.damage.length}/6`, `${s.damage.length}/6`)}</span>` : ""}</div>${stationControls({ station, zone, deck: level, ship, power, capacity, system, cIcon, c, canPlan })}<div class="occupants">${occupants.map((p) => `<span style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)};--player-stroke:#c4d4e0` : ""}" data-crew="${p.id}" class="crew-pawn ${p.id === selectedCrew ? "selected" : ""} ${p.knockedOut ? "out" : ""}" role="img" title="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}" aria-label="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}">${isAndroid(p.id) ? equipmentPicture("android") : pictogram("crew")}<b>${p.id + 1}</b>${p.bots !== null ? `<i class="bot-carry ${ship.bots?.[p.bots]?.disabled ? "disabled" : ""}">${pictogram("bots")}</i>` : ""}</span>`).join("")}${roomThreatTokens}</div></section>`;
+          return `<section class="station ${occupants.some((p) => p.id === selectedCrew) ? "selected-station" : ""} ${roomThreats.length ? "has-threat" : ""}" data-station="${station}" style="--zone:var(--${zone})" aria-label="${esc(zoneName(zone))} · ${deckName}"><div class="station-title">${level === "upper" && s.damage.length ? `<span class="damage">${symbol("warning", `${t("tactical.zone_damage")} : ${s.damage.length}/6`, `${s.damage.length}/6`)}</span>` : ""}</div>${stationControls({ station, zone, deck: level, ship, power, capacity, system, cIcon, c, canPlan })}<div class="occupants">${occupants.map((p) => `<span style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)};--player-stroke:#c4d4e0` : ""}" data-crew="${p.id}" class="crew-pawn ${p.id === selectedCrew ? "selected" : ""} ${p.knockedOut ? "out" : ""}" role="img" title="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}" aria-label="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}">${isAndroid(p.id) ? equipmentPicture("android") : crewAvatar(p.id) ? `<img class="pawn-avatar" src="${esc(crewAvatar(p.id))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : pictogram("crew")}<b>${p.id + 1}</b>${p.bots !== null ? `<i class="bot-carry ${ship.bots?.[p.bots]?.disabled ? "disabled" : ""}">${pictogram("bots")}</i>` : ""}</span>`).join("")}${roomThreatTokens}</div></section>`;
         })
         .join(
           "",
@@ -215,7 +216,7 @@ export function createTacticalView({
       ? `<div class="interceptor-space">${pilotsInSpace
           .map((p) => {
             const labelText = `${t("app.interceptors")} · ${crewLabel(p.id)} · ${t("app.range")} ${p.space}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}`;
-            return `<div class="space-pilot ${p.knockedOut ? "out" : ""}" role="img" title="${esc(labelText)}" aria-label="${esc(labelText)}"><span class="space-ship">${equipmentPicture("interceptor")}</span><span class="space-pilot-crew" style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)}` : ""}">${isAndroid(p.id) ? equipmentPicture("android") : pictogram("crew")}<b>${p.id + 1}</b></span><span class="space-range" aria-hidden="true">${[1, 2, 3].map((r) => `<i class="${r <= p.space ? "reached" : ""} ${r === p.space ? "active" : ""}">${r}</i>`).join("")}</span></div>`;
+            return `<div class="space-pilot ${p.knockedOut ? "out" : ""}" role="img" title="${esc(labelText)}" aria-label="${esc(labelText)}"><span class="space-ship">${equipmentPicture("interceptor")}</span><span class="space-pilot-crew" style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)}` : ""}">${isAndroid(p.id) ? equipmentPicture("android") : crewAvatar(p.id) ? `<img class="pawn-avatar" src="${esc(crewAvatar(p.id))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : pictogram("crew")}<b>${p.id + 1}</b></span><span class="space-range" aria-hidden="true">${[1, 2, 3].map((r) => `<i class="${r <= p.space ? "reached" : ""} ${r === p.space ? "active" : ""}">${r}</i>`).join("")}</span></div>`;
           })
           .join("")}</div>`
       : "";

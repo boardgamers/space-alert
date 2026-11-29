@@ -32,6 +32,7 @@ registerViewer(
       initializing,
       disposed = false;
     let preferences = { locale: "en" };
+    let avatars = [];
     async function ensureUI() {
       if (ui || disposed) return ui;
       if (initializing) return initializing;
@@ -65,6 +66,7 @@ registerViewer(
           },
         });
         ui.setPlayer(seat);
+        ui.setAvatars(avatars);
         await ui.setPreferences(preferences);
         return ui;
       })().catch((error) => {
@@ -125,6 +127,10 @@ registerViewer(
         seat = player.index;
         ui?.setPlayer(seat);
         if (ui && lastState && !disposed) render(lastState);
+      },
+      onAvatars(next) {
+        avatars = Array.isArray(next) ? next : [];
+        ui?.setAvatars(avatars);
       },
       onPreferences(next) {
         preferences = { ...preferences, ...next };
