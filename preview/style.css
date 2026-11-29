@@ -3955,6 +3955,12 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
   outline: 1px dashed #b99cff;
   outline-offset: -1px;
 }
+.approach-track .track .stealthed,
+.track-turns .stealthed {
+  opacity: 0.48;
+  outline: 1px dashed #7f9fb5;
+  outline-offset: -1px;
+}
 .threat-trait-pill {
   padding: 1px 5px;
   border-radius: 4px;
@@ -3982,12 +3988,12 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
 }
 .threat-state-badge {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 2px 8px;
+  bottom: 3px;
+  left: 36px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
   white-space: nowrap;
   z-index: 2;

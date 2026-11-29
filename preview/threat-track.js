@@ -24,7 +24,13 @@ export function forecastMovement(threat, track, context = {}) {
     const speed = Math.max(0, t.speed);
     if (!speed) break;
     const end = Math.max(1, position - speed);
-    const group = { turn, speed, phasedOut: !!t.phasedOut, positions: [] };
+    const group = {
+      turn,
+      speed,
+      phasedOut: !!t.phasedOut,
+      stealthed: Boolean(t.stealth && !t.flags.includes("revealed")),
+      positions: [],
+    };
     let stop = false;
     for (let at = position - 1; at >= end; at--) {
       group.positions.push(at);
@@ -58,20 +64,70 @@ export function forecastMovement(threat, track, context = {}) {
   return groups;
 }
 
-export function checkpointAppearance(threat, effects) {
-  if (!effects.length) return null;
-  if (effects.length > 1) return { icon: "systems", value: "+" };
-  const effect = effects[0];
+function singleEffectAppearance(threat, effect) {
   if (effect.type === "attack") {
     const hpMultiplier = { hp: 1, "double-hp": 2, "triple-hp": 3 }[effect.amount];
     if (hpMultiplier) return { icon: "impact", value: hpMultiplier * Math.max(0, threat.hp - (threat.damage ?? 0)) };
     const direct = (threat.position === "internal" && effect.mode !== "shielded") || effect.mode === "direct";
     return { icon: direct ? "impact" : "laser", value: typeof effect.amount === "number" ? effect.amount : "?" };
   }
-  if (effect.type === "heal") return { icon: "medic", value: typeof effect.amount === "number" ? effect.amount : "½" };
-  if (["change", "set"].includes(effect.type) && ["speed", "shield"].includes(effect.stat))
-    return { icon: effect.stat === "shield" ? "armor" : effect.stat, value: `${effect.type === "change" && effect.amount > 0 ? "+" : ""}${effect.amount}` };
+  if (effect.type === "heal" || effect.type === "heal-others")
+    return { icon: "medic", value: typeof effect.amount === "number" ? `+${effect.amount}` : "½" };
+  if (["change", "set"].includes(effect.type)) {
+    if (effect.stat === "shield" || effect.stat === "inaccessibility")
+      return { icon: "armor", value: `${effect.type === "change" && effect.amount > 0 ? "+" : ""}${effect.amount}` };
+    if (effect.stat === "speed")
+      return { icon: "speed", value: `${effect.type === "change" && effect.amount > 0 ? "+" : ""}${effect.amount}` };
+    if (effect.stat === "fragments")
+      return { icon: "impact", value: `${effect.amount > 0 ? "+" : ""}${effect.amount}` };
+  }
   if (effect.type === "move")
     return { icon: { lift: "lift", red: "left", blue: "right" }[effect.direction] ?? "move", value: "" };
-  return { icon: "systems", value: "" };
+  if (effect.type === "flag") {
+    if (effect.name === "revealed") return { icon: "observation", value: "" };
+    if (effect.name === "shield-aura") return { icon: "armor", value: "+1" };
+    if (effect.name === "attack-aura") return { icon: "laser", value: "+1" };
+    if (effect.name === "double-red" || effect.name === "double-all") return { icon: "laser", value: "×2" };
+    if (effect.name === "ignore-shields" || effect.name === "reverse-shields") return { icon: "shield", value: "!" };
+    if (effect.name === "sealed-red" || effect.name === "sealed-blue") return { icon: "lock", value: "" };
+    if (effect.name === "lethal-entry") return { icon: "knockout", value: "" };
+    if (effect.name === "poison-entry") return { icon: "biohazard", value: "" };
+    if (effect.name === "grown") return { icon: "bots", value: "!" };
+  }
+  if (effect.type === "drain" || effect.type === "leak") {
+    const icon = effect.system === "shield" ? "shield" : "reactor";
+    return { icon, value: effect.amount ? `-${effect.amount}` : "0" };
+  }
+  if (effect.type === "fill-shield") return { icon: "shield", value: "+" };
+  if (effect.type === "absorb-reactor" || effect.type === "drain-or-damage" || effect.type === "parasite-drain")
+    return { icon: "reactor", value: effect.amount ? `-${effect.amount}` : "-1" };
+  if (effect.type === "knockout" || effect.type === "knockout-delay" || effect.type === "parasite-knockout")
+    return { icon: "knockout", value: "" };
+  if (effect.type === "delay") return { icon: "clock", value: "+1" };
+  if (effect.type === "jump" || effect.type === "swap-zones") return { icon: "teleport", value: "" };
+  if (effect.type === "call" || effect.type === "vortex-draw") return { icon: "comms", value: "+" };
+  if (effect.type === "destroy-ship") return { icon: "warning", value: "✕" };
+  if (effect.type === "remove-rocket") return { icon: "rocket", value: "-1" };
+  if (effect.type === "fuel-lost") return { icon: "fuel", value: "-1" };
+  if (effect.type === "disable-stored-bots") return { icon: "bots", value: "✕" };
+  if (effect.type === "mine" || effect.type === "detonate-mines") return { icon: "mine", value: "" };
+  if (effect.type === "blind") return { icon: "muted", value: "" };
+  if (["slime-spread", "infect", "infection-detonate", "poison-detonate"].includes(effect.type))
+    return { icon: "biohazard", value: "" };
+  if (["advance-others", "advance-zone", "seek", "drill-move", "shambler"].includes(effect.type))
+    return { icon: "speed", value: "+1" };
+  if (["self-damage", "opposite-damage", "parasite-attack"].includes(effect.type))
+    return { icon: "impact", value: effect.amount ?? "" };
+  if (effect.type === "repeat-action") return { icon: "restart", value: "" };
+  return { icon: "warning", value: "" };
+}
+
+export function checkpointAppearance(threat, effects) {
+  if (!effects.length) return null;
+  if (effects.length === 1) return singleEffectAppearance(threat, effects[0]);
+  const primary =
+    effects.find((e) => e.type === "attack" || e.type === "destroy-ship") ??
+    effects[0];
+  const base = singleEffectAppearance(threat, primary);
+  return { icon: base.icon, value: base.value ? `${base.value}+` : "+" };
 }

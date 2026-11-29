@@ -242,7 +242,7 @@ export function createTacticalView({
     const status = outcome ? t(`tactical.${outcome}`) : null;
     const outcomeIcon = { destroyed: "check", impact: "impact", escaped: "escape", discarded: "close" }[outcome];
     const phased = !gone && !!th.phasedOut;
-    const hiddenStealth = !gone && !pending && !!th.stealth && !th.flags?.includes("revealed");
+    const hiddenStealth = !gone && !!th.stealth && !th.flags?.includes("revealed");
     const phaseStateBadge = phased
       ? `<span class="threat-state-badge phased">${esc(t("app.phased_out"))}</span>`
       : hiddenStealth
