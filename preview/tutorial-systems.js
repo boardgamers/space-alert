@@ -96,6 +96,23 @@ export const SYSTEMS_DEMOS = {
       ],
     },
   ],
+  'double-actions': [
+    {
+      id: 'double',
+      rows: (t) => [
+        {
+          icon: `<span class="demo-pill">${pictogram('right')}<span class="double-sep" aria-hidden="true">›</span>${pictogram('A')}</span>`,
+          label: t('double.move_fire'),
+          visual: `<strong>${t('double.move_fire_val')}</strong>`,
+        },
+        {
+          icon: `<span class="demo-pill">${pictogram('A')}<span class="double-sep" aria-hidden="true">›</span>${pictogram('right')}</span>`,
+          label: t('double.fire_move'),
+          visual: `<strong>${t('double.fire_move_val')}</strong>`,
+        },
+      ],
+    },
+  ],
 };
 
 export function systemsDiscovery(chapter, index, locale) {

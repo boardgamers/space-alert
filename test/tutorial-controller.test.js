@@ -220,6 +220,18 @@ test("every chapter can plan, execute, complete, and replay through native contr
         slotVersion: s2.game.slotVersions[0][3],
         cards: [{ id: 'hero-lesson-bots', side: 0 }],
       }), true);
+    } else if (lesson.id === 'double-actions') {
+      const s = tutorial.snapshot.state;
+      const card = s.game.hands[0].find((id) =>
+        s.game.cards[id].sides.some((sd) => sd.join(',') === 'blue,A'),
+      );
+      assert.ok(card, 'double blue+A card in hand');
+      const side = s.game.cards[card].sides.findIndex((sd) => sd.join(',') === 'blue,A');
+      assert.equal(await tutorial.play({
+        type: 'program', crew: 0, turn: 1,
+        slotVersion: s.game.slotVersions[0][0],
+        cards: [{ id: card, side }],
+      }), true);
     } else if (lesson.id === 'specializations') {
       const s = tutorial.snapshot.state;
       const card = s.game.androidCards.find(id => s.game.cards[id].sides[0]?.[0] === 'special:rocketeer:basic');
@@ -251,7 +263,7 @@ test("every chapter can plan, execute, complete, and replay through native contr
 });
 
 test('new Flight school chapters enforce real objectives instead of passive playback', async () => {
-  for (const id of ['lower-weapons', 'computer-delays', 'heroic-actions']) {
+  for (const id of ['lower-weapons', 'computer-delays', 'heroic-actions', 'double-actions']) {
     const empty = await createLessonTutorial(id);
     await empty.continue();
     await empty.play({ type: 'practice-run' });
@@ -260,6 +272,22 @@ test('new Flight school chapters enforce real objectives instead of passive play
     assert.equal(empty.snapshot.completed, false, `${id} must not complete without doing its objective`);
     empty.destroy();
   }
+  // Separate single-action turns must NOT satisfy double-actions.
+  const separate = await createLessonTutorial('double-actions');
+  await separate.continue();
+  const s = separate.snapshot.state;
+  const moveCard = s.game.hands[0].find((id) => s.game.cards[id].sides.some((sd) => sd.length === 1 && sd[0] === 'blue'));
+  const fireCard = s.game.hands[0].find((id) => id !== moveCard && s.game.cards[id].sides.some((sd) => sd.length === 1 && sd[0] === 'A'));
+  if (moveCard && fireCard) {
+    await separate.play({ type: 'program', crew: 0, turn: 1, slotVersion: s.game.slotVersions[0][0], cards: [{ id: moveCard, side: s.game.cards[moveCard].sides.findIndex((sd) => sd.length === 1 && sd[0] === 'blue') }] });
+    await separate.play({ type: 'program', crew: 0, turn: 2, slotVersion: separate.snapshot.state.game.slotVersions[0][1], cards: [{ id: fireCard, side: s.game.cards[fireCard].sides.findIndex((sd) => sd.length === 1 && sd[0] === 'A') }] });
+  }
+  await separate.play({ type: 'practice-run' });
+  for (let i = 0; i < 100 && !separate.snapshot.state.game.resolution.outcome; i++)
+    await separate.play({ type: 'resolve' });
+  assert.equal(separate.snapshot.completed, false, 'two separate single-action turns must not complete double-actions');
+  assert.match(separate.snapshot.text, /double-action card/);
+  separate.destroy();
 });
 
 test('Rocketeer lesson requires a rocket hit on the next turn, not merely running out the clock', async () => {

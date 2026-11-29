@@ -323,7 +323,7 @@
         {
           "id": "double-actions",
           "section": "new-frontier",
-          "version": 2,
+          "version": 3,
           "title": "Two actions, in order",
           "description": ""
         },

@@ -186,14 +186,19 @@ h1 {
 }
 .flight-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 960px) minmax(320px, 480px);
+  gap: 28px;
   align-items: start;
 }
 .tactical {
   width: 100%;
-  max-width: 880px;
+  max-width: 960px;
   min-width: 0;
+}
+.tactical #ship .ship-vessel,
+.tactical #ship .ship-key {
+  max-width: 760px;
+  margin-inline: auto;
 }
 .section-heading {
   display: flex;
@@ -2623,8 +2628,15 @@ input:not([type="checkbox"]):not([type="range"]) {
   0%, 100% { box-shadow: 0 0 0 4px #e8c98420, 0 0 10px 2px #e8c98428; }
   50% { box-shadow: 0 0 0 5px #e8c98438, 0 0 16px 3px #e8c98448; }
 }
-.native-tutorial .flight-layout { grid-template-columns: minmax(0, 600px) minmax(280px, 480px); gap: 28px; justify-content: start; }
-@media (max-width: 800px) { .native-tutorial .flight-layout { grid-template-columns: 1fr; } }
+.native-tutorial .flight-layout { grid-template-columns: minmax(0, 960px) minmax(300px, 480px); gap: 28px; justify-content: start; }
+@media (max-width: 1120px) {
+  .flight-layout,
+  .native-tutorial .flight-layout { grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 20px; }
+}
+@media (max-width: 860px) {
+  .flight-layout,
+  .native-tutorial .flight-layout { grid-template-columns: 1fr; }
+}
 /* BGS already supplies the game name and chapter header. */
 .native-tutorial > header { display: none; }
 
@@ -2947,6 +2959,17 @@ input:not([type="checkbox"]):not([type="range"]) {
   border-radius: 6px;
   background: #10212e;
   border: 1px solid #385569;
+}
+.double-sep {
+  color: #f0b86c;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  margin: 0 2px;
+}
+#hand .card button.double-side {
+  border-style: solid;
+  background: linear-gradient(180deg, #162939, #10202d);
 }
 .demo-pill .pictogram { width: 16px; height: 16px; }
 .demo-crew-carry {
@@ -3597,26 +3620,36 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
   }
 }
 
-/* Align single-zone tutorial threats above their matching ship zone without cramping */
+/* Zone-aligned 3-column threat grid above the ship so Red / White / Blue threats sit side by side */
 #threats:not(.threat-radar) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
 }
 #threats:not(.threat-radar) > .illustrated-threat {
-  width: min(320px, 100%);
+  width: 100%;
+  min-width: 0;
 }
-#threats:not(.threat-radar) > [data-align-zone="red"] { margin-right: auto; }
-#threats:not(.threat-radar) > [data-align-zone="white"] { margin-inline: auto; }
-#threats:not(.threat-radar) > [data-align-zone="blue"] { margin-left: auto; }
+#threats:not(.threat-radar) > [data-align-zone="red"] { grid-column: 1; }
+#threats:not(.threat-radar) > [data-align-zone="white"] { grid-column: 2; }
+#threats:not(.threat-radar) > [data-align-zone="blue"] { grid-column: 3; }
+#threats:not(.threat-radar) > .radar-standby { grid-column: 1 / -1; }
+/* First-shot puts #threats inside the narrower side panel: keep full width there */
+.lesson-target #threats:not(.threat-radar) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lesson-target #threats:not(.threat-radar) > [data-align-zone] {
+  grid-column: 1;
+}
 
 @media (max-width: 960px) {
-  .radar-lanes {
+  .radar-lanes,
+  #threats:not(.threat-radar) {
     grid-template-columns: minmax(0, 1fr);
   }
-  #threats:not(.threat-radar) > .illustrated-threat {
-    width: 100%;
-    margin-inline: 0;
+  #threats:not(.threat-radar) > [data-align-zone] {
+    grid-column: 1;
   }
 }
 @media (max-width: 760px) {

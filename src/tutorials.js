@@ -198,7 +198,17 @@ export function createLesson(id, now, { timing = false } = {}) {
       s.game.androidCards.push(card.id);
     }
   }
-  // Public, editable teammate example, using physical cards from the shared solo deck.
+// Put move+fire double-action cards first so players see grouped cards immediately.
+if (id === "double-actions") {
+  const score = (cid) => {
+    const sides = s.game.cards[cid].sides;
+    if (sides.some((sd) => sd.join(",") === "blue,A")) return 0;
+    if (sides.some((sd) => sd.join(",") === "A,blue")) return 1;
+    return sides.some((sd) => sd.length === 2) ? 2 : 3;
+  };
+  s.game.hands[0].sort((a, b) => score(a) - score(b));
+}
+// Public, editable teammate example, using physical cards from the shared solo deck.
   if (!l.noAutoComputer) {
     for (const turn of [1, 4]) {
       const cardId = s.game.hands[0].find((cid) =>

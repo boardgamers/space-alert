@@ -58,6 +58,25 @@ export function heroicObjective(state) {
   );
   return { destroyed, usedHeroic, complete: destroyed && usedHeroic };
 }
+export function doubleActionsObjective(state) {
+  const log = state.game.resolution?.log ?? [];
+  const usedDoubleMoveFire = (state.game.programs?.[0] ?? []).some((slot, i) => {
+    const turn = i + 1;
+    const hasDouble = slot?.cards?.some((c) => {
+      const side = state.game.cards[c.id]?.sides?.[c.side];
+      return side?.length === 2;
+    });
+    if (!hasDouble) return false;
+    const movedRight = log.some(
+      (e) => e.type === "move" && e.crew === 0 && e.turn === turn && e.to === "blue-upper",
+    );
+    const firedRight = log.some(
+      (e) => e.type === "fire" && e.crew === 0 && e.turn === turn && e.station === "blue-upper",
+    );
+    return movedRight && firedRight;
+  });
+  return { complete: usedDoubleMoveFire };
+}
 
 // BGS owns checkpoints and saved action history. All moves still use our engine.
 export async function createLessonTutorial(
@@ -89,7 +108,7 @@ export async function createLessonTutorial(
     id,
     version: lesson.basics
       ? 4
-      : ["energy", "repairs", "specializations"].includes(id)
+      : ["energy", "repairs", "double-actions", "specializations"].includes(id)
         ? 3
         : ["lower-weapons", "computer-delays", "heroic-actions"].includes(id)
           ? 1
@@ -283,7 +302,9 @@ export async function createLessonTutorial(
                         ? t("lesson.computer-delays.retry")
                         : id === "heroic-actions" && !!state.game.resolution?.outcome && !heroicObjective(state).complete
                           ? t("lesson.heroic-actions.retry")
-                          : lesson.basics
+                          : id === "double-actions" && !!state.game.resolution?.outcome && !doubleActionsObjective(state).complete
+                            ? t("lesson.double-actions.retry")
+                            : lesson.basics
                             ? t("timing.executing")
                             : t(
                                 "tutorial_controller.program_locked_crew_act_together_then_threats",
@@ -303,7 +324,9 @@ export async function createLessonTutorial(
                         ? !!state.game.resolution?.outcome && computerObjective(state).complete
                         : id === "heroic-actions"
                           ? heroicObjective(state).complete
-                          : id === "specializations"
+                          : id === "double-actions"
+                            ? doubleActionsObjective(state).complete
+                            : id === "specializations"
                             ? !!state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
                             : id === "first-shot" && state.tutorial.stopAtTarget
                               ? state.game.resolution.threats.some(
