@@ -10,23 +10,23 @@ const paths = {
   ship: "m4 20 4-11L20 4l-5 12-11 4Zm4-11 7 7M3 15l6 6",
   crew: "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21v-3a8 8 0 0 1 16 0v3",
   guide: "M4 4h6l2 2 2-2h6v16h-6l-2 2-2-2H4V4Zm8 2v16",
-  bots: "M7 9V7a5 5 0 0 1 10 0v2H7Zm2-3h6M6 10h12v8H6zM10 13h4M3 11v6m18-6v6M8 18v3H5m11-3v3h3",
+  bots: "M7 11a5 5 0 0 1 10 0v5H7v-5Zm2-1h6M3 11h3v5H3v-5Zm15 0h3v5h-3v-5ZM8 16v4H5m11-4v4h3",
   android: "M5 7h14v13H5zM12 3v4M10 3h4M8 11h1m6 0h1M8 16h8M2 10v6m20-6v6",
 
   // Side-view barrel, pedestal, one beam and a small muzzle flash.
   laser: "M2 9h8v6H2zM5 15v4m-3 0h7M10 12h12M12 8l2 2m-2 6 2-2",
   pulse:
-    "M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM6 6a8.5 8.5 0 0 0 0 12m12-12a8.5 8.5 0 0 1 0 12M3 3a13 13 0 0 0 0 18m18-18a13 13 0 0 1 0 18",
-  shield: "m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5l8-3Z",
+    "M9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0ZM6.5 7.5a6.8 6.8 0 0 0 0 9m11-9a6.8 6.8 0 0 1 0 9M3.5 4.5a11 11 0 0 0 0 15m17-15a11 11 0 0 1 0 15",
+  shield: "m12 2 8 3v6c0 5.2-3.6 8.6-8 11-4.4-2.4-8-5.8-8-11V5l8-3Z",
   reactor: "m13 2-8 11h6l-1 9 9-12h-6l1-8Z",
-  fuel: "M7 3h8v3H7zM5 6h14v15H5zM5 10h4m6 0h4M13 11l-4 5h3l-1 4 5-6h-3v-3Z",
-  computer: "M3 3h18v13H3zM8 21h8m-4-5v5M6 7l3 2-3 2m6 1h5",
+  fuel: "M8 3h8l2 3v12l-2 3H8l-2-3V6l2-3Zm-2 4h12M6 17h12m-5.5-7.5-3 3.5h2.5l-.5 2.5 3-3.5H12l.5-2.5Z",
+  computer: "M3 4h18v12H3V4Zm4 16h10m-5-4v4M7 8h4m-4 4h6m3-4h1m-1 4h1",
   observation:
-    "M2 13 5 4h4l2 9m2 0 2-9h4l3 9M11 12h2M11 17h2M1 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0Zm12 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0Z",
+    "M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM12 3v2m0 14v2",
   systems: "M3 6h18M3 12h18M3 18h18M7 3v6m10 0v6M9 15v6",
   rocket:
-    "M9 15C7 7 13 2 21 3c1 8-4 14-12 12ZM9 9H5l-3 6h6m7 0v4l-6 3v-6M5 18l-3 4m13-14h2v2h-2z",
-  interceptor: "m12 2 3 9 7 5v3l-8-3v5h-4v-5l-8 3v-3 7-5 3-9Z",
+    "M9 15C7.5 8 12.5 3 20.5 3.5 21 11.5 16 16.5 9 15ZM9 9.5H5.5L3 14.5h5.5m6 0v3.5l-5 2.5V15M5.5 18.5 3 21m11.5-12.5a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z",
+  interceptor: "m12 2 3 8.5 7 4.5v3l-7.5-2.5V20l-2.5-1.5L9.5 20v-4.5L2 18v-3l7-4.5L12 2Z",
   left: "M21 12H3m7-7-7 7 7 7",
   right: "M3 12h18m-7-7 7 7-7 7",
   up: "M12 21V3m-7 7 7-7 7 7",
@@ -87,34 +87,34 @@ export function shipLocator(stations, incomingZone = null) {
   return `<svg class="ship-locator" viewBox="0 0 66 ${incoming ? 58 : 36}" aria-hidden="true" focusable="false">${incoming ? `<path class="incoming-arrow" d="M33 56v-5L${x} 43v-5m-4 5 4-5 4 5"/>` : ""}<path class="locator-hull" d="m7 ${2 + offset} 52 0 6 6v20l-6 6H7l-6-6v-20Z"/>${["upper", "lower"].flatMap((deck, row) => zones.map((zone, col) => `<rect x="${5 + col * 20}" y="${6 + row * 13 + offset}" width="16" height="10" rx="1" class="${stations.includes(`${zone}-${deck}`) ? "located" : ""}"/>`)).join("")}</svg>`;
 }
 
-// Large, flat equipment drawings stay readable on the cutaway's smallest rooms.
-// Shared steel, teal and amber materials match the shield and reactor artwork.
+// Unified tactical vector hardware: cool titanium (#d2e3ee), brushed steel (#6e8ea3),
+// recessed dark housing (#1b3446), and semantic action glows (fire #ffad70, energy #79e8f5/#f4d06f, systems #6ee0d0).
 const equipment = {
-  android: `<path stroke="#dbe7dd" stroke-width="4" d="M32 5v10m-5-10h10"/><path fill="currentColor" d="M13 15h38v40H13z"/><path fill="#285469" d="M19 22h26v16H19z"/><path fill="#a4f2f1" stroke="none" d="M23 27h5v5h-5zm13 0h5v5h-5z"/><path stroke="#285469" stroke-width="3" d="M23 46h18"/><path fill="#79949f" d="M5 25h8v20H5zm46 0h8v20h-8z"/>`,
-  battlebots: `<path fill="#79949f" d="M12 28h40v22H12zM6 30h6v17H6zm46 0h6v17h-6zM19 49h9v10H15v-5h4zm17 0h9v5h4v5H36z"/><path fill="#dbe7dd" d="M18 25v-7a14 14 0 0 1 28 0v7zM17 28h30v22H17z"/><path fill="#285469" d="M22 15h20v7H22z"/><path stroke="#a4f2f1" stroke-width="3" d="M25 18h14"/><path fill="#e6b66b" d="M25 34h14v9H25z"/>`,
-  observation: `<path fill="#79949f" d="M8 34 15 8h12l3 26m4 0 3-26h12l7 26"/><path fill="#dbe7dd" d="M25 25h14v17H25z"/><circle cx="17" cy="43" r="14" fill="#dbe7dd"/><circle cx="47" cy="43" r="14" fill="#dbe7dd"/><circle cx="17" cy="43" r="9" fill="#285469"/><circle cx="47" cy="43" r="9" fill="#285469"/><path stroke="#a4f2f1" stroke-width="3" d="m12 45 6-7m24 7 6-7"/><path stroke="#e6b66b" stroke-width="4" d="M16 12h9m14 0h9"/>`,
-  laser: `<path fill="#79949f" d="M12 48h40l6 10H6z"/><circle cx="32" cy="42" r="14" fill="#dbe7dd"/><path fill="#e6b66b" d="M20 29h24v18H20z"/><path fill="#dbe7dd" d="M23 8h7v28h-7zm13 0h7v28h-7z"/><path stroke="#e6b66b" stroke-width="4" d="M26 3v11m14-11v11"/><path stroke="#243947" d="M26 41h13"/>`,
-  "light-laser": `<path fill="#79949f" d="M15 47h34l5 11H10z"/><circle cx="32" cy="40" r="14" fill="#dbe7dd"/><path fill="#e6b66b" d="M23 28h18v17H23z"/><path fill="#dbe7dd" d="M28 7h8v29h-8z"/><path stroke="#e6b66b" stroke-width="4" d="M32 2v11"/>`,
-  pulse: `<path fill="#79949f" d="M14 46h36l6 11H8z"/><path fill="#dbe7dd" d="M23 36h18v16H23z"/><circle cx="32" cy="28" r="12" fill="#59cedc"/><path stroke="#59cedc" fill="none" stroke-width="3" d="M16 12a23 23 0 0 0 0 32m32-32a23 23 0 0 1 0 32"/><path stroke="#b7edf0" d="M25 28h14m-7-7v14"/>`,
-  shield: `<path fill="#447286" d="M10 44h44v12H10z"/><path fill="#b7edf0" d="M23 44h18v11H23z"/><path fill="#3b8f9e" stroke="#b4f7f5" d="M32 5 53 13v14c0 13-12 20-21 24-9-4-21-11-21-24V13z"/><path fill="#a4f2f1" stroke="none" d="m33 14-12 17h9l-1 11 13-19h-9z"/>`,
-  reactor: `<path fill="#7f97a0" d="M14 11h36v45H14z"/><path fill="#e6b66b" d="M22 6h20v52H22z"/><path fill="#ffe9a3" stroke="none" d="M26 12h12v9H26zm0 13h12v9H26zm0 13h12v9H26z"/><path stroke="#dbe7dd" stroke-width="5" d="M14 20H7m7 20H7m43-20h7m-7 20h7"/><path fill="#dbe7dd" d="M18 3h28v7H18zm0 49h28v8H18z"/>`,
-  computer: `<path fill="#dbe7dd" d="M7 8h50v33H7z"/><path fill="#285469" d="M12 13h40v23H12z"/><path stroke="#91eff1" stroke-width="3" d="m17 20 5 4-5 4m12 0h15"/><path fill="#7f97a0" d="M13 41h38l8 14H5z"/><path stroke="#dbe7dd" d="M19 47h26m-19 5h12"/>`,
-  interceptor: `<path fill="#dbe7dd" d="m32 4 8 24 17 15v9l-21-7v14h-8V45L7 52v-9l17-15z"/><path fill="#59cedc" d="m32 16 4 14h-8z"/><path stroke="#e6b66b" stroke-width="4" d="m18 41 7-5m21 5-7-5"/>`,
-  rocket: `<path fill="#e6b66b" d="m24 34-13 12v12l17-9m12-15 13 12v12l-17-9"/><path fill="#dbe7dd" d="M24 49V22Q24 9 32 3q8 6 8 19v27z"/><path fill="#e6b66b" d="M24 23h16v9H24z"/><path fill="#59cedc" d="m27 52 5 9 5-9z"/>`,
-  fuel: `<path fill="#dbe7dd" d="M22 5h20v8H22zM15 13h34v44H15z"/><path fill="#e6b66b" d="M21 22h22v26H21z"/><path fill="#fff0b8" stroke="none" d="m34 24-11 14h8l-2 9 13-17h-9z"/>`,
-  fighter: `<path fill="#81959f" d="M23 13h18v20H23z"/><path fill="#dbe7dd" d="m27 12-4 16L6 39v10l20-7 6 17 6-17 20 7V39L41 28l-4-16z"/><path fill="#cc917b" d="m8 40 15-10-2 8-13 6zm48 0L41 30l2 8 13 6z"/><path fill="#6fced6" d="m32 27 4 11-4 7-4-7z"/><path stroke="#a9d8dc" stroke-width="4" d="M27 8v7m10-7v7"/>`,
-  cruiser: `<path fill="#81959f" d="M5 18h12v32H5zm42 0h12v32H47z"/><path fill="#dbe7dd" d="m23 7 18 0 8 17-4 25-13 10-13-10-4-25z"/><path fill="#cc917b" d="M20 20h7v24h-7zm17 0h7v24h-7z"/><path fill="#6fced6" d="M28 14h8v15h-8z"/><path stroke="#dbe7dd" stroke-width="3" d="M9 38h4m38 0h4M9 44h4m38 0h4"/>`,
-  asteroid: `<path fill="#b7ae92" d="m21 6 23 3 13 16-3 22-18 12-22-7L6 32l4-17z"/><path fill="#8c8776" d="m22 14 10 3 2 9-9 6-9-7zm17 24 10 2-2 10-12-2z"/><path stroke="#ded3b5" d="m13 35 5 10m23-28 7 7"/>`,
-  "energy-cloud": `<path fill="#7b739a" stroke="#c0b4de" d="M16 18c-2-13 21-17 27-5 15-1 21 18 11 27 0 15-20 21-29 13C7 59-3 35 10 27c-2-4 0-8 6-9Z"/><path fill="#e3d3f6" stroke="none" d="m36 13-17 24h12l-4 17 18-27H33z"/>`,
-  organism: `<path fill="#8eae91" stroke="#cae2bd" d="M11 23c-8-14 11-26 20-13 10-14 30-5 22 11 16 8 4 28-9 22-1 21-26 20-27 3C0 46-4 29 11 23Z"/><path fill="#314f50" stroke="#c4dfb8" d="M21 28a12 12 0 1 0 24 0 12 12 0 1 0-24 0Z"/><circle fill="#d6b477" stroke="none" cx="33" cy="28" r="5"/>`,
-  swarm: `<g fill="#dbe7dd"><path d="m19 5 4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9zM45 9l4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9zM32 31l4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9z"/></g><path stroke="#cc917b" stroke-width="3" d="M19 18v7m26-3v7M32 44v7"/>`,
-  satellite: `<path fill="#708d9e" d="M4 13h15v38H4zm41 0h15v38H45z"/><path stroke="#b9d6de" d="M5 26h13M5 38h13m28-12h13M46 38h13M19 32h26"/><path fill="#dbe7dd" d="M25 22h14v24H25z"/><path fill="#cc917b" d="M20 10h24c0 16-24 16-24 0Z"/><path stroke="#dbe7dd" d="M32 8V3m0 43v11"/>`,
-  capsule: `<path fill="#dbe7dd" d="m22 5 20 0 8 12v30l-8 12H22l-8-12V17z"/><path fill="#81959f" d="M21 16h22v32H21z"/><path fill="#cc917b" d="M15 26h34v12H15z"/><path stroke="#dbe7dd" d="M27 19h10m-10 26h10"/>`,
+  android: `<path stroke="#d2e3ee" stroke-width="3.5" d="M32 5v10m-5-10h10"/><rect x="13" y="15" width="38" height="39" rx="7" fill="currentColor"/><rect x="19" y="22" width="26" height="15" rx="3" fill="#1b3446"/><path fill="#8ff2ff" stroke="none" d="M23 27h5v5h-5zm13 0h5v5h-5z"/><path stroke="#1b3446" stroke-width="3" d="M24 45h16"/><rect x="5" y="25" width="8" height="18" rx="3" fill="#6e8ea3"/><rect x="51" y="25" width="8" height="18" rx="3" fill="#6e8ea3"/>`,
+  battlebots: `<path fill="#6e8ea3" d="M13 42h13v13H13zm25 0h13v13H38zM8 27h9v14H8zm39 0h9v14h-9z"/><path fill="#d2e3ee" d="M17 28a15 15 0 0 1 30 0v16H17V28Z"/><rect x="22" y="21" width="20" height="7" rx="3" fill="#1b3446"/><path stroke="#6ee0d0" stroke-width="3" d="M25 24.5h14"/><rect x="24" y="34" width="16" height="6" rx="2" fill="#6e8ea3"/><path fill="#ffad70" stroke="none" d="M10 23h5v5h-5zm39 0h5v5h-5z"/>`,
+  observation: `<path fill="#6e8ea3" d="M15 48h34l4 8H11l4-8Z"/><path fill="#d2e3ee" d="M10 26l7-11h30l7 11v12l-7 10H17l-7-10V26Z"/><circle cx="32" cy="31" r="13" fill="#1b3446"/><circle cx="32" cy="31" r="8.5" fill="#215e69" stroke="#6ee0d0" stroke-width="2"/><circle cx="32" cy="31" r="3" fill="#b5faf0" stroke="none"/><path stroke="#6ee0d0" stroke-width="2" d="M32 15v4m0 24v4M16 31h4m24 0h4"/><path stroke="#b5faf0" stroke-width="2" d="m27 26 2-2"/>`,
+  laser: `<path fill="#6e8ea3" d="M9 53l5-10h36l5 10H9Z"/><path fill="#d2e3ee" d="M15 31h34l3 13H12l3-13Z"/><rect x="21" y="35" width="22" height="5" rx="2" fill="#1b3446"/><path fill="#d2e3ee" d="M19 10h9v22h-9zm17 0h9v22h-9z"/><path fill="#6e8ea3" d="M18 22h11v5H18zm17 0h11v5H35z"/><path fill="#ffad70" d="M20 5h7v6h-7zm17 0h7v6h-7z"/><path fill="#ffe0b8" stroke="none" d="M22 6h3v4h-3zm17 0h3v4h-3z"/>`,
+  "light-laser": `<path fill="#6e8ea3" d="M14 53l5-10h26l5 10H14Z"/><path fill="#d2e3ee" d="M19 31h26l3 13H16l3-13Z"/><rect x="25" y="35" width="14" height="5" rx="2" fill="#1b3446"/><path fill="#d2e3ee" d="M27 10h10v22H27z"/><path fill="#6e8ea3" d="M25 22h14v5H25z"/><path fill="#ffad70" d="M28 4h8v7h-8z"/><path fill="#ffe0b8" stroke="none" d="M30 5h4v4h-4z"/><rect x="40" y="34" width="4" height="7" rx="1" fill="#79e8f5" stroke="none"/>`,
+  pulse: `<path fill="#6e8ea3" d="M14 53l5-10h26l5 10H14Z"/><path fill="#d2e3ee" d="M22 36h20v8H22z"/><path fill="#d2e3ee" d="M15 26q17 14 34 0l-4 11H19l-4-11Z"/><circle cx="32" cy="24" r="8" fill="#1b3446"/><circle cx="32" cy="24" r="5.5" fill="#79e8f5" stroke="none"/><circle cx="32" cy="24" r="2.5" fill="#ffe0b8" stroke="none"/><path stroke="#79e8f5" stroke-width="2.5" d="M16 17a18 18 0 0 1 32 0M10 11a25 25 0 0 1 44 0"/>`,
+  shield: `<path fill="#6e8ea3" d="M14 48h36l4 8H10l4-8Z"/><path fill="#1b3446" d="M22 43h20v6H22z"/><path fill="#1e5c70" d="M32 6 52 14v13c0 12-9 20-20 25-11-5-20-13-20-25V14L32 6Z"/><path fill="#45b5cb" stroke="none" d="M32 10 48 16.5v10.5c0 9.5-7 16-16 20.5-9-4.5-16-11-16-20.5V16.5L32 10Z"/><path fill="#c8f9ff" stroke="none" d="m33.5 15-10 14h7.5l-1.5 11 11-16H33l.5-9Z"/><path stroke="#8ff2ff" stroke-width="1.8" d="M32 6 52 14v13c0 12-9 20-20 25-11-5-20-13-20-25V14L32 6Z"/>`,
+  reactor: `<path fill="#d2e3ee" d="M15 7h34l3 7H12l3-7Zm-3 43h40l-3 7H15l-3-7Z"/><path fill="#6e8ea3" d="M14 14h7v36h-7zm29 0h7v36h-7z"/><rect x="21" y="14" width="22" height="36" fill="#1b3446"/><rect x="25" y="18" width="14" height="7" rx="2" fill="#79e8f5" stroke="none"/><rect x="25" y="28.5" width="14" height="7" rx="2" fill="#f4d06f" stroke="none"/><rect x="25" y="39" width="14" height="7" rx="2" fill="#79e8f5" stroke="none"/><path stroke="#d2e3ee" stroke-width="2" d="M21 26.75h22M21 37.25h22"/>`,
+  computer: `<path fill="#6e8ea3" d="M17 44h30l6 11H11l6-11Z"/><rect x="7" y="9" width="50" height="35" rx="4" fill="#d2e3ee"/><rect x="12" y="14" width="40" height="25" rx="2" fill="#1b3446"/><path stroke="#6ee0d0" stroke-width="2.5" d="M17 21h12M17 27h20M17 33h9"/><rect x="37" y="19" width="10" height="6" rx="1.5" fill="#6ee0d0" stroke="none"/><rect x="33" y="31" width="14" height="4" rx="1.5" fill="#f4d06f" stroke="none"/><path stroke="#d2e3ee" stroke-width="2" d="M22 49h20"/>`,
+  interceptor: `<path fill="#6e8ea3" d="m14 38-7 5v9l19-7v-8l-12 1Zm36 0 7 5v9l-19-7v-8l12 1Z"/><path fill="#d2e3ee" d="m32 5 7 21 15 14v7l-18-6v15h-8V41l-18 6v-7l15-14L32 5Z"/><path fill="#6ee0d0" d="m32 16 4 13h-8l4-13Z"/><path fill="#ffad70" stroke="none" d="M27 56h4v5h-4zm6 0h4v5h-4z"/><path stroke="#ffad70" stroke-width="2.5" d="M17 35v-6m30 6v-6"/>`,
+  rocket: `<path fill="#6e8ea3" d="m23 34-12 11v11l14-7V34Zm18 0 12 11v11l-14-7V34Z"/><path fill="#d2e3ee" d="M23 48V22Q23 9 32 4q9 5 9 18v26H23Z"/><path fill="#ffad70" d="M23 20h18v8H23z"/><circle cx="32" cy="36" r="4" fill="#1b3446"/><circle cx="32" cy="36" r="2" fill="#6ee0d0" stroke="none"/><path fill="#ffad70" d="m26 49 6 11 6-11H26Z"/><path fill="#ffe0b8" stroke="none" d="m29 50 3 6 3-6h-6Z"/>`,
+  fuel: `<path fill="#6e8ea3" d="M21 5h22l3 6H18l3-6Zm-3 48h28l-3 6H21l-3-6Z"/><rect x="16" y="11" width="32" height="42" rx="4" fill="#d2e3ee"/><rect x="22" y="17" width="20" height="30" rx="2" fill="#1b3446"/><rect x="25" y="20" width="14" height="24" rx="1.5" fill="#f4d06f" stroke="none"/><path fill="#fff4c4" stroke="none" d="m33.5 22-7 10.5h5l-1 9.5 7.5-11.5h-5l.5-8.5Z"/>`,
+  fighter: `<path fill="#6e8ea3" d="M22 14h20v18H22z"/><path fill="#d8e7f0" d="m27 11-4 15L6 38v11l20-7 6 16 6-16 20 7V38L41 26l-4-15H27Z"/><path fill="#ff8c6b" d="m9 39 14-9-2 8-12 6v-5Zm46 0-14-9 2 8 12 6v-5Z"/><path fill="#79e8f5" d="m32 25 4.5 11L32 43l-4.5-7L32 25Z"/><path stroke="#ffad70" stroke-width="3" d="M26 7v7m12-7v7"/>`,
+  cruiser: `<path fill="#6e8ea3" d="M5 17h13v33H5zm41 0h13v33H46z"/><path fill="#d8e7f0" d="m22 7 20 0 8 17-4 25-14 10-14-10-4-25 8-17Z"/><path fill="#ff8c6b" d="M19 20h7v23h-7zm19 0h7v23h-7z"/><path fill="#79e8f5" d="M28 14h8v14h-8z"/><path stroke="#ffad70" stroke-width="3" d="M9 36h5m36 0h5M9 43h5m36 0h5"/>`,
+  asteroid: `<path fill="#c8bda0" d="m21 6 23 3 13 16-3 22-18 12-22-7L6 32l4-17 11-9Z"/><path fill="#8e8670" d="m21 15 10 3 2 9-9 6-9-7 6-11Zm18 22 10 2-2 10-12-2 4-10Z"/><path stroke="#f0e6ca" stroke-width="2" d="m14 35 5 9m23-28 7 7"/>`,
+  "energy-cloud": `<path fill="#7d6bc2" stroke="#d5c8ff" stroke-width="2" d="M16 18c-2-13 21-17 27-5 15-1 21 18 11 27 0 15-20 21-29 13C7 59-3 35 10 27c-2-4 0-8 6-9Z"/><path fill="#a392e8" stroke="none" d="M20 21c1-8 15-10 20-3 10 0 13 12 7 19-1 10-14 13-20 8-10 3-16-12-7-17-1-3 0-6 0-7Z"/><path fill="#9ef7ff" stroke="none" d="m36 12-16 23h11l-4 17 18-26H33.5L36 12Z"/>`,
+  organism: `<path fill="#5ea878" stroke="#b5f0c4" stroke-width="2" d="M11 23c-8-14 11-26 20-13 10-14 30-5 22 11 16 8 4 28-9 22-1 21-26 20-27 3C0 46-4 29 11 23Z"/><circle cx="33" cy="29" r="12" fill="#1d4440" stroke="#b5f0c4" stroke-width="2"/><circle cx="33" cy="29" r="5.5" fill="#ffbe6b" stroke="none"/><circle cx="35" cy="27" r="2" fill="#fff5d6" stroke="none"/>`,
+  swarm: `<g fill="#d8e7f0"><path d="m19 5 4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9 4-11ZM45 9l4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9 4-11ZM32 31l4 11 10 9v7l-12-4-2 9-2-9-12 4v-7l10-9 4-11Z"/></g><path stroke="#ff8c6b" stroke-width="3" d="M19 18v7m26-3v7M32 44v7"/>`,
+  satellite: `<path fill="#5d88a3" d="M4 13h15v38H4zm41 0h15v38H45z"/><path stroke="#b6e2f0" stroke-width="2" d="M5 26h13M5 38h13m28-12h13M46 38h13M19 32h26"/><path fill="#d8e7f0" d="M24 22h16v24H24z"/><path fill="#ff8c6b" d="M19 10h26c0 16-26 16-26 0Z"/><circle cx="32" cy="34" r="4" fill="#79e8f5" stroke="none"/><path stroke="#d8e7f0" stroke-width="2" d="M32 8V3m0 43v11"/>`,
+  capsule: `<path fill="#d8e7f0" d="m22 5 20 0 8 12v30l-8 12H22l-8-12V17l8-12Z"/><path fill="#6e8ea3" d="M21 16h22v32H21z"/><path fill="#ff8c6b" d="M15 26h34v12H15z"/><path stroke="#ffe0b8" stroke-width="2.5" d="M26 32h12"/>`,
 };
 
 export function equipmentPicture(name) {
   const drawing = equipment[name === "bots" ? "battlebots" : name];
   return drawing
-    ? `<svg class="equipment-art equipment-drawing" viewBox="0 0 64 64" fill="none" stroke="#162e3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${drawing}</svg>`
+    ? `<svg class="equipment-art equipment-drawing" viewBox="0 0 64 64" fill="none" stroke="#0d1d29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${drawing}</svg>`
     : null;
 }
