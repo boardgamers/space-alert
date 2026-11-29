@@ -232,6 +232,7 @@ export function stationLabel(x, locale) {
   const [z, d] = x.split("-");
   return `${zoneLabel(z, locale)} ${d === "upper" ? "↑" : "↓"}`;
 }
+/** @param {any} e @param {string} locale @param {any} [threat] */
 export function effectDescription(e, locale, threat = null) {
   const t = (key, params) => translate(locale, key, params),
     w = (x) => word(x, locale);

@@ -35,6 +35,17 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
   );
   // Every literal translation key in viewer/controller sources must exist in EN & FR.
   const literalSources = [
+    "../viewer/helpers.ts",
+    "../viewer/store.svelte.ts",
+    "../viewer/App.svelte",
+    "../viewer/components/Header.svelte",
+    "../viewer/components/AlertToast.svelte",
+    "../viewer/components/PrepPanel.svelte",
+    "../viewer/components/ThreatCard.svelte",
+    "../viewer/components/ThreatRadar.svelte",
+    "../viewer/components/ShipCutaway.svelte",
+    "../viewer/components/FlightProgram.svelte",
+    "../viewer/components/Dialogs.svelte",
     "../preview/app.js",
     "../preview/text.js",
     "../preview/tactical.js",

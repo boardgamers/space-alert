@@ -29,6 +29,7 @@ export function forecastMovement(threat, track, context = {}) {
       speed,
       phasedOut: !!t.phasedOut,
       stealthed: Boolean(t.stealth && !t.flags.includes("revealed")),
+      /** @type {number[]} */
       positions: [],
     };
     let stop = false;

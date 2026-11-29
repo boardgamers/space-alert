@@ -2638,7 +2638,7 @@ input:not([type="checkbox"]):not([type="range"]) {
   .native-tutorial .flight-layout { grid-template-columns: 1fr; }
 }
 /* BGS already supplies the game name and chapter header. */
-.native-tutorial > header { display: none; }
+.native-tutorial header { display: none; }
 
 /* Empty former room labels should not reserve a header row. */
 .station-title:empty { display: none; }

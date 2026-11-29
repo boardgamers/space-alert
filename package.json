@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "dev": "node preview/server.js",
-    "check": "npm test",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "npm run typecheck && npm test",
     "build": "node scripts/build.mjs"
   },
   "repository": {
@@ -20,7 +21,10 @@
   },
   "devDependencies": {
     "@boardgamers/protocol": "0.10.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "^5.9.3"
   },
   "exports": {
     "./engine": "./bgs/engine.js"

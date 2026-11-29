@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import { sveltePlugin } from "./svelte-plugin.mjs";
 import { mkdir, writeFile, readFile, readdir, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
@@ -41,6 +42,7 @@ const result = await build({
   format: "iife",
   target: ["chrome109", "firefox115", "safari15.4"],
   outfile: "dist/viewer.js",
+  plugins: [sveltePlugin()],
   loader: { ".html": "text", ".css": "text" },
   define: {
     "import.meta.url": "document.currentScript.src",

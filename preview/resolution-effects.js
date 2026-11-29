@@ -676,6 +676,7 @@ export function createResolutionEffects(root, cue) {
       movingPawns.set(id, { clone, finish });
     }
   }
+  /** @param {any} resolution @param {number} index @param {any} [programs] */
   function afterRender(resolution, index, programs = null) {
     const current = resolution?.frames[index];
     if (current && previous && index > previousIndex && index - previousIndex <= 3 && !doc.hidden) {

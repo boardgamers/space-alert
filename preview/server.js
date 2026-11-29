@@ -459,9 +459,14 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
       }
       if (req.method === "GET" && url.pathname === "/tutorial-bundle.js") {
         const { build } = await import("esbuild");
+        const { sveltePlugin } = await import("../scripts/svelte-plugin.mjs");
         const bundle = await build({
           entryPoints: [fileURLToPath(new URL("tutorial-entry.js", import.meta.url))],
-          bundle: true, write: false, format: "esm", loader: { ".html": "text", ".css": "text" },
+          bundle: true,
+          write: false,
+          format: "esm",
+          plugins: [sveltePlugin()],
+          loader: { ".html": "text", ".css": "text" },
         });
         res.writeHead(200, { "Content-Type": "text/javascript", "Cache-Control": "no-store" });
         return res.end(bundle.outputFiles[0].text);

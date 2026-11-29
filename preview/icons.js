@@ -83,6 +83,7 @@ export function pictogram(name) {
 }
 
 // A miniature of the actual six-room plan, readable without colour.
+/** @param {string[]} stations @param {string | null} [incomingZone] */
 export function shipLocator(stations, incomingZone = null) {
   const zones = ["red", "white", "blue"];
   const incoming = zones.includes(incomingZone);

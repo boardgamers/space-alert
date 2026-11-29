@@ -1,8 +1,7 @@
 import { loadLocale } from "../preview/i18n.js";
 import { mountLesson } from "./tutorial.js";
 import { registerViewer } from "@boardgamers/protocol/viewer";
-import { mountConsole } from "../preview/app.js";
-import html from "../preview/index.html";
+import { mountConsole } from "../viewer/mount.ts";
 import css from "../preview/style.css";
 import { snapshot } from "../src/view.js";
 const missionSummaries = BGS_MISSIONS;
@@ -19,11 +18,7 @@ registerViewer(
  .bgs-hosted #career-manager:has(#explorers:empty) {display:none}
  `;
     const mountMarkup = () => {
-      target.innerHTML = html
-        .split("<body>")[1]
-        .split('<script type="module"')[0]
-        .split("</body>")[0];
-      target.prepend(style);
+      target.replaceChildren(style);
     };
     let seat,
       pending,

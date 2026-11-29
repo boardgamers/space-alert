@@ -5,7 +5,7 @@ import {
 } from "../src/tutorial-controller.js";
 import { LESSONS } from "../src/tutorials.js";
 import { snapshot } from "../src/view.js";
-import { mountConsole } from "../preview/app.js";
+import { mountConsole } from "../viewer/mount.ts";
 import { pictogram } from "../preview/icons.js";
 import { tutorialTextHtml } from "../preview/tutorial-text.js";
 import { tutorialMissionHeader, updateTutorialMissionProgress } from "../preview/tutorial-header.js";
@@ -13,10 +13,8 @@ import { energyDiscovery, ENERGY_DEMOS } from "../preview/tutorial-energy.js";
 import { battlebotsDiscovery, BATTLEBOTS_DEMOS } from "../preview/tutorial-battlebots.js";
 import { specializationDiscovery, SPECIALIZATION_DEMOS } from "../preview/tutorial-specializations.js";
 import { systemsDiscovery, SYSTEMS_DEMOS } from "../preview/tutorial-systems.js";
-import { tutorialPhaseButton } from "../preview/tutorial-program.js";
 import { duration } from "../preview/clock.js";
 import { createSoundDesign } from "../preview/sound.js";
-import html from "../preview/index.html";
 import css from "../preview/style.css";
 
 export async function mountLesson(
@@ -76,37 +74,15 @@ export async function mountLesson(
     // Keep the closed action tokens until the native guide renders them safely.
     formatText: (text) => text,
   });
-  target.innerHTML = html
-    .split("<body>")[1]
-    .split('<script type="module"')[0]
-    .split("</body>")[0];
   const style = document.createElement("style");
   style.textContent = css;
-  target.prepend(style);
+  target.replaceChildren(style);
   target.classList.add("native-tutorial");
   target.dataset.chapter = chapter;
   const guide = document.createElement("section");
   guide.className = "native-guide";
-  target.querySelector("#basics-guide").before(guide);
-  if (chapter === "basics" || chapter === "planning-phases") {
-    target
-      .querySelector("#planning")
-      .append(target.querySelector("#basics-guide"));
-    target.querySelector("#ship").classList.add("training-ship");
-  }
   const programControls = document.createElement("div");
   programControls.className = "lesson-program-controls";
-  target.querySelector("#hand").after(programControls);
-  if (chapter === "first-shot") {
-    const threats = target.querySelector("#threats");
-    const heading = target
-      .querySelector("#threat-title")
-      .closest(".section-heading");
-    const objective = document.createElement("section");
-    objective.className = "lesson-target";
-    target.querySelector("#planning").append(objective);
-    objective.append(heading, threats);
-  }
   const goChapter = (id) => {
     if (standalone)
       location.assign(
@@ -155,6 +131,7 @@ export async function mountLesson(
     },
     cue: (kind, pan) => sound.cue(kind, pan),
   });
+  target.querySelector("#basics-guide")?.before(guide);
   ui.setPreferences({ locale });
   ui.setPlayer(0);
   const escape = (value) =>
@@ -194,7 +171,8 @@ export async function mountLesson(
     // Keep tutorial action controls in the unified toolbar beside edit tools.
     const toolbar = target.querySelector(".program-toolbar");
     if (toolbar) toolbar.append(programControls);
-    else target.querySelector("#hand").after(programControls);
+    else target.querySelector("#hand")?.after(programControls);
+    if (!guide.isConnected) target.querySelector("#basics-guide")?.before(guide);
     const planned = s.state.game.programs[0].some(
       (slot) => slot?.cards?.length,
     );
