@@ -339,12 +339,12 @@
 
     <!-- Rules / Guide -->
     {#if store.activePanel === "help"}
-      <section id="help">
+      <section id="help" class="quick-guide">
         <div class="pictogram-legend">
           {#each [
-            ["laser", store.t("app.weapons_fire_or_repair")],
-            ["reactor", store.t("app.energy_transfer_or_repair")],
-            ["systems", store.t("app.systems_operate_or_repair")],
+            ["A", store.t("app.weapons_fire_or_repair")],
+            ["B", store.t("app.energy_transfer_or_repair")],
+            ["C", store.t("app.systems_operate_or_repair")],
             ["bots", store.t("app.battlebot_attack")],
             ["move", store.t("app.movement")],
             ["lift", store.t("app.change_deck")],
@@ -353,7 +353,23 @@
             <span>{@html pictogram(iconName)}<span>{text}</span></span>
           {/each}
         </div>
-        {@html store.t("app.plan_choose_a_card_then_a_turn_click")}
+        <ul class="guide-principles">
+          <li>{@html store.t("guide.principle_order")}</li>
+          <li>{@html store.t("guide.principle_computer")}</li>
+          <li>{@html store.t("guide.principle_damage")}</li>
+          <li>{@html store.t("guide.principle_controls")}</li>
+        </ul>
+        <div class="guide-footer">
+          <a
+            class="primary icon-label guide-tutorial-link"
+            href={store.host ? "/boardgame/space-alert/learn" : "/learn"}
+            target="_blank"
+            rel="noopener"
+          >
+            {@html pictogram("training")}
+            <span>{store.t("guide.open_tutorials")}</span>
+          </a>
+        </div>
       </section>
     {/if}
 

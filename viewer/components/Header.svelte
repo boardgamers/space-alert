@@ -5,6 +5,9 @@
   let { store }: { store: ConsoleStore } = $props();
 
   const hosted = $derived(!!store.host && !store.host.tutorial);
+  const hasCareers = $derived(
+    (store.view?.explorers?.length ?? 0) > 0 || !!store.view?.game?.campaign,
+  );
   const navItems = $derived(
     (
       [
@@ -14,7 +17,11 @@
         ["careers", "crew", "app.crew_49685c"],
         ["help", "guide", "navigation.guide"],
       ] as const
-    ).filter(([id]) => !hosted || !["setup", "lessons"].includes(id)),
+    ).filter(
+      ([id]) =>
+        !hosted ||
+        (!["setup", "lessons"].includes(id) && (id !== "careers" || hasCareers)),
+    ),
   );
   const clock = $derived(store.clockDisplay);
 </script>

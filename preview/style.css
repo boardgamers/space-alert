@@ -3203,6 +3203,50 @@ input:not([type="checkbox"]):not([type="range"]) {
   color: var(--muted);
   font-size: 11px;
 }
+
+/* Concise Guide quick-reference modal */
+.quick-guide .pictogram-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+.quick-guide .pictogram-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.guide-principles {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #d4e3ee;
+}
+.guide-principles b { color: #f2f8fc; }
+.guide-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid #243948;
+}
+.guide-tutorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #10202b;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+.guide-tutorial-link:hover { filter: brightness(1.08); }
+.guide-tutorial-link .pictogram { width: 16px; height: 16px; }
 @media (max-width: 760px) {
   .compact-console-header .console-nav button { flex-direction: row; padding: 6px; }
 }
