@@ -1,7 +1,7 @@
 <script lang="ts">
   import { illustration } from "../../preview/art.js";
   import { lessonCopy } from "../../preview/i18n.js";
-  import { pictogram } from "../../preview/icons.js";
+  import { equipmentPicture, pictogram } from "../../preview/icons.js";
   import { energyCells, fuelRack } from "../../preview/resource-cells.js";
   import { traitDescriptions, zoneLabel } from "../../preview/text.js";
   import {
@@ -199,12 +199,63 @@
   <div class="dialog-body">
     <!-- Log / Journal -->
     {#if store.activePanel === "journal"}
-      <section id="journal">
-        <ol id="announcements">
-          {#each store.announcementsList as line, idx (idx)}
-            <li>{line}</li>
-          {/each}
-        </ol>
+      {@const timeline = store.journalTimeline}
+      <section id="journal" class="log-timeline">
+        {#if !timeline.groups.length}
+          <p class="log-empty">{store.t("app.awaiting_the_first_detections")}</p>
+        {:else}
+          <div id="announcements" class="log-groups">
+            {#each timeline.groups as group (group.key)}
+              <div class="log-turn-group">
+                {#if timeline.mode === "resolution" && group.turn !== null}
+                  <button
+                    type="button"
+                    class="log-turn-head"
+                    class:is-jump={group.isJump}
+                    onclick={() => store.jumpToTurn(group.turn!)}
+                  >
+                    {#if group.isJump}
+                      {@html pictogram("ship")}
+                    {/if}
+                    <span>{group.label}</span>
+                  </button>
+                {/if}
+                <ul class="log-entries">
+                  {#each group.items as item (item.id)}
+                    <li class="log-entry tone-{item.tone}">
+                      <span class="log-icon">{@html pictogram(item.icon)}</span>
+                      {#if item.time}
+                        <span class="log-time">{item.time}</span>
+                      {/if}
+                      {#if item.crew !== null}
+                        {@const g = store.view?.game}
+                        {@const isBot = !g || g.solo || item.crew >= (store.view?.players.length ?? 0)}
+                        {@const av = !isBot ? store.playerAvatarUrl(item.crew) : ""}
+                        {@const color = !isBot ? store.playerColor(item.crew) : ""}
+                        <span
+                          class="log-crew-pill"
+                          style={color ? `--player-color:${color}` : undefined}
+                        >
+                          {#if isBot}
+                            {@html equipmentPicture("android")}
+                            <b>{item.crew + 1}</b>
+                          {:else if av}
+                            <img class="log-crew-avatar" src={av} alt="" referrerpolicy="no-referrer" />
+                            <b>{store.playerName(item.crew)}</b>
+                          {:else}
+                            {@html pictogram("crew")}
+                            <b>{store.playerName(item.crew)}</b>
+                          {/if}
+                        </span>
+                      {/if}
+                      <span class="log-text">{item.text}</span>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+            {/each}
+          </div>
+        {/if}
       </section>
     {/if}
 

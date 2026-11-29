@@ -318,6 +318,7 @@ export interface BgsAppearance {
 export interface Preferences {
   locale?: string;
   sound?: boolean;
+  platformChat?: boolean;
   bgs?: BgsAppearance;
 }
 
@@ -342,6 +343,7 @@ export interface ConsoleHost {
   command: (cmd: Record<string, unknown>) => Promise<unknown>;
   tutorialPost?: (path: string, body: Record<string, unknown>) => Promise<unknown>;
   openLesson?: (id: string) => void;
+  openChat?: () => boolean;
   cue?: (kind: string, pan?: number) => void;
   onDisplayedResolutionFrames?: (frames: ResolutionFrame[]) => void;
 }

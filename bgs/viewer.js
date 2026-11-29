@@ -38,6 +38,7 @@ registerViewer(
         ui = mountConsole(target, {
           locale,
           missions: missionSummaries,
+          openChat: () => context.openChat(),
           command(command) {
             if (pending)
               return Promise.reject(Error("Waiting for the previous move"));

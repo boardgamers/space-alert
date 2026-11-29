@@ -53,6 +53,17 @@
           <span>{store.t(labelKey)}</span>
         </button>
       {/each}
+      {#if store.platformChat && store.host?.openChat}
+        <button
+          type="button"
+          data-action="open-chat"
+          aria-haspopup="dialog"
+          onclick={() => store.openPlatformChat()}
+        >
+          {@html pictogram("chat")}
+          <span>{store.t("navigation.chat")}</span>
+        </button>
+      {/if}
     </nav>
   {/if}
 

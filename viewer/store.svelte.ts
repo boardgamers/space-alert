@@ -59,6 +59,7 @@ export class ConsoleStore {
   crew = $state(0);
   locale = $state("en");
   sound = $state(true);
+  platformChat = $state(false);
   avatars = $state.raw<string[]>([]);
   appearance = $state.raw<BgsAppearance>({});
   missions = $state.raw<MissionSummary[]>([]);
@@ -573,26 +574,187 @@ export class ConsoleStore {
     return { hidden, text, caption, practiceText };
   }
 
-  get announcementsList(): string[] {
+  get journalTimeline(): {
+    mode: "resolution" | "planning";
+    groups: {
+      key: string;
+      label: string;
+      turn: number | null;
+      isJump: boolean;
+      items: {
+        id: string;
+        icon: string;
+        tone: string;
+        crew: number | null;
+        time: string;
+        text: string;
+      }[];
+    }[];
+  } {
     const v = this.view;
-    if (!v) return [];
+    if (!v) return { mode: "planning", groups: [] };
     const res = v.game?.resolution;
     if (res) {
       const f = this.displayedFrame;
       const threats = res.frames.at(-1)?.threats ?? v.game?.threats ?? [];
-      return res.log
-        .filter((_, i) => !f || i < f.logEnd)
-        .map(
-          (e) =>
-            `${e.turn > res.lastTurn ? this.t("app.jump") : `${this.t("app.turn")} ${e.turn}`} · ${eventDescription(e, this.locale, threats)}`,
-        );
+      const iconAndTone = (e: (typeof res.log)[number]): [string, string] => {
+        switch (e.type) {
+          case "move":
+            return [e.from && e.to && e.from.split("-")[0] === e.to.split("-")[0] ? "lift" : "move", "move"];
+          case "fire":
+            return [e.station === "white-lower" ? "pulse" : "A", "fire"];
+          case "energy":
+            return [e.system === "shield" ? "shield" : "B", "energy"];
+          case "computer":
+            return ["computer", "system"];
+          case "rocket-launched":
+            return ["rocket", "fire"];
+          case "launch-interceptors":
+            return ["interceptor", "system"];
+          case "bots-activated":
+          case "bots-reactivated":
+          case "battlebots-hit":
+            return ["bots", "system"];
+          case "repair":
+          case "hull-repaired":
+            return ["wrench", "good"];
+          case "specialization":
+            return ["star", "special"];
+          case "threat-appears":
+          case "threat-called":
+            return ["warning", "threat"];
+          case "threat-hit":
+          case "cryoshield-broken":
+            return ["impact", "hit"];
+          case "threat-destroyed":
+            return ["check", "good"];
+          case "threat-survived":
+            return ["escape", "warn"];
+          case "threat-action":
+            return ["speed", "threat"];
+          case "attack":
+          case "ship-damage":
+          case "ship-destroyed":
+            return ["impact", "danger"];
+          case "delay":
+            return ["clock", "fail"];
+          case "ineffective":
+          case "computer-missed":
+          case "knocked-out":
+            return ["warning", "fail"];
+          default:
+            return ["journal", "neutral"];
+        }
+      };
+      const byTurn = new Map<
+        number,
+        {
+          key: string;
+          label: string;
+          turn: number;
+          isJump: boolean;
+          items: {
+            id: string;
+            icon: string;
+            tone: string;
+            crew: number | null;
+            time: string;
+            text: string;
+          }[];
+        }
+      >();
+      const visible = res.log.filter((_, i) => !f || i < f.logEnd);
+      for (let i = 0; i < visible.length; i++) {
+        const e = visible[i];
+        const isJump = e.turn > res.lastTurn;
+        let group = byTurn.get(e.turn);
+        if (!group) {
+          group = {
+            key: `t-${e.turn}`,
+            label: isJump
+              ? this.t("app.jump")
+              : `${this.t("app.turn")} ${e.turn}`,
+            turn: e.turn,
+            isJump,
+            items: [],
+          };
+          byTurn.set(e.turn, group);
+        }
+        const [icon, tone] = iconAndTone(e);
+        // Strip the redundant "Crew N · " prefix when rendering a structured crew badge.
+        const raw = eventDescription(e, this.locale, threats);
+        const crewPrefix =
+          e.crew !== undefined
+            ? `${this.t("app.crew_49685c")} ${e.crew + 1} · `
+            : "";
+        const text =
+          crewPrefix && raw.startsWith(crewPrefix)
+            ? raw.slice(crewPrefix.length)
+            : raw;
+        group.items.push({
+          id: `${e.id ?? i}`,
+          icon,
+          tone,
+          crew: e.crew ?? null,
+          time: "",
+          text,
+        });
+      }
+      return { mode: "resolution", groups: [...byTurn.values()] };
     }
-    return v.log
+    const items = v.log
       .filter((x) => x.type === "announcement" && x.event)
-      .map(
-        (e) =>
-          `${duration(e.at - v.missionStartAt)} · ${announcementText(e.event!, this.locale)}`,
-      );
+      .map((entry, i) => {
+        const ev = entry.event!;
+        const icon =
+          ev.type === "threat"
+            ? "warning"
+            : ev.type === "communications-down"
+              ? "muted"
+              : ev.type === "communications-restored"
+                ? "comms"
+                : ev.type === "incoming-data"
+                  ? "cards"
+                  : ev.type === "data-transfer"
+                    ? "combine"
+                    : ev.type === "phase-warning"
+                      ? "clock"
+                      : "lock";
+        const tone =
+          ev.type === "threat"
+            ? "threat"
+            : ev.type === "communications-down"
+              ? "danger"
+              : ev.type === "phase-warning"
+                ? "warn"
+                : ev.type === "incoming-data" || ev.type === "data-transfer"
+                  ? "system"
+                  : "neutral";
+        return {
+          id: `ann-${i}`,
+          icon,
+          tone,
+          crew: null,
+          time: duration(entry.at - v.missionStartAt),
+          text: announcementText(ev, this.locale),
+        };
+      });
+    return {
+      mode: "planning",
+      groups: items.length
+        ? [{ key: "plan", label: v.mission.title, turn: null, isJump: false, items }]
+        : [],
+    };
+  }
+
+  jumpToTurn(turn: number) {
+    const res = this.view?.game?.resolution;
+    if (!res) return;
+    const idx = res.frames.findIndex((f) => f.turn === turn);
+    if (idx >= 0) {
+      this.closeDialog();
+      this.scrubReplay(idx);
+    }
   }
 
   private async triggerFrameTransition(
@@ -1045,8 +1207,15 @@ export class ConsoleStore {
     this.avatars = Array.isArray(next) ? next : [];
   }
 
+  openPlatformChat() {
+    this.host?.openChat?.();
+  }
+
   setPreferences(prefs: Preferences) {
     this.appearance = prefs.bgs ?? {};
+    if (prefs.platformChat !== undefined) {
+      this.platformChat = !!prefs.platformChat;
+    }
     if (prefs.sound !== undefined) {
       this.sound = !!prefs.sound;
       this.audio?.enable(this.sound);
