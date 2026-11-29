@@ -77,6 +77,7 @@ export function mountConsole(root, host = null) {
     knownThreats = 0,
     knownPhase = 0,
     knownAnnouncements = 0,
+    renderedFrameKey = null,
     recentThreats = new Set(),
     recentThreatTimer = null,
     toastTimer = null,
@@ -357,6 +358,7 @@ export function mountConsole(root, host = null) {
         replayFrame >= next.game.resolution.frames.length)) {
       replay.pause();
       effects.reset();
+      renderedFrameKey = null;
       replayFrame = null;
     }
     view = next;
@@ -365,7 +367,21 @@ export function mountConsole(root, host = null) {
     renderCareers(next);
     if (!force && key === newKey) return;
     key = newKey;
-    effects.beforeRender();
+    const nextRes = view.game?.resolution;
+    const nextFrameIndex =
+      view.stage === "resolution" && nextRes
+        ? (replayFrame ?? nextRes.frames.length - 1)
+        : -1;
+    const nextFrameKey =
+      nextFrameIndex >= 0
+        ? `${view.mission?.id ?? ""}/${view.missionStartAt ?? ""}/${nextFrameIndex}`
+        : null;
+    // Never clear active resolution animations when rerendering UI controls
+    // (Pause, tab switches, autoMode stop, onAvatars) on the same frame.
+    const sameResolutionFrame =
+      nextFrameKey !== null && nextFrameKey === renderedFrameKey;
+    const preserveAnimatingBoard = sameResolutionFrame && effects.busy();
+    if (!sameResolutionFrame) effects.beforeRender();
     if (!host && !view.players[seat]) seat = 0;
     if (crew >= view.crewSize) crew = seat;
     root.lang = locale;
@@ -493,16 +509,19 @@ export function mountConsole(root, host = null) {
         .filter((e) => e.type === "threat-destroyed" || e.type === "threat-survived")
         .map((e) => e.threat),
     );
-    // During resolution playback, show threats only once they arrive (and keep
-    // just-destroyed / just-escaped cards full-size for their exit animation).
+    // During resolution playback, show threats only once they arrive, keep
+    // just-destroyed / just-escaped cards for their exit animation, and hide
+    // them cleanly afterward so the radar stays uncluttered.
     const threats = inResolution
-      ? rawThreats.filter((th) => !["pending", "waiting"].includes(th.status))
+      ? rawThreats.filter(
+          (th) =>
+            !["pending", "waiting"].includes(th.status) &&
+            (!["destroyed", "survived", "discarded"].includes(th.status) ||
+              justResolvedIds.has(th.instance)),
+        )
       : rawThreats;
-    const isCollapsedResolved = (th) =>
-      inResolution &&
-      ["destroyed", "survived", "discarded"].includes(th.status) &&
-      !justResolvedIds.has(th.instance);
-    if (ship) {
+    const isCollapsedResolved = () => false;
+    if (ship && !preserveAnimatingBoard) {
       $("#ship").innerHTML = shipCutaway({
         ship: simpleShip ? { ...ship, crew: [ship.crew[0]] } : ship,
         selectedCrew: crew,
@@ -638,6 +657,7 @@ export function mountConsole(root, host = null) {
         replayFrame === null
       ) {
         autoMode = "all";
+        nextAutoAt = performance.now() + 420;
         cue("start");
       }
       knownThreats = currentThreatCount;
@@ -699,7 +719,9 @@ export function mountConsole(root, host = null) {
     $(".threat-section-heading").hidden = hideEmptyTutorialThreats;
     $("#threats").hidden = hideEmptyTutorialThreats;
     $("#threats").classList.toggle("threat-radar", radarMode);
-    if (radarMode) {
+    if (preserveAnimatingBoard) {
+      // Keep the active board DOM intact until the current frame's effects finish.
+    } else if (radarMode) {
       const zones = ["red", "white", "blue"];
       const internalThreats = threats.filter((th) => th.position === "internal");
       $("#threats").innerHTML = `<div class="radar-lanes">${zones
@@ -1051,7 +1073,10 @@ export function mountConsole(root, host = null) {
     navigation.sync();
     // The guide follows the same frame as the ship, including scrubbing/reset.
     host?.onDisplayedResolutionFrames?.(resolution?.frames.slice(0, (replayFrame ?? resolution.frames.length - 1) + 1) ?? []);
-    effects.afterRender(resolution, replayFrame ?? (resolution?.frames.length ?? 0) - 1, g?.programs ?? null);
+    if (!sameResolutionFrame) {
+      renderedFrameKey = nextFrameKey;
+      effects.afterRender(resolution, replayFrame ?? (resolution?.frames.length ?? 0) - 1, g?.programs ?? null);
+    }
   }
   function threatEffectRows(th) {
     return Object.entries(th.effects ?? {})
@@ -2101,6 +2126,7 @@ export function mountConsole(root, host = null) {
       autoMode = null;
       replay.pause();
       effects.reset();
+      renderedFrameKey = null;
       replayFrame = null;
       key = "";
     },

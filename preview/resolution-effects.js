@@ -326,7 +326,7 @@ export function createResolutionEffects(root, cue) {
     const delay = reduced.matches ? 0 : 310;
     // Play crew actions in exact resolution order (seat by seat) so each
     // player/android's move, station action, or delay is easy to follow.
-    const crewBeatMs = reduced.matches ? 0 : 280;
+    const crewBeatMs = reduced.matches ? 0 : 440;
     const crewOrder = [];
     for (const e of events)
       if (e.crew !== undefined && !crewOrder.includes(e.crew)) crewOrder.push(e.crew);
@@ -678,7 +678,7 @@ export function createResolutionEffects(root, cue) {
   }
   function afterRender(resolution, index, programs = null) {
     const current = resolution?.frames[index];
-    if (current && previous && index === previousIndex + 1 && !doc.hidden) {
+    if (current && previous && index > previousIndex && index - previousIndex <= 3 && !doc.hidden) {
       const events = resolutionEffects(resolution, previous, current, programs), before = previous;
       if (events.length) {
         // afterRender runs in the render task: replace destination pawns before
