@@ -146,7 +146,13 @@ export function createTacticalView({
     canPlan,
     crewLabel,
     isAndroid = () => false,
+    threats = [],
   }) {
+    const internalThreats = threats.filter(
+      (th) =>
+        th.position === "internal" &&
+        !["destroyed", "survived", "discarded"].includes(th.status),
+    );
     const zones = ["red", "white", "blue"];
     const movementHelp = (lift) =>
       `<template><div class="passage-explanation">${pictogram(lift ? "lift" : "move")}</div><p>${lift ? t("tactical.program_an_card_to_change_deck_in_this") : t("tactical.program_a_left_or_right_arrow_to_enter")}</p>${canPlan ? `<button class="primary icon-label" data-pick-action="move">${pictogram("move")}${t("tactical.show_my_movement_cards")}</button>` : ""}</template>`;
@@ -179,11 +185,27 @@ export function createTacticalView({
           const occupants = ship.crew.filter(
             (p) => p.station === station && !p.space,
           );
+          const roomThreats = internalThreats.filter((th) =>
+            th.stations?.includes(station),
+          );
+          const roomThreatTokens = roomThreats
+            .map((th) => {
+              const pending = ["pending", "announced", "waiting"].includes(
+                th.status,
+              );
+              const hp = Math.max(0, th.hp - (th.damage ?? 0));
+              const intruder =
+                th.repair === "bots" || th.repair === "space-bots";
+              const repairIcon = intruder ? "bots" : th.repair;
+              const tip = `${th.name} · ${pending ? `T${th.turn}` : `${hp}/${th.hp}`}`;
+              return `<button type="button" class="ship-threat-token ${pending ? "pending" : ""} ${intruder ? "intruder" : "malfunction"}" data-inspect="${esc(th.instance)}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" title="${esc(tip)}" aria-label="${esc(tip)}">${threatIllustration(th)}${repairIcon ? `<span class="ship-threat-repair">${pictogram(repairIcon)}</span>` : ""}<b>${pending ? `T${th.turn}` : hp}</b></button>`;
+            })
+            .join("");
           const deckName =
             level === "upper"
               ? t("tactical.upper_deck")
               : t("tactical.lower_deck");
-          return `<section class="station ${occupants.some((p) => p.id === selectedCrew) ? "selected-station" : ""}" data-station="${station}" style="--zone:var(--${zone})" aria-label="${esc(zoneName(zone))} · ${deckName}"><div class="station-title">${level === "upper" && s.damage.length ? `<span class="damage">${symbol("warning", `${t("tactical.zone_damage")} : ${s.damage.length}/6`, `${s.damage.length}/6`)}</span>` : ""}</div>${stationControls({ station, zone, deck: level, ship, power, capacity, system, cIcon, c, canPlan })}<div class="occupants">${occupants.map((p) => `<span style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)};--player-stroke:#c4d4e0` : ""}" data-crew="${p.id}" class="crew-pawn ${p.id === selectedCrew ? "selected" : ""} ${p.knockedOut ? "out" : ""}" role="img" title="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}" aria-label="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}">${isAndroid(p.id) ? equipmentPicture("android") : pictogram("crew")}<b>${p.id + 1}</b>${p.bots !== null ? `<i class="bot-carry ${ship.bots?.[p.bots]?.disabled ? "disabled" : ""}">${pictogram("bots")}</i>` : ""}</span>`).join("")}</div></section>`;
+          return `<section class="station ${occupants.some((p) => p.id === selectedCrew) ? "selected-station" : ""} ${roomThreats.length ? "has-threat" : ""}" data-station="${station}" style="--zone:var(--${zone})" aria-label="${esc(zoneName(zone))} · ${deckName}"><div class="station-title">${level === "upper" && s.damage.length ? `<span class="damage">${symbol("warning", `${t("tactical.zone_damage")} : ${s.damage.length}/6`, `${s.damage.length}/6`)}</span>` : ""}</div>${stationControls({ station, zone, deck: level, ship, power, capacity, system, cIcon, c, canPlan })}<div class="occupants">${occupants.map((p) => `<span style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)};--player-stroke:#c4d4e0` : ""}" data-crew="${p.id}" class="crew-pawn ${p.id === selectedCrew ? "selected" : ""} ${p.knockedOut ? "out" : ""}" role="img" title="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}" aria-label="${esc(crewLabel(p.id))}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}${p.bots !== null ? " · " + t("app.battlebots") : ""}">${isAndroid(p.id) ? equipmentPicture("android") : pictogram("crew")}<b>${p.id + 1}</b>${p.bots !== null ? `<i class="bot-carry ${ship.bots?.[p.bots]?.disabled ? "disabled" : ""}">${pictogram("bots")}</i>` : ""}</span>`).join("")}${roomThreatTokens}</div></section>`;
         })
         .join(
           "",

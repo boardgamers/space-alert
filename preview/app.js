@@ -437,6 +437,11 @@ export function mountConsole(root, host = null) {
     $("#phase").textContent = view.phase
       ? `${t("app.phase_ed3301")} ${view.phase}`
       : "";
+    const threats =
+      frame?.threats ??
+      resolution?.frames.at(-1)?.threats ??
+      g?.threats.map((x) => ({ ...x, ...x.card, status: "announced" })) ??
+      [];
     if (ship) {
       $("#ship").innerHTML = shipCutaway({
         ship: simpleShip ? { ...ship, crew: [ship.crew[0]] } : ship,
@@ -451,6 +456,7 @@ export function mountConsole(root, host = null) {
         isAndroid: (id) => g.solo || id >= view.players.length,
         crewLabel: (id) =>
           view.players[id]?.name ?? `${t("app.android")} ${id + 1}`,
+        threats: simpleShip ? [] : threats,
       });
       if (simpleShip && view.tutorial.targetStation) {
         const goal = $("#ship").querySelector(
@@ -498,11 +504,6 @@ export function mountConsole(root, host = null) {
       knownThreats = currentThreatCount;
       knownPhase = view.phase ?? 0;
     }
-    const threats =
-      frame?.threats ??
-      resolution?.frames.at(-1)?.threats ??
-      g?.threats.map((x) => ({ ...x, ...x.card, status: "announced" })) ??
-      [];
     const renderThreatCard = (th) => {
       const track = th.track ?? g?.tracks?.[th.zone ?? "internal"];
       const pending = ["pending", "announced", "waiting"].includes(th.status);
@@ -539,15 +540,7 @@ export function mountConsole(root, host = null) {
         locale,
       )
         .map((text) => `<p class="trait">${esc(text)}</p>`)
-        .join(""        )}${Object.entries(th.effects)
-        .filter(([, es]) => es.length)
-        .map(
-          ([mark, es]) =>
-            `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, th))).join(" · ")}</p>`,
-        )
-        .join(
-          "",
-        )}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template></article>`;
+        .join("")}${threatEffectRows(th)}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template></article>`;
     };
     const radarMode = !view.tutorial && !!g?.tracks;
     const hideEmptyTutorialThreats =
@@ -582,7 +575,7 @@ export function mountConsole(root, host = null) {
         battlebots: ["blue-upper-C", "red-upper-C"],
         "lower-weapons": ["white-lower-A", "blue-lower-C", "blue-lower-A"],
         "computer-delays": ["white-upper-C", "white-lower-C"],
-        "heroic-actions": ["blue-upper-C", "red-upper-A"],
+        "heroic-actions": ["blue-upper-C"],
         "double-actions": ["white-upper-A", "blue-upper-A"],
         phasing: ["white-upper-A"],
         specializations: ["blue-lower-C"],
@@ -866,6 +859,18 @@ export function mountConsole(root, host = null) {
     host?.onDisplayedResolutionFrames?.(resolution?.frames.slice(0, (replayFrame ?? resolution.frames.length - 1) + 1) ?? []);
     effects.afterRender(resolution, replayFrame ?? (resolution?.frames.length ?? 0) - 1, g?.programs ?? null);
   }
+  function threatEffectRows(th) {
+    return Object.entries(th.effects ?? {})
+      .filter(([, es]) => es.length)
+      .map(([mark, es]) => {
+        const appearance = checkpointAppearance(th, es);
+        const badge = appearance
+          ? `<span class="detail-mark-badge" title="${esc(mark)}" aria-label="${esc(mark)}">${pictogram(appearance.icon)}${appearance.value ? `<b>${esc(appearance.value)}</b>` : ""}</span>`
+          : `<b>${esc(mark)}</b>`;
+        return `<p class="threat-effect-row">${badge}<span>${es.map((e) => esc(effectDescription(e, locale, th))).join(" · ")}</span></p>`;
+      })
+      .join("");
+  }
   function calledHtml(data) {
     if (!data) return "";
     const c = data.card;
@@ -874,12 +879,7 @@ export function mountConsole(root, host = null) {
       locale,
     )
       .map((text) => `<p>${esc(text)}</p>`)
-      .join("")}${Object.entries(c.effects)
-      .map(
-        ([mark, es]) =>
-          `<p><b>${mark}</b> ${es.map((e) => esc(effectDescription(e, locale, c))).join(" · ") || "-"}</p>`,
-      )
-      .join("")}${calledHtml(data.calledCard)}</div>`;
+      .join("")}${threatEffectRows(c)}${calledHtml(data.calledCard)}</div>`;
   }
   function trackHtml(th, g) {
     const track = th.track ?? g.tracks[th.zone ?? "internal"];

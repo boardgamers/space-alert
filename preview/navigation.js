@@ -161,7 +161,8 @@ export function mountNavigation(root, { locale, hosted }) {
   }
   function inspect(key) {
     const card = [...root.querySelectorAll("[data-inspect]")].find(
-      (el) => el.dataset.inspect === key,
+      (el) =>
+        el.dataset.inspect === key && el.parentElement?.querySelector("template"),
     );
     if (!card) return;
     inspected = key;

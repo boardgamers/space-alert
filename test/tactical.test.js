@@ -131,7 +131,16 @@ test("ship cutaway renders rockets, computer phases, battlebot bay states, and a
     ship.bots[1].disabled = true; // red-lower disabled
     ship.crew[0].bots = 0;
     ship.crew[0].space = 2;
-    const html = view.shipCutaway({ ship, selectedCrew: 0, canPlan: false, isAndroid: () => true, crewLabel: (id) => `Android ${id + 1}` });
+    const html = view.shipCutaway({
+      ship,
+      selectedCrew: 0,
+      canPlan: false,
+      isAndroid: () => true,
+      crewLabel: (id) => `Android ${id + 1}`,
+      threats: [{ instance: 7, id: "I1-01", name: "Skirmishers", position: "internal", stations: ["red-upper"], repair: "bots", hp: 1, damage: 0, turn: 2, status: "active" }],
+    });
+    assert.match(html, /class="ship-threat-token  intruder"/);
+    assert.match(html, /data-inspect="7"/);
     assert.equal((html.match(/class="rocket-pip filled"/g) ?? []).length, 2);
     assert.equal((html.match(/class="rocket-pip empty"/g) ?? []).length, 1);
     assert.equal((html.match(/class="computer-pip maintained"/g) ?? []).length, 1);
