@@ -3378,6 +3378,14 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
   padding: 3px 6px;
   min-width: 0;
 }
+.shield-badge.armor-badge {
+  border-color: #7e95aa;
+  background: linear-gradient(180deg, #253340, #151f29);
+  color: #dce7f0;
+}
+.shield-badge.armor-badge .pictogram {
+  color: #b5cadc;
+}
 .illustrated-threat .hull-gauge b,
 .illustrated-threat .shield-badge b {
   font-size: 16px;

@@ -70,6 +70,6 @@ export function checkpointAppearance(threat, effects) {
   }
   if (effect.type === "heal") return { icon: "medic", value: typeof effect.amount === "number" ? effect.amount : "½" };
   if (["change", "set"].includes(effect.type) && ["speed", "shield"].includes(effect.stat))
-    return { icon: effect.stat, value: `${effect.type === "change" && effect.amount > 0 ? "+" : ""}${effect.amount}` };
+    return { icon: effect.stat === "shield" ? "armor" : effect.stat, value: `${effect.type === "change" && effect.amount > 0 ? "+" : ""}${effect.amount}` };
   return { icon: "systems", value: "" };
 }

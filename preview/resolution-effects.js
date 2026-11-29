@@ -299,7 +299,7 @@ export function createResolutionEffects(root, cue) {
         if (e.sources.length) sound("laser-fire", to);
         deferMarkup(portrait?.querySelector(".threat-hud"), oldMeters.get(`threat-${e.threat}`), hitDelay);
         later(() => {
-          if (e.shield) { burst(to, "#8eeaff"); flash(portrait?.querySelector(".shield-badge"), "#8eeaff80"); sound("shield-hit", to); }
+          if (e.shield) { burst(to, "#c4d6e6"); flash(portrait?.querySelector(".shield-badge"), "#dce8f290"); sound("shield-hit", to); }
           if (e.damage) {
             flash(portrait?.querySelector(".hull-gauge"), "#ffb78090");
             burst(to, hasRocket ? "#ff9e42" : "#ffca86", hasRocket);

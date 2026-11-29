@@ -35,9 +35,9 @@ export const SYSTEMS_DEMOS = {
       id: 'combined',
       rows: (t) => [
         {
-          icon: pictogram('shield'),
+          icon: pictogram('armor'),
           label: t('combined.volley'),
-          visual: `<span class="demo-pill">${pictogram('A')}2 + ${pictogram('rocket')}3 − ${pictogram('shield')}1</span><span aria-hidden="true">→</span><strong>${t('combined.dmg')}</strong>`,
+          visual: `<span class="demo-pill">${pictogram('A')}2 + ${pictogram('rocket')}3 − ${pictogram('armor')}1</span><span aria-hidden="true">→</span><strong>${t('combined.dmg')}</strong>`,
         },
       ],
     },
