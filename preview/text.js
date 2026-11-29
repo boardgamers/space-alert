@@ -252,10 +252,10 @@ export function effectDescription(e, locale, threat = null) {
       text = `${t("text.heal")} ${w(e.amount)}`;
       break;
     case "change":
-      text = `${w(e.stat)} ${e.amount >= 0 ? "+" : ""}${e.amount}`;
+      text = `${e.stat === "shield" ? t("text.armor") : w(e.stat)} ${e.amount >= 0 ? "+" : ""}${e.amount}`;
       break;
     case "set":
-      text = `${w(e.stat)} = ${e.amount}`;
+      text = `${e.stat === "shield" ? t("text.armor") : w(e.stat)} = ${e.amount}`;
       break;
     case "flag":
       text = w(e.name);

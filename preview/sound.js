@@ -107,6 +107,12 @@ export function createSoundDesign() {
         { from: 195, to: 135, type: "sawtooth", cutoff: 650, duration: .12, volume: .038 },
         { from: 150, to: 105, type: "sawtooth", cutoff: 520, delay: .11, duration: .16, volume: .04 },
       ],
+      "ship-lost": [
+        { type: "noise", cutoff: 2600, cutoffTo: 320, duration: 1.15, volume: .13 },
+        { from: 130, to: 28, type: "sawtooth", cutoff: 900, duration: 1.05, volume: .1 },
+        { type: "noise", cutoff: 1800, delay: .22, duration: .75, volume: .08 },
+        { from: 420, to: 95, type: "triangle", delay: .35, duration: .9, volume: .045 },
+      ],
     }[kind];
     if (layers) { for (const layer of layers) voice(layer, pan); return; }
     const notes =

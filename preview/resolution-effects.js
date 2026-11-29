@@ -45,6 +45,8 @@ export function resolutionEffects(resolution, before, after, programs = null) {
         effects.push({ kind: "direct-damage", zone: e.zone, threat: e.source,
           damage: events.filter(a => a.type === "ship-damage" && a.zone === e.zone && a.source === e.source).length });
     }
+    if (e.type === "threat-appears") effects.push({ kind: "threat-appear", threat: e.threat });
+    if (e.type === "threat-survived") effects.push({ kind: "threat-escape", threat: e.threat });
     if (e.type === "threat-destroyed" && !e.prevented) effects.push({ kind: "destroy", threat: e.threat });
     if (e.type === "ship-destroyed") effects.push({ kind: "ship-destroy", zone: e.zone });
   }
@@ -514,22 +516,89 @@ export function createResolutionEffects(root, cue) {
           if (e.damage) { burst(to, "#ffb780", impact); flash(station, "#ffb78080"); delta(to, e.damage, "#ffb780"); sound(impact ? "explosion" : "hull-hit", to); }
         }, delay);
       }
-      if (e.kind === "destroy" || e.kind === "ship-destroy") {
-        const element = e.kind === "destroy" ? art(threat(e.threat)) : q(".ship-hull");
-        const p = point(element);
-        const portrait = e.kind === "destroy" ? threat(e.threat) : null;
+      if (e.kind === "threat-appear") {
+        const card = q(`[data-threat="${e.threat}"]`), p = point(card);
+        if (card) {
+          animate(card, [
+            { opacity: 0, transform: reduced.matches ? "none" : "translateY(-12px) scale(.94)", boxShadow: "0 0 0 2px #ffe19a, 0 0 24px #ffe19a88" },
+            { opacity: 1, transform: "none", boxShadow: "0 0 0 2px #ffe19a, 0 0 18px #ffe19a66", offset: .45 },
+            { opacity: 1, transform: "none", boxShadow: "none" },
+          ], 520);
+        }
+        if (p) burst(p, "#ffe19a", false);
+        sound("alert", p);
+      }
+      if (e.kind === "threat-escape") {
+        const card = q(`[data-threat="${e.threat}"]`), p = point(card);
+        if (card) {
+          animate(card, [
+            { opacity: 1, transform: "none" },
+            { opacity: .38, transform: reduced.matches ? "none" : "translateX(14px) scale(.96)" },
+          ], 500);
+        }
+        sound("remove", p);
+      }
+      if (e.kind === "destroy") {
+        const card = q(`[data-threat="${e.threat}"]`);
+        const portrait = threat(e.threat), element = art(portrait);
+        const p = point(element) ?? point(card);
         const outcome = portrait?.querySelector(".threat-outcome");
         const rocketDestroy = !reduced.matches && events.some((x) => x.kind === "hit" && x.threat === e.threat && x.sources?.some((s) => s.weapon === "rocket"));
         const explodeAt = rocketDestroy ? 420 : delay;
         if (outcome) { outcome.style.visibility = "hidden"; restores.push(() => { outcome.style.visibility = ""; }); }
-        // Keep the intact silhouette until the shot lands, then break it apart.
+        // Keep the intact silhouette until the shot lands, then shatter it.
         animate(element, [{ opacity: 1, filter: "brightness(1)" }, { opacity: 1, filter: "brightness(1)" }], explodeAt);
         later(() => {
           if (outcome) outcome.style.visibility = "";
-          burst(p, "#ffd193", true); sound("explosion", p);
-          animate(element, [{ opacity: 1, filter: "brightness(2)", transform: "scale(1)" },
-            { opacity: .18, filter: "brightness(.6)", transform: reduced.matches ? "scale(1)" : "scale(.82)" }], 650);
+          burst(p, "#ff9c42", true);
+          later(() => burst(p, "#ffe29a", true), 90);
+          sound("explosion", p);
+          if (card) flash(card, "#ff9c4288", 480);
+          animate(element, [
+            { opacity: 1, filter: "brightness(2.6)", transform: "scale(1.12)" },
+            { opacity: .55, filter: "brightness(1.6)", transform: reduced.matches ? "scale(1)" : "scale(1.22) rotate(6deg)", offset: .28 },
+            { opacity: .12, filter: "brightness(.45) saturate(.2)", transform: reduced.matches ? "scale(1)" : "scale(.65) rotate(-8deg)" },
+          ], 720);
         }, explodeAt);
+      }
+      if (e.kind === "ship-destroy") {
+        const hull = q(".ship-hull"), vessel = q(".ship-vessel");
+        const zoneUpper = e.zone ? room(`${e.zone}-upper`) : null;
+        const zoneLower = e.zone ? room(`${e.zone}-lower`) : null;
+        const pCenter = point(hull), pUpper = point(zoneUpper) ?? pCenter, pLower = point(zoneLower) ?? pCenter;
+        later(() => {
+          sound("ship-lost", pUpper);
+          if (hull) flash(hull, "#ff5c47b8", 950);
+          if (zoneUpper) flash(zoneUpper, "#ff7852cc", 900);
+          if (zoneLower) flash(zoneLower, "#ff7852cc", 900);
+          burst(pUpper, "#ff6b4a", true);
+          later(() => burst(pLower, "#ffbe6b", true), 160);
+          later(() => burst(pCenter, "#ff5c47", true), 340);
+          if (vessel && !reduced.matches) {
+            animate(vessel, [
+              { transform: "translate(0,0)", filter: "brightness(1)" },
+              { transform: "translate(-9px,4px) rotate(-.8deg)", filter: "brightness(1.45)", offset: .14 },
+              { transform: "translate(10px,-4px) rotate(.8deg)", filter: "brightness(1.3)", offset: .28 },
+              { transform: "translate(-7px,3px) rotate(-.5deg)", filter: "brightness(1.15)", offset: .44 },
+              { transform: "translate(5px,-2px)", filter: "brightness(.85)", offset: .62 },
+              { transform: "translate(0,0)", filter: "brightness(.62) saturate(.55)" },
+            ], 1150);
+          } else if (hull) {
+            animate(hull, [{ opacity: 1 }, { opacity: .65 }], 900);
+          }
+          if (pCenter) {
+            const seal = node("fx-ship-lost", pCenter, "#ff6e5c");
+            seal.innerHTML = pictogram("warning");
+            animateTransient(seal, [
+              { transform: "translate(-50%,-50%) scale(.7)", opacity: 0 },
+              { transform: "translate(-50%,-50%) scale(1.06)", opacity: 1, offset: .2 },
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .78 },
+              { transform: "translate(-50%,-50%) scale(.96)", opacity: 0 },
+            ], 1600);
+            later(() => seal.remove(), 1620);
+          }
+        }, delay);
+        busyUntil = Math.max(busyUntil, performance.now() + delay + 1700);
       }
     }
     if (events.length) {

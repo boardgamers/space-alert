@@ -75,8 +75,11 @@ export function mountConsole(root, host = null) {
   let alertSession = null,
     knownThreats = 0,
     knownPhase = 0,
+    knownAnnouncements = 0,
     recentThreats = new Set(),
-    recentThreatTimer = null;
+    recentThreatTimer = null,
+    toastTimer = null,
+    activeToast = null;
   const replay = createReplay({
     index: () => replayFrame,
     count: () => view?.game?.resolution?.frames.length ?? 0,
@@ -437,11 +440,34 @@ export function mountConsole(root, host = null) {
     $("#phase").textContent = view.phase
       ? `${t("app.phase_ed3301")} ${view.phase}`
       : "";
-    const threats =
+    const rawThreats =
       frame?.threats ??
       resolution?.frames.at(-1)?.threats ??
       g?.threats.map((x) => ({ ...x, ...x.card, status: "announced" })) ??
       [];
+    const inResolution = view.stage === "resolution" && !!resolution;
+    const currentFrameIndex = inResolution
+      ? (replayFrame ?? resolution.frames.length - 1)
+      : -1;
+    const currentFrame = inResolution ? resolution.frames[currentFrameIndex] : null;
+    const prevFrame = inResolution && currentFrameIndex > 0 ? resolution.frames[currentFrameIndex - 1] : null;
+    const frameLogSlice = currentFrame
+      ? resolution.log.slice(prevFrame?.logEnd ?? 0, currentFrame.logEnd)
+      : [];
+    const justResolvedIds = new Set(
+      frameLogSlice
+        .filter((e) => e.type === "threat-destroyed" || e.type === "threat-survived")
+        .map((e) => e.threat),
+    );
+    // During resolution playback, show threats only once they arrive (and keep
+    // just-destroyed / just-escaped cards full-size for their exit animation).
+    const threats = inResolution
+      ? rawThreats.filter((th) => !["pending", "waiting"].includes(th.status))
+      : rawThreats;
+    const isCollapsedResolved = (th) =>
+      inResolution &&
+      ["destroyed", "survived", "discarded"].includes(th.status) &&
+      !justResolvedIds.has(th.instance);
     if (ship) {
       $("#ship").innerHTML = shipCutaway({
         ship: simpleShip ? { ...ship, crew: [ship.crew[0]] } : ship,
@@ -478,13 +504,66 @@ export function mountConsole(root, host = null) {
       // now render directly on their ship stations instead of a detached footer.
       $("#resources").innerHTML = "";
     }
+    const announcements = view.log.filter((x) => x.type === "announcement");
     const sessionKey = `${view.mission?.id ?? ""}/${view.missionStartAt ?? ""}/${view.tutorial?.id ?? ""}`;
     const currentThreatCount = g?.threats?.length ?? 0;
+    const hideToast = () => {
+      activeToast = null;
+      const el = $("#latest");
+      if (el) {
+        el.innerHTML = "";
+        el.removeAttribute("data-tone");
+        el.style.removeProperty("--alert-zone");
+      }
+    };
+    const showToast = (ev, text) => {
+      const type = ev?.type ?? "";
+      const iconName =
+        type === "threat"
+          ? "warning"
+          : type === "communications-down"
+            ? "muted"
+            : type === "communications-restored"
+              ? "comms"
+              : type === "incoming-data"
+                ? "cards"
+                : type === "data-transfer"
+                  ? "combine"
+                  : type === "phase-warning"
+                    ? "clock"
+                    : "lock";
+      const tone =
+        type === "threat"
+          ? "threat"
+          : type === "communications-down"
+            ? "comms-down"
+            : type === "communications-restored"
+              ? "comms-up"
+              : type === "incoming-data" || type === "data-transfer"
+                ? "data"
+                : type === "phase-warning"
+                  ? "warning"
+                  : "phase";
+      const zone =
+        type === "threat"
+          ? ev.position === "internal"
+            ? "gold"
+            : (ev.zone ?? "red")
+          : null;
+      const sticky = type === "communications-down";
+      activeToast = { iconName, tone, zone, text, sticky, seq: Date.now() };
+      clearTimeout(toastTimer);
+      if (!sticky)
+        toastTimer = setTimeout(hideToast, type === "threat" ? 5500 : 4500);
+    };
     if (alertSession !== sessionKey) {
       alertSession = sessionKey;
       knownThreats = currentThreatCount;
       knownPhase = view.phase ?? 0;
+      knownAnnouncements = announcements.length;
       recentThreats = new Set();
+      clearTimeout(toastTimer);
+      activeToast = null;
     } else if (!host?.tutorial && view.stage === "programming") {
       if (currentThreatCount > knownThreats) {
         cue("alert");
@@ -498,11 +577,28 @@ export function mountConsole(root, host = null) {
         }, 4000);
       }
       if ((view.phase ?? 0) > knownPhase) cue("lock");
+      if (announcements.length > knownAnnouncements) {
+        const latestEvent = announcements.at(-1).event;
+        if (!(latestEvent.type === "phase-start" && latestEvent.phase === 1)) {
+          if (latestEvent.type === "phase-warning") cue("alert");
+          else if (latestEvent.type === "incoming-data" || latestEvent.type === "data-transfer")
+            cue("place");
+          else if (latestEvent.type === "communications-down") cue("fail");
+          else if (latestEvent.type === "communications-restored") cue("system-ok");
+          showToast(latestEvent, announcement(latestEvent));
+        }
+      }
       knownThreats = currentThreatCount;
       knownPhase = view.phase ?? 0;
+      knownAnnouncements = announcements.length;
     } else {
       knownThreats = currentThreatCount;
       knownPhase = view.phase ?? 0;
+      knownAnnouncements = announcements.length;
+      if (view.stage !== "programming") {
+        clearTimeout(toastTimer);
+        activeToast = null;
+      }
     }
     const renderThreatCard = (th) => {
       const track = th.track ?? g?.tracks?.[th.zone ?? "internal"];
@@ -535,12 +631,18 @@ export function mountConsole(root, host = null) {
         : th.stealth && !th.flags?.includes("revealed")
           ? `<span class="threat-trait-pill stealth" title="${esc(t("text.cannot_be_targeted_until_x_reveals_it"))}">${esc(t("app.stealth_badge"))}</span>`
           : "";
-      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${traitTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
+      const detailTemplate = `<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
         th,
         locale,
       )
         .map((text) => `<p class="trait">${esc(text)}</p>`)
-        .join("")}${threatEffectRows(th)}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template></article>`;
+        .join("")}${threatEffectRows(th)}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template>`;
+      if (isCollapsedResolved(th)) {
+        const iconName = th.status === "destroyed" ? "check" : th.status === "survived" ? "escape" : "close";
+        const statusWord = t(`tactical.${th.status === "survived" ? "escaped" : th.status}`);
+        return `<article class="threat threat-resolved-chip ${th.status}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-chip-btn" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" title="${esc(`${th.name} · ${statusWord}`)}">${pictogram(iconName)}<strong>${esc(th.name)}</strong><span>${esc(statusWord)}</span></button>${detailTemplate}</article>`;
+      }
+      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${traitTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}${detailTemplate}</article>`;
     };
     const radarMode = !view.tutorial && !!g?.tracks;
     const hideEmptyTutorialThreats =
@@ -557,7 +659,20 @@ export function mountConsole(root, host = null) {
           const laneThreats = threats.filter(
             (th) => th.position !== "internal" && th.zone === zone,
           );
-          return `<div class="radar-lane" data-zone="${zone}" style="--zone:var(--${zone})"><div class="radar-lane-head"><strong>${esc(zoneName(zone))}</strong>${laneTrack ? `<small>T${laneTrack.id} · ${laneTrack.length}</small>` : ""}</div><div class="radar-lane-list">${laneThreats.map(renderThreatCard).join("") || `<p class="radar-clear">${t("app.no_zone_threats")}</p>`}</div></div>`;
+          const pendingTurns = inResolution
+            ? rawThreats
+                .filter(
+                  (th) =>
+                    th.position !== "internal" &&
+                    th.zone === zone &&
+                    ["pending", "waiting"].includes(th.status),
+                )
+                .map((th) => `T${th.turn}`)
+            : [];
+          const pendingNote = pendingTurns.length
+            ? `<p class="radar-clear">${esc(pendingTurns.join(" · "))}</p>`
+            : "";
+          return `<div class="radar-lane" data-zone="${zone}" style="--zone:var(--${zone})"><div class="radar-lane-head"><strong>${esc(zoneName(zone))}</strong>${laneTrack ? `<small>T${laneTrack.id} · ${laneTrack.length}</small>` : ""}</div><div class="radar-lane-list">${laneThreats.map(renderThreatCard).join("") || pendingNote || `<p class="radar-clear">${t("app.no_zone_threats")}</p>`}${laneThreats.length ? pendingNote : ""}</div></div>`;
         })
         .join("")}</div>${internalThreats.length ? `<div class="radar-internal"><div class="radar-lane-head"><strong>${t("app.internal_threats")}</strong>${g.tracks.internal ? `<small>T${g.tracks.internal.id} · ${g.tracks.internal.length}</small>` : ""}</div><div class="radar-internal-list">${internalThreats.map(renderThreatCard).join("")}</div></div>` : ""}`;
     } else if (!hideEmptyTutorialThreats) {
@@ -591,14 +706,37 @@ export function mountConsole(root, host = null) {
         "beforeend", `<span class="lesson-lane-label">${t("lesson.first-shot.lane")}</span>`,
       );
     }
-    const announcements = view.log.filter((x) => x.type === "announcement");
-    $("#latest").textContent = view.tutorial
-      ? ""
-      : view.stage === "cancelled"
-        ? t("app.launch_cancelled_not_everyone_confirmed_within_two_minutes")
-        : view.stage === "programming" && announcements.length
-          ? announcement(announcements.at(-1).event)
-          : "";
+    const latestEl = $("#latest");
+    if (view.tutorial) {
+      latestEl.innerHTML = "";
+      latestEl.removeAttribute("data-tone");
+    } else if (view.stage === "cancelled") {
+      latestEl.dataset.tone = "warning";
+      latestEl.style.removeProperty("--alert-zone");
+      latestEl.innerHTML = `<span class="alert-toast-icon">${pictogram("warning")}</span><span>${esc(t("app.launch_cancelled_not_everyone_confirmed_within_two_minutes"))}</span>`;
+    } else if (view.stage === "programming" && !view.communicationsAvailable) {
+      latestEl.dataset.tone = "comms-down";
+      latestEl.style.removeProperty("--alert-zone");
+      latestEl.innerHTML = `<span class="alert-toast-icon">${pictogram("muted")}</span><span>${esc(t("app.communications_down_stay_silent"))}</span>`;
+    } else if (view.stage === "programming" && activeToast) {
+      const sameToast = latestEl.dataset.toastSeq === String(activeToast.seq);
+      latestEl.dataset.tone = activeToast.tone;
+      if (activeToast.zone)
+        latestEl.style.setProperty("--alert-zone", `var(--${activeToast.zone})`);
+      else latestEl.style.removeProperty("--alert-zone");
+      if (!sameToast) {
+        latestEl.dataset.toastSeq = String(activeToast.seq);
+        latestEl.innerHTML = `<span class="alert-toast-icon">${pictogram(activeToast.iconName)}</span><span class="alert-toast-text">${esc(activeToast.text)}</span><span class="alert-toast-close" aria-hidden="true">×</span>`;
+        latestEl.classList.remove("alert-pop");
+        void latestEl.offsetWidth;
+        latestEl.classList.add("alert-pop");
+      }
+    } else {
+      latestEl.innerHTML = "";
+      latestEl.removeAttribute("data-tone");
+      latestEl.removeAttribute("data-toast-seq");
+      latestEl.style.removeProperty("--alert-zone");
+    }
     $("#program-crew").innerHTML = Array.from(
       { length: view.crewSize },
       (_, i) =>
@@ -1335,6 +1473,14 @@ export function mountConsole(root, host = null) {
   };
   root.ownerDocument.addEventListener("keydown", handlePlanningKey);
   listenRoot("click", (e) => {
+    if (e.target.closest("#latest")) {
+      if (activeToast && !activeToast.sticky) {
+        clearTimeout(toastTimer);
+        activeToast = null;
+        rerender();
+      }
+      return;
+    }
     const el = e.target.closest("button");
     if (host && ["ready-all", "next-event", "open-setup"].includes(el?.id))
       return;
@@ -1797,13 +1943,24 @@ export function mountConsole(root, host = null) {
       const paused = view.tutorial && !view.tutorial.clockRunning;
       const elapsed = performance.now() - received;
       const now = view.serverNow + (paused ? 0 : elapsed);
+      const phaseCount = view.mission?.phaseEndsMs?.length ?? 0;
+      const phaseEnd =
+        view.stage === "programming" && phaseCount
+          ? view.missionStartAt +
+            (view.mission.phaseEndsMs[Math.min(view.phase - 1, phaseCount - 1)] ??
+              view.mission.phaseEndsMs.at(-1))
+          : null;
+      const missionEnd =
+        view.stage === "programming" && phaseCount
+          ? view.missionStartAt + view.mission.phaseEndsMs.at(-1)
+          : null;
       const end =
         view.stage === "presence"
           ? view.players[seat]?.readyUntil
           : view.stage === "countdown"
             ? view.missionStartAt
             : view.stage === "programming"
-              ? view.missionStartAt + view.mission.phaseEndsMs.at(-1)
+              ? phaseEnd
               : now;
       const practiceTime = $("[data-practice-time]");
       if (practiceTime) {
@@ -1821,19 +1978,29 @@ export function mountConsole(root, host = null) {
         if (phaseTime.textContent !== text) phaseTime.textContent = text;
       }
       const untimedPlanning = view.stage === "programming" && !!view.untimed;
-      $("#clock").textContent = untimedPlanning
-        ? t("app.untimed_badge")
-        : paused
-          ? t("app.paused_afa0b8")
-          : view.stage === "presence" && !view.players[seat]?.ready
-            ? t("app.waiting_bade46")
-            : duration((end ?? now) - now);
+      const hideClock = ["resolution", "cancelled"].includes(view.stage);
+      $("#clock").hidden = hideClock;
+      $("#clock-caption").hidden = hideClock;
+      $("#clock").textContent = hideClock
+        ? ""
+        : untimedPlanning
+          ? t("app.untimed_badge")
+          : paused
+            ? t("app.paused_afa0b8")
+            : view.stage === "presence" && !view.players[seat]?.ready
+              ? t("app.waiting_bade46")
+              : duration((end ?? now) - now);
       $("#clock-caption").textContent = view.tutorial
         ? ""
         : untimedPlanning
-          ? `${t("app.phase_ed3301")} ${view.phase}/${view.mission.phaseEndsMs.length}`
+          ? `${t("app.phase_ed3301")} ${view.phase}/${phaseCount}`
           : view.stage === "programming"
-            ? t("app.until_jump")
+            ? view.phase < phaseCount
+              ? t("app.phase_locks_total", {
+                  phase: view.phase,
+                  total: duration((missionEnd ?? now) - now),
+                })
+              : t("app.until_jump")
             : view.stage === "presence"
               ? view.players[seat]?.ready
                 ? t("app.ready_for")
@@ -1911,6 +2078,7 @@ export function mountConsole(root, host = null) {
     destroy() {
       autoMode = null;
       clearTimeout(recentThreatTimer);
+      clearTimeout(toastTimer);
       replay.pause();
       effects.destroy();
       audio?.destroy();
