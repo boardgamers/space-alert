@@ -468,17 +468,9 @@ export function mountConsole(root, host = null) {
           );
         }
       }
-      $("#resources").innerHTML =
-        `${symbol("rocket", `${t("app.rockets")} : ${ship.rockets}`, `<b>${ship.rockets}</b>`)}${symbol("computer", t("app.computer") + " · " + ship.computer.map((x, i) => `${t("app.phase")} ${i + 1} : ${x ? t("app.maintained") : t("app.not_maintained")}`).join(" · "), ship.computer.map((x, i) => `<span class="computer-phase ${x ? "maintained" : ""}">${i + 1}</span>`).join(""))}${symbol("bots", `${t("app.battlebots_available_squads")} : ${ship.bots.filter((b) => b.owner === null && b.station && !b.disabled).length}`, `<b>${ship.bots.filter((b) => b.owner === null && b.station && !b.disabled).length}</b><small>${t("app.squads")}</small>`)}${ship.crew
-          .filter((p) => p.space)
-          .map((p) =>
-            symbol(
-              "interceptor",
-              `${t("app.crew_49685c")} ${p.id + 1} · ${t("app.range")} ${p.space}${p.knockedOut ? " · " + t("app.knocked_out") : ""}`,
-              `<b>${p.id + 1}</b> · ${p.space}${p.knockedOut ? " †" : ""}`,
-            ),
-          )
-          .join("")}`;
+      // Live rockets, computer phases, battlebot bays and active interceptors
+      // now render directly on their ship stations instead of a detached footer.
+      $("#resources").innerHTML = "";
     }
     const sessionKey = `${view.mission?.id ?? ""}/${view.missionStartAt ?? ""}/${view.tutorial?.id ?? ""}`;
     const currentThreatCount = g?.threats?.length ?? 0;
@@ -527,7 +519,17 @@ export function mountConsole(root, host = null) {
             : `<span class="threat-distance">${t("app.space")} ${space}</span>`
           : "";
       const isNew = recentThreats.has(String(th.instance));
-      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
+      const internalZones =
+        th.position === "internal" && th.stations?.length
+          ? [...new Set(th.stations.map((s) => s.split("-")[0]))]
+          : [];
+      const alignZone =
+        th.position !== "internal"
+          ? th.zone
+          : internalZones.length === 1
+            ? internalZones[0]
+            : null;
+      return `<article class="threat illustrated-threat ${isNew ? "threat-new" : ""}" data-threat="${esc(th.instance)}" ${alignZone ? `data-align-zone="${esc(alignZone)}"` : ""} style="--zone:var(--${th.zone ?? "gold"})"><button class="threat-card" data-inspect="${th.instance}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" aria-label="${esc(th.name)} · ${t("app.turn")} ${th.turn} · ${esc(th.position === "internal" ? th.stations.map((s) => stationLabel(s, locale)).join(", ") : zoneName(th.zone))} · ${t("app.details")}"><span class="threat-heading"><span class="threat-name-row"><strong>${esc(th.name)}</strong><span class="threat-timing" title="${t("app.arrival_on_turn")} ${th.turn}">T${th.turn}</span></span><span class="threat-meta">${distanceTag}${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}</span></span>${threatPortrait(th)}</button>${track ? trackHtml(th, g) : ""}<template>${threatPortrait(th)}<div class="threat-facts">${symbol("speed", `${th.speed} ${t("app.spaces_per_turn")}`, th.speed)}${distanceTag}</div><p>${th.position === "internal" ? esc(th.stations.map((s) => stationLabel(s, locale)).join(", ")) + " · " + esc(label(th.repair)) : esc(zoneName(th.zone))}</p>${traitDescriptions(
         th,
         locale,
       )
@@ -542,6 +544,10 @@ export function mountConsole(root, host = null) {
         )}${calledHtml(th.calledCard)}${track ? trackHtml(th, g) : ""}</template></article>`;
     };
     const radarMode = !view.tutorial && !!g?.tracks;
+    const hideEmptyTutorialThreats =
+      !!view.tutorial && !threats.length && !view.tutorial.phaseLesson;
+    $(".threat-section-heading").hidden = hideEmptyTutorialThreats;
+    $("#threats").hidden = hideEmptyTutorialThreats;
     $("#threats").classList.toggle("threat-radar", radarMode);
     if (radarMode) {
       const zones = ["red", "white", "blue"];
@@ -555,10 +561,12 @@ export function mountConsole(root, host = null) {
           return `<div class="radar-lane" data-zone="${zone}" style="--zone:var(--${zone})"><div class="radar-lane-head"><strong>${esc(zoneName(zone))}</strong>${laneTrack ? `<small>T${laneTrack.id} · ${laneTrack.length}</small>` : ""}</div><div class="radar-lane-list">${laneThreats.map(renderThreatCard).join("") || `<p class="radar-clear">${t("app.no_zone_threats")}</p>`}</div></div>`;
         })
         .join("")}</div>${internalThreats.length ? `<div class="radar-internal"><div class="radar-lane-head"><strong>${t("app.internal_threats")}</strong>${g.tracks.internal ? `<small>T${g.tracks.internal.id} · ${g.tracks.internal.length}</small>` : ""}</div><div class="radar-internal-list">${internalThreats.map(renderThreatCard).join("")}</div></div>` : ""}`;
-    } else {
+    } else if (!hideEmptyTutorialThreats) {
       $("#threats").innerHTML =
         threats.map(renderThreatCard).join("") ||
-        `<p class="empty">${t("app.awaiting_the_first_detections")}</p>`;
+        `<div class="radar-standby">${pictogram("pulse")}<span>${t("app.awaiting_the_first_detections")}</span></div>`;
+    } else {
+      $("#threats").innerHTML = "";
     }
     if (host?.tutorial) {
       const focus = {
@@ -661,9 +669,7 @@ export function mountConsole(root, host = null) {
         : ""
       : view.stage === "presence"
         ? t("app.ready_lasts_two_minutes_we_wait_until_everyone")
-        : view.stage === "resolution"
-          ? t("app.programs_are_locked_advance_resolution_or_review_its")
-          : "";
+        : "";
     $("#controls").innerHTML = ["presence", "countdown"].includes(view.stage)
       ? button(
           own.ready ? "unready" : "ready",
@@ -676,7 +682,7 @@ export function mountConsole(root, host = null) {
           'class="primary"',
         )
       : planning
-        ? `${!g?.solo || view.untimed ? button("advance-phase", t("app.next_phase"), own.finishedPlanning || own.planningPhase >= view.mission.phaseEndsMs.length, view.untimed && own.planningPhase < view.mission.phaseEndsMs.length ? 'class="primary"' : "") : ""}${!view.untimed || view.phase >= view.mission.phaseEndsMs.length ? button("finish-planning", t("app.lock_my_program"), own.finishedPlanning || view.phase < view.mission.phaseEndsMs.length, view.phase >= view.mission.phaseEndsMs.length && !own.finishedPlanning ? 'class="primary"' : "") : ""}${!view.untimed && view.phase < view.mission.phaseEndsMs.length && !own.finishedPlanning ? `<small class="control-note">${t("app.lock_in_final_phase", { phase: view.mission.phaseEndsMs.length })}</small>` : ""}${g.dataCredits ? button("draw", `${t("app.draw")} +${g.dataCredits}`) : ""}${g.androidDataCredits ? button("draw-android", t("app.android_card") + ` +${g.androidDataCredits}`, !g.canDrawAndroid) : ""}`
+        ? `${(!g?.solo || view.untimed) && own.planningPhase < view.mission.phaseEndsMs.length ? button("advance-phase", t("app.next_phase"), own.finishedPlanning, view.untimed ? 'class="primary"' : "") : ""}${view.phase >= view.mission.phaseEndsMs.length ? button("finish-planning", t("app.lock_my_program"), own.finishedPlanning, !own.finishedPlanning ? 'class="primary"' : "") : ""}${g.dataCredits ? button("draw", `${t("app.draw")} +${g.dataCredits}`) : ""}${g.androidDataCredits ? button("draw-android", t("app.android_card") + ` +${g.androidDataCredits}`, !g.canDrawAndroid) : ""}`
         : view.stage === "resolution"
           ? `${!resolution?.outcome ? `<button data-command="resolve-turn" class="${autoMode === "all" ? "quiet" : "primary"} icon-label" title="${t("app.next_turn")}" ${seat !== 0 ? "disabled" : ""}>${pictogram(autoMode === "turn" ? "pause" : "right")}<span>${t(autoMode === "turn" ? "basics.pause" : "app.next_turn")}</span></button><button data-command="resolve" class="quiet icon-label" title="${t("app.next_resolution_step")}" ${seat !== 0 ? "disabled" : ""}>${pictogram("step")}<span>${t("app.next_step")}</span></button><button data-command="resolve-all" class="${autoMode === "all" ? "primary" : "quiet"} icon-label" title="${t(autoMode === "all" ? "basics.pause" : "app.auto_play")}" ${seat !== 0 ? "disabled" : ""}>${pictogram(autoMode === "all" ? "pause" : "forward")}<span>${t(autoMode === "all" ? "basics.pause" : "app.auto_play")}</span></button>${seat !== 0 ? `<small class="control-note">${t("app.captain_only_resolution")}</small>` : ""}` : ""}`
           : view.stage === "cancelled"
@@ -802,8 +808,14 @@ export function mountConsole(root, host = null) {
             )
             .join("")
         : "";
+    const scoreBar = resolution?.outcome && !view.tutorial
+      ? `<div class="score-summary ${resolution.outcome.survived ? "survived" : "lost"}" aria-label="${esc(`${t("app.score")} ${resolution.outcome.score} · ${resolution.outcome.threatPoints} ${t("app.threats_87b951")} + ${resolution.outcome.visual} ${t("app.visual")} − ${resolution.outcome.penalties} ${t("app.penalties")}`)}"><span class="score-total" title="${esc(t("app.score"))}">${pictogram(resolution.outcome.survived ? "check" : "close")}<b>${resolution.outcome.score}</b></span>${symbol("impact", `${t("app.threats_87b951")} : +${resolution.outcome.threatPoints}`, `+${resolution.outcome.threatPoints}`)}${symbol("observation", `${t("app.visual")} : +${resolution.outcome.visual}`, `+${resolution.outcome.visual}`)}${symbol("warning", `${t("app.penalties")} : −${resolution.outcome.penalties}`, `−${resolution.outcome.penalties}`)}</div>`
+      : "";
+    const stepStatus = resolution && !resolution.outcome
+      ? `<p class="resolution-step-label">${resolution.turn > resolution.lastTurn ? t("app.final_threat_movement") : `${t("app.turn")} ${resolution.turn} · ${esc({ appear: t("app.appearances"), crew: t("app.crew_actions"), damage: t("app.damage"), threats: t("app.threat_actions"), computer: t("app.computer") }[resolution.step])}`}</p>`
+      : "";
     $("#replay").innerHTML = resolution
-      ? `<p>${resolution.outcome ? `${resolution.outcome.survived ? "✓" : "✕"} ${t("app.score")} : <b>${resolution.outcome.score}</b> · ${resolution.outcome.threatPoints} ${t("app.threats_87b951")} + ${resolution.outcome.visual} ${t("app.visual")} − ${resolution.outcome.penalties} ${t("app.penalties")}` : resolution.turn > resolution.lastTurn ? t("app.final_threat_movement") : `${t("app.turn")} ${resolution.turn} · ${esc({ appear: t("app.appearances"), crew: t("app.crew_actions"), damage: t("app.damage"), threats: t("app.threat_actions"), computer: t("app.computer") }[resolution.step])}`}</p><div class="replay-toolbar"><label class="replay-review"><span>${t("app.review_a_step")}</span><input id="replay-slider" type="range" min="0" max="${resolution.frames.length - 1}" value="${replayFrame ?? resolution.frames.length - 1}"></label><div class="replay-actions"><button id="replay-play" class="primary" ${resolution.frames.length < 2 ? "disabled" : ""}>${t(replay.playing ? "app.pause_replay" : "app.play_replay")}</button>${replayFrame !== null ? '<button id="live" class="quiet">' + t("app.back_to_live") + "</button>" : ""}</div></div>`
+      ? `${scoreBar}${stepStatus}<div class="replay-toolbar"><label class="replay-review"><span>${t("app.review_a_step")}</span><input id="replay-slider" type="range" min="0" max="${resolution.frames.length - 1}" value="${replayFrame ?? resolution.frames.length - 1}"></label><div class="replay-actions"><button id="replay-play" class="primary" ${resolution.frames.length < 2 ? "disabled" : ""}>${t(replay.playing ? "app.pause_replay" : "app.play_replay")}</button>${replayFrame !== null ? '<button id="live" class="quiet">' + t("app.back_to_live") + "</button>" : ""}</div></div>`
       : "";
     renderCampaign(g?.campaign);
     $("#announcements").innerHTML = resolution

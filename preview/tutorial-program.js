@@ -33,5 +33,5 @@ export function tutorialPhaseReady(state) {
 export function tutorialPhaseButton(state, locale, busy = false) {
   const ready = tutorialPhaseReady(state);
   const label = translate(locale, 'tutorial.lock_phase', { phase: state.phase });
-  return `<button data-guide="phase" class="icon-label lesson-phase-lock${ready ? ' ready' : ''}" ${busy ? 'disabled' : ''}>${pictogram('lock')}<span>${label}</span></button>${ready ? `<span class="lesson-phase-ready" role="status">${translate(locale, 'tutorial.phase_ready')}</span>` : ''}`;
+  return `<button data-guide="phase" class="icon-label lesson-phase-lock${ready ? ' ready' : ''}" ${busy ? 'disabled' : ''}>${pictogram('lock')}<span>${label}</span></button>`;
 }

@@ -271,7 +271,7 @@
         },
         {
           "id": "repairs",
-          "version": 2,
+          "version": 3,
           "title": "Repairing a malfunction",
           "description": ""
         },

@@ -117,3 +117,35 @@ test("pulse cannon displays explicit range 1-2 (and range 1 when damaged) across
     assert.ok(damaged.includes(t("tactical.pulse_cannon_damaged_description")));
   }
 });
+
+test("ship cutaway renders rockets, computer phases, battlebot bay states, and active space interceptors on-ship", async () => {
+  const { battlebotsDiscovery, BATTLEBOTS_DEMOS } = await import("../preview/tutorial-battlebots.js");
+  for (const locale of ["en", "fr"]) {
+    await loadLocale(locale);
+    const t = (k, p) => translate(locale, k, p);
+    const view = createTacticalView({ t, esc: String, zoneName: String, symbol: (_, __, v) => String(v ?? "") });
+    const ship = structuredClone(createLesson("battlebots", 0).game.initialShip);
+    ship.rockets = 2;
+    ship.computer = [true, false, false];
+    ship.bots[0].owner = 0; // blue-upper deployed
+    ship.bots[1].disabled = true; // red-lower disabled
+    ship.crew[0].bots = 0;
+    ship.crew[0].space = 2;
+    const html = view.shipCutaway({ ship, selectedCrew: 0, canPlan: false, isAndroid: () => true, crewLabel: (id) => `Android ${id + 1}` });
+    assert.equal((html.match(/class="rocket-pip filled"/g) ?? []).length, 2);
+    assert.equal((html.match(/class="rocket-pip empty"/g) ?? []).length, 1);
+    assert.equal((html.match(/class="computer-pip maintained"/g) ?? []).length, 1);
+    assert.match(html, /bot-bay bot-deployed/);
+    assert.match(html, /bot-bay bot-disabled/);
+    assert.match(html, /bay-deployed/);
+    assert.match(html, /class="interceptor-space"/);
+    assert.match(html, /class="reached active">2<\/i>/);
+    // Battlebots discovery has 3 localized visual steps
+    assert.equal(BATTLEBOTS_DEMOS.length, 3);
+    for (let i = 0; i < 3; i++) {
+      const card = battlebotsDiscovery(i, locale);
+      assert.ok(card.includes(`${i + 1} / 3`));
+      assert.doesNotMatch(card, /\[\[action:/);
+    }
+  }
+});

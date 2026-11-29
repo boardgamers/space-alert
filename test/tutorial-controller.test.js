@@ -180,6 +180,11 @@ test("every chapter can plan, execute, complete, and replay through native contr
       await place(tutorial, 2, 'B', 2);
       await tutorial.play({ type: 'practice-phase' });
       await place(tutorial, 4, 'A');
+    } else if (lesson.id === 'repairs') {
+      await place(tutorial, 1, 'blue');
+      await place(tutorial, 2, 'B');
+      await place(tutorial, 3, 'B');
+      await place(tutorial, 4, 'B');
     }
     while (tutorial.snapshot.state.stage === "programming")
       assert.equal(
@@ -202,6 +207,33 @@ test("every chapter can plan, execute, complete, and replay through native contr
     assert.equal(completedTurns(tutorial.snapshot.state), 0, lesson.id);
     tutorial.destroy();
   }
+});
+
+test('repairs tutorial requires eliminating Hacked Shields, not wrong actions', async () => {
+  const wrong = await createLessonTutorial('repairs');
+  await wrong.continue();
+  await place(wrong, 1, 'blue');
+  await place(wrong, 2, 'B');
+  await place(wrong, 3, 'bots');
+  await place(wrong, 4, 'B');
+  await wrong.play({ type: 'practice-run' });
+  for (let i = 0; i < 100 && !wrong.snapshot.state.game.resolution.outcome; i++)
+    await wrong.play({ type: 'resolve' });
+  assert.equal(wrong.snapshot.completed, false, '2/3 repairs must not complete chapter 5');
+  assert.match(wrong.snapshot.text, /2\/3 repairs/);
+  wrong.destroy();
+
+  const right = await createLessonTutorial('repairs');
+  await right.continue();
+  await place(right, 1, 'blue');
+  await place(right, 2, 'B');
+  await place(right, 3, 'B');
+  await place(right, 4, 'B');
+  await right.play({ type: 'practice-run' });
+  for (let i = 0; i < 100 && !right.snapshot.completed; i++)
+    await right.play({ type: 'resolve' });
+  assert.equal(right.snapshot.completed, true, '3/3 repairs eliminates Hacked Shields and completes chapter 5');
+  right.destroy();
 });
 
 test('energy tutorial requires four actual center shots and a refill, not just playback', async () => {

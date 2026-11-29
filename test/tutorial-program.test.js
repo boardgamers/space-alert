@@ -61,7 +61,7 @@ test('lock labels are visible in EN/FR; readiness is advisory and busy still dis
     place(s, 0, 1, 'special:rocketeer:basic');
     const ready = tutorialPhaseButton(s, locale, true);
     assert.match(ready, /lesson-phase-lock ready/);
-    assert.match(ready, /role="status"/);
+    assert.doesNotMatch(ready, /role="status"/);
     assert.match(ready, /disabled/);
   }
 });

@@ -10,6 +10,7 @@ import { pictogram } from "../preview/icons.js";
 import { tutorialTextHtml } from "../preview/tutorial-text.js";
 import { tutorialMissionHeader, updateTutorialMissionProgress } from "../preview/tutorial-header.js";
 import { energyDiscovery, ENERGY_DEMOS } from "../preview/tutorial-energy.js";
+import { battlebotsDiscovery, BATTLEBOTS_DEMOS } from "../preview/tutorial-battlebots.js";
 import { tutorialPhaseButton } from "../preview/tutorial-program.js";
 import { duration } from "../preview/clock.js";
 import { createSoundDesign } from "../preview/sound.js";
@@ -37,6 +38,7 @@ export async function mountLesson(
     lastTurn = 0,
     lastTick = performance.now();
   let energyDemo = 0; // Local presentation only; never a controller checkpoint.
+  let battlebotsDemo = 0;
   let playing = false,
     previousStage,
     previousPhase,
@@ -185,10 +187,10 @@ export async function mountLesson(
   const transport = (action, icon, title, disabled = false) =>
     `<button data-guide="${action}" class="quiet icon-button" title="${title}" aria-label="${title}" ${disabled ? "disabled" : ""}>${pictogram(icon)}</button>`;
   function renderGuide(s) {
-    // Put planning decisions beside the program tools, without moving playback.
-    if (s.state.stage === 'programming')
-      target.querySelector('#selection-tools').before(programControls);
-    else target.querySelector('#hand').after(programControls);
+    // Keep tutorial action controls in the unified toolbar beside edit tools.
+    const toolbar = target.querySelector(".program-toolbar");
+    if (toolbar) toolbar.append(programControls);
+    else target.querySelector("#hand").after(programControls);
     const planned = s.state.game.programs[0].some(
       (slot) => slot?.cards?.length,
     );
@@ -204,7 +206,7 @@ export async function mountLesson(
       s.step === 2 &&
       completedTurns(s.state) >= 3 &&
       !s.completed;
-    programControls.innerHTML = `${chapter === "basics" && s.step === 3 ? `<button data-guide="timeout" class="primary icon-label" aria-keyshortcuts="Enter" title="${t("timing.next_scenario")} · ↵" ${s.busy ? "disabled" : ""}>${pictogram("clock")}<span>${t("timing.next_scenario")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}${canPlay(s) ? transport("playback", playing ? "pause" : "right", playing ? t("basics.pause") : t("tutorial.play_program")) : ""}${!LESSONS[index].basics && chapter !== "first-shot" && s.step === 1 && s.state.phase === 1 ? tutorialPhaseButton(s.state, locale, s.busy) : ""}${!LESSONS[index].basics && s.step === 1 ? `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("basics.run_program")} · ↵" ${(chapter === "first-shot" ? !readyToFire : !planned) || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("basics.run_program")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}`;
+    programControls.innerHTML = `${chapter === "basics" && s.step === 3 ? `<button data-guide="timeout" class="primary icon-label" aria-keyshortcuts="Enter" title="${t("timing.next_scenario")} · ↵" ${s.busy ? "disabled" : ""}>${pictogram("clock")}<span>${t("timing.next_scenario")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}${canPlay(s) ? transport("playback", playing ? "pause" : "right", playing ? t("basics.pause") : t("tutorial.play_program")) : ""}${!LESSONS[index].basics && s.step === 1 ? `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("basics.run_program")} · ↵" ${(chapter === "first-shot" ? !readyToFire : !planned) || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("basics.run_program")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}`;
     if (phaseLesson && s.state.stage === "programming" && s.step > 0) {
       const ready =
         s.state.game.programs[0][(s.state.phase === 1 ? 1 : 4) - 1]?.cards
@@ -217,8 +219,8 @@ export async function mountLesson(
       programControls.innerHTML = `<div class="phase-lesson-controls">${s.state.phase === 1 ? transport("phase-deadline", "forward", t("phases.skip"), !ready || !s.state.game.threats.length || s.busy) : `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("phases.execute")} · ↵" ${!ready || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("phases.execute")}</span><kbd aria-hidden="true">↵</kbd></button>`}<div class="practice-clock"><div><strong data-practice-phase>${t("phases.deadline", { phase: s.state.phase, time: phaseTime })}</strong></div>${transport("phase-clock", s.state.tutorial.clockRunning ? "pause" : "clock", t(s.state.tutorial.clockRunning ? "basics.pause" : "basics.start_clock"))}</div></div>`;
     }
     guide.innerHTML = `<div class="native-guide-row"><nav class="basics-stages" aria-label="${t("tutorial.steps")}">${label.map((name, i) => `<button data-guide-step="${deadline ? i + 3 : i}" class="quiet ${stage === i ? "active" : ""}" ${i > stage || s.busy ? "disabled" : ""} ${stage === i ? 'aria-current="step"' : ""}><span class="step-number">${i + 1}</span><span>${name}</span></button>`).join("")}</nav><div class="native-guide-tools">${standalone ? `<a href="/">${t("tutorial.local_game")}</a>` : ""}${transport("sound", soundOn ? "speaker" : "muted", soundOn ? t("tutorial.mute_sounds") : t("tutorial.enable_sounds"))}</div></div>
-      <h1>${escape(s.title)}</h1>${tutorialMissionHeader(chapter, s.step, locale)}${chapter === "energy" && s.step === 0 ? energyDiscovery(energyDemo, locale) : `<p class="native-guide-text">${tutorialTextHtml(missed ? t("tutorial.destination_missed_go_back_and_plan_another_route") : s.text, locale)}</p>`}${chapter === "first-shot" && s.step < 2 ? `<p class="lesson-shield-note">${pictogram("shield")}<span>${t("lesson.first-shot.shield")}</span></p>` : ""}
-      <div class="native-guide-controls">${transport("restart", "rewind", t("tutorial.restart_exercise"), s.busy)}${transport("previous", "left", t("tutorial.previous_step"), s.step === 0 || s.busy)}${transport("replay", "restart", t("tutorial.replay_step"), s.busy || s.step === 0)}${s.canContinue && (chapter !== "energy" || s.step !== 0 || energyDemo === ENERGY_DEMOS.length - 1) ? `<button data-guide="continue" class="primary icon-button" title="${t("tutorial.start")}" aria-label="${t("tutorial.start")}">${pictogram("right")}</button>` : ""}${s.completed && (nextChapter || (standalone && LESSONS[index + 1])) ? `<button data-guide="next" class="primary icon-label"><span>${t("tutorial.next_exercise")}</span>${pictogram("right")}</button>` : ""}</div>
+      <h1>${escape(s.title)}</h1>${tutorialMissionHeader(chapter, s.step, locale)}${chapter === "energy" && s.step === 0 ? energyDiscovery(energyDemo, locale) : chapter === "battlebots" && s.step === 0 ? battlebotsDiscovery(battlebotsDemo, locale) : (() => { const copy = missed ? t("tutorial.destination_missed_go_back_and_plan_another_route") : s.text; const lines = String(copy).split(/\n+/).map((l) => l.trim()).filter(Boolean); return lines.length > 1 ? `<ul class="native-guide-list">${lines.map((line) => `<li>${tutorialTextHtml(line, locale)}</li>`).join("")}</ul>` : `<p class="native-guide-text">${tutorialTextHtml(copy, locale)}</p>`; })()}${chapter === "first-shot" && s.step < 2 ? `<p class="lesson-shield-note">${pictogram("shield")}<span>${t("lesson.first-shot.shield")}</span></p>` : ""}
+      <div class="native-guide-controls">${transport("restart", "rewind", t("tutorial.restart_exercise"), s.busy)}${transport("previous", "left", t("tutorial.previous_step"), s.step === 0 || s.busy)}${transport("replay", "restart", t("tutorial.replay_step"), s.busy || s.step === 0)}${s.canContinue && (chapter !== "energy" || s.step !== 0 || energyDemo === ENERGY_DEMOS.length - 1) && (chapter !== "battlebots" || s.step !== 0 || battlebotsDemo === BATTLEBOTS_DEMOS.length - 1) ? `<button data-guide="continue" class="primary icon-button" title="${t("tutorial.start")}" aria-label="${t("tutorial.start")}">${pictogram("right")}</button>` : ""}${s.completed && (nextChapter || (standalone && LESSONS[index + 1])) ? `<button data-guide="next" class="primary icon-label"><span>${t("tutorial.next_exercise")}</span>${pictogram("right")}</button>` : ""}</div>
       ${s.error ? `<p role="alert">${escape(s.error)}</p>` : ""}`;
     updateTutorialMissionProgress(guide, displayedFrames, locale, displayedLastTurn);
   }
@@ -289,8 +291,20 @@ export async function mountLesson(
       guide.querySelector(".energy-discovery h2")?.focus();
       return;
     }
+    if (button.dataset.battlebotsDemo !== undefined) {
+      if (chapter !== "battlebots" || tutorial.snapshot.step !== 0) return;
+      const next = Number(button.dataset.battlebotsDemo);
+      if (!Number.isInteger(next) || next < 0 || next >= BATTLEBOTS_DEMOS.length) return;
+      battlebotsDemo = next;
+      renderGuide(tutorial.snapshot);
+      guide.querySelector(".battlebots-discovery h2")?.focus();
+      return;
+    }
     const action = button.dataset.guide;
-    if (action === "restart") energyDemo = 0;
+    if (action === "restart") {
+      energyDemo = 0;
+      battlebotsDemo = 0;
+    }
     if (action === "sound") {
       soundOn = !soundOn;
       try {

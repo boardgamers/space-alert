@@ -2456,10 +2456,12 @@ input:not([type="checkbox"]):not([type="range"]) {
 .native-guide-tools a { color: #a9d7e7; font-size: .8rem; }
 .native-guide h1 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 20px 0 8px; }
 .native-guide-text { line-height: 1.6; white-space: pre-line; max-width: 65ch; }
-.tutorial-action { display: inline-block; vertical-align: -0.25em; line-height: 1; }
-.tutorial-action .pictogram { width: 1.25em; height: 1.25em; }
-.tutorial-crew { display: inline-flex; align-items: center; gap: .15em; vertical-align: -.35em; white-space: nowrap; line-height: 1; }
-.tutorial-crew .equipment-art { width: 1.5em; height: 1.5em; flex: none; }
+.native-guide-list { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 7px; max-width: 65ch; line-height: 1.55; }
+.native-guide-list li { margin: 0; }
+.tutorial-action { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.18em; line-height: 1; }
+.tutorial-action .pictogram { display: block; width: 1.15em; height: 1.15em; vertical-align: unset; }
+.tutorial-crew { display: inline-flex; align-items: center; gap: .18em; vertical-align: -0.22em; white-space: nowrap; line-height: 1; }
+.tutorial-crew .equipment-art { display: block; width: 1.35em; height: 1.35em; flex: none; }
 .native-guide-controls { margin-top: 16px; }
 .native-guide .basics-stages { grid-template-columns: repeat(3, 1fr); margin: 16px 0; }
 .native-tutorial .basics-top,
@@ -2581,8 +2583,8 @@ input:not([type="checkbox"]):not([type="range"]) {
   .native-tutorial.learning-basics .flight-layout { grid-template-columns: 1fr; gap: 20px; }
 }
 
-.native-tutorial[data-tutorial-stage="resolution"] #controls,
-.native-tutorial.learning-basics[data-tutorial-stage="resolution"] #controls { display: none !important; }
+/* Native tutorials own their action bar via .lesson-program-controls; never duplicate #controls. */
+.native-tutorial #controls { display: none !important; }
 
 .native-tutorial .native-guide-top { justify-content: flex-end; }
 .native-tutorial[data-tutorial-step="0"] #lesson-guide,
@@ -2668,22 +2670,290 @@ input:not([type="checkbox"]):not([type="range"]) {
 }
 .native-tutorial[data-chapter="first-shot"] #latest { display: none; }
 
-.lesson-program-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
-.lesson-program-controls .lesson-phase-lock { min-height: 48px; font-weight: 700; }
-.lesson-program-controls .lesson-phase-lock.ready {
+/* Unified program toolbar: edit tools left, primary phase/run controls right */
+.program-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 10px 0 8px;
+}
+.program-toolbar:not(:has(button)) { display: none; }
+.program-toolbar #selection-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.program-toolbar #selection-tools:empty { display: none; }
+.program-toolbar .program-edit-tools { margin: 0; }
+.program-toolbar .program-edit-tools button { min-height: 40px; }
+.program-toolbar #controls,
+.program-toolbar .lesson-program-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.program-toolbar #controls:empty,
+.lesson-program-controls:empty { display: none; }
+.program-toolbar #controls button,
+.lesson-program-controls button { min-height: 40px; }
+.lesson-program-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.lesson-program-controls .lesson-phase-lock { min-height: 40px; font-weight: 700; }
+.lesson-program-controls .lesson-phase-lock.ready,
+.lesson-program-controls .lesson-run:not(:disabled) {
   background: var(--gold);
   border-color: var(--gold);
   color: #15242c;
+  font-weight: 700;
   box-shadow: 0 0 0 2px #e8c98433;
 }
-.lesson-phase-ready { color: var(--gold); font-size: 13px; }
+.lesson-program-controls .lesson-run:not(:disabled) kbd { color: #15242c; opacity: 0.75; }
 .lesson-phase-lock, .lesson-run { max-width: 100%; min-width: 0; white-space: normal; }
 .lesson-phase-lock span, .lesson-run span { min-width: 0; overflow-wrap: anywhere; }
 .lesson-run kbd { flex-shrink: 0; }
 .native-tutorial .practice-readiness, .phase-lesson-controls { flex-wrap: wrap; }
-.lesson-program-controls:empty { display: none; }
-.lesson-program-controls [data-guide="run"] { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; }
+.lesson-program-controls [data-guide="run"] { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; }
 .lesson-program-controls kbd { font: inherit; font-size: 12px; color: var(--muted); }
+#player-help:empty { display: none; }
+.score-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.score-summary > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #10212e;
+  border: 1px solid #304c5f;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #dcebf4;
+}
+.score-summary .pictogram { width: 16px; height: 16px; }
+.score-summary.survived .score-total { border-color: #6ee0b8; color: #8af0cb; background: #102c28; }
+.score-summary.lost .score-total { border-color: #f08a72; color: #ffb19e; background: #2c1816; }
+.resolution-step-label { margin: 4px 0 8px; font-size: 13px; color: #cfe2ee; font-weight: 600; }
+.radar-standby {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed #2e4c60;
+  background: #0b1823;
+  color: var(--muted);
+  font-size: 12px;
+}
+.radar-standby .pictogram { width: 18px; height: 18px; color: var(--cyan); }
+#resources:empty { display: none; }
+
+/* On-ship hardware state: rockets, computer phases, battlebot bays, space interceptors */
+.special-system .system-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.special-system .system-caption strong { display: none; }
+.special-system .system-caption:not(:has(span)) { display: none; }
+.rocket-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rocket-pip {
+  width: 7px;
+  height: 12px;
+  border-radius: 3px 3px 1px 1px;
+  border: 1px solid #d98e59;
+  background: #ffad70;
+  box-shadow: 0 0 4px #ffad7055;
+}
+.rocket-pip.empty {
+  border-style: dashed;
+  border-color: #4f6a7c;
+  background: transparent;
+  box-shadow: none;
+}
+.computer-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.computer-pip {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid #3c596d;
+  background: #0d1d29;
+  color: #7996a8;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.computer-pip.maintained {
+  border-color: #6ee0d0;
+  background: #143f3c;
+  color: #b5faf0;
+  box-shadow: 0 0 5px #6ee0d044;
+}
+.bay-status-pip {
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  border: 1px solid #4d6b7d;
+}
+.bay-status-pip.ready {
+  background: #6ee0d0;
+  border-color: #9ff7ea;
+  box-shadow: 0 0 6px #6ee0d066;
+}
+.bay-status-pip.deployed {
+  border-style: dashed;
+  border-color: #4e697a;
+  background: transparent;
+}
+.bay-status-pip.disabled {
+  background: #f0a85a;
+  border-color: #ffd399;
+}
+.special-system.bot-deployed .equipment-art,
+.special-system.bay-deployed .equipment-art {
+  opacity: 0.25;
+  filter: saturate(0.2);
+}
+.special-system.bot-disabled .equipment-art {
+  opacity: 0.55;
+  filter: sepia(0.7);
+}
+.crew-pawn .bot-carry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: #143f3c;
+  border: 1px solid #6ee0d0;
+  color: #9ff7ea;
+  margin-left: 2px;
+}
+.crew-pawn .bot-carry.disabled {
+  background: #3d2814;
+  border-color: #f0a85a;
+  color: #ffd399;
+}
+.crew-pawn .bot-carry .pictogram { width: 13px; height: 13px; }
+
+/* Active interceptors flying in space right above the left/red hangar */
+.interceptor-space {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.space-pilot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 999px;
+  border: 1px solid #6ee0d0;
+  background: linear-gradient(90deg, #102b38, #142334);
+  box-shadow: 0 0 12px #6ee0d033;
+}
+.space-pilot.out {
+  border-color: #f08a72;
+  opacity: 0.7;
+}
+.space-ship { display: inline-flex; }
+.space-ship .equipment-art { width: 28px; height: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .space-pilot:not(.out) .space-ship {
+    animation: interceptor-hover 2.2s ease-in-out infinite;
+  }
+  @keyframes interceptor-hover {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+}
+.space-pilot-crew {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--player-color, var(--gold));
+  font-size: 12px;
+  font-weight: 800;
+}
+.space-pilot-crew .equipment-art,
+.space-pilot-crew .pictogram { width: 20px; height: 20px; }
+.space-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.space-range i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #3c596d;
+  background: #0d1d29;
+  color: #7996a8;
+  font-size: 10px;
+  font-weight: 700;
+}
+.space-range i.reached {
+  border-color: #4ea5b8;
+  color: #a4eef7;
+}
+.space-range i.active {
+  background: #6ee0d0;
+  border-color: #b5faf0;
+  color: #0d1d29;
+}
+
+/* Battlebots discovery pills */
+.demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #10212e;
+  border: 1px solid #385569;
+}
+.demo-pill .pictogram { width: 16px; height: 16px; }
+.demo-crew-carry {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+}
+.demo-crew-carry .equipment-art { width: 24px; height: 24px; }
+.demo-crew-carry .bot-carry {
+  display: inline-flex;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: #143f3c;
+  border: 1px solid #6ee0d0;
+  color: #9ff7ea;
+}
+.demo-crew-carry .bot-carry .pictogram { width: 14px; height: 14px; }
 .native-tutorial[data-chapter="first-shot"] #replay:not(:empty) { display: block !important; }
 
 .compact-console-header { flex-wrap: wrap; }
@@ -3262,9 +3532,26 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
   }
 }
 
+/* Align single-zone tutorial threats above their matching ship zone without cramping */
+#threats:not(.threat-radar) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#threats:not(.threat-radar) > .illustrated-threat {
+  width: min(320px, 100%);
+}
+#threats:not(.threat-radar) > [data-align-zone="red"] { margin-right: auto; }
+#threats:not(.threat-radar) > [data-align-zone="white"] { margin-inline: auto; }
+#threats:not(.threat-radar) > [data-align-zone="blue"] { margin-left: auto; }
+
 @media (max-width: 960px) {
   .radar-lanes {
     grid-template-columns: minmax(0, 1fr);
+  }
+  #threats:not(.threat-radar) > .illustrated-threat {
+    width: 100%;
+    margin-inline: 0;
   }
 }
 @media (max-width: 760px) {

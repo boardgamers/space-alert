@@ -16,6 +16,16 @@ export function energyObjective(state) {
     e.station === 'white-lower' && e.amount > 0 && e.turn <= 4);
   return { shots, refilled, complete: shots === 4 && refilled };
 }
+export function repairsObjective(state) {
+  const log = state.game.resolution?.log ?? [];
+  const repairs = log
+    .filter((e) => e.type === "repair")
+    .reduce((n, e) => n + (e.amount ?? 1), 0);
+  const destroyed = !!state.game.resolution?.threats?.some(
+    (threat) => threat.id === "I1-05" && threat.status === "destroyed",
+  );
+  return { repairs, destroyed, complete: destroyed };
+}
 
 // BGS owns checkpoints and saved action history. All moves still use our engine.
 export async function createLessonTutorial(
@@ -45,7 +55,7 @@ export async function createLessonTutorial(
   return createTutorial({
     game: "space-alert",
     id,
-    version: lesson.basics ? 4 : id === "energy" ? 3 : 2,
+    version: lesson.basics ? 4 : id === "energy" || id === "repairs" ? 3 : 2,
     storage,
     onProgress,
     initialState: () => createLesson(id, 1000, { timing: lesson.basics }),
@@ -222,27 +232,32 @@ export async function createLessonTutorial(
           {
             id: "execute",
             title: t("basics.run_the_turns"),
-            text: (state) => id === 'energy' && completedTurns(state) >= 4 && !energyObjective(state).complete
-              ? t('lesson.energy.retry', { count: energyObjective(state).shots })
-              : lesson.basics
-              ? t("timing.executing")
-              : t(
-                  "tutorial_controller.program_locked_crew_act_together_then_threats",
-                ),
+            text: (state) =>
+              id === "energy" && completedTurns(state) >= 4 && !energyObjective(state).complete
+                ? t("lesson.energy.retry", { count: energyObjective(state).shots })
+                : id === "repairs" && !!state.game.resolution?.outcome && !repairsObjective(state).complete
+                  ? t("lesson.repairs.retry", { count: repairsObjective(state).repairs })
+                  : lesson.basics
+                    ? t("timing.executing")
+                    : t(
+                        "tutorial_controller.program_locked_crew_act_together_then_threats",
+                      ),
             complete: (state) =>
               lesson.basics
                 ? completedTurns(state) >= 3 &&
                   state.game.resolution.ship.crew[0].station ===
                     state.tutorial.targetStation
-                : id === 'energy'
+                : id === "energy"
                   ? completedTurns(state) >= 4 && energyObjective(state).complete
-                : id === "first-shot" && state.tutorial.stopAtTarget
-                  ? state.game.resolution.threats.some(
-                      (threat) =>
-                        threat.id === lesson.threat &&
-                        threat.status === "destroyed",
-                    )
-                  : !!state.game.resolution?.outcome,
+                  : id === "repairs"
+                    ? repairsObjective(state).complete
+                    : id === "first-shot" && state.tutorial.stopAtTarget
+                      ? state.game.resolution.threats.some(
+                          (threat) =>
+                            threat.id === lesson.threat &&
+                            threat.status === "destroyed",
+                        )
+                      : !!state.game.resolution?.outcome,
           },
           ...(lesson.basics
             ? [
