@@ -26,6 +26,38 @@ export function repairsObjective(state) {
   );
   return { repairs, destroyed, complete: destroyed };
 }
+export function lowerWeaponsObjective(state) {
+  const log = state.game.resolution?.log ?? [];
+  const pulse = log.some((e) => e.type === "fire" && e.station === "white-lower");
+  const light = log.some(
+    (e) =>
+      e.type === "fire" &&
+      (e.station === "blue-lower" || e.station === "red-lower"),
+  );
+  const rocketHit = log.some(
+    (e) => e.type === "threat-hit" && e.weapons?.includes("rocket"),
+  );
+  return { pulse, light, rocketHit, complete: pulse && light && rocketHit };
+}
+export function computerObjective(state) {
+  const ship = state.game.resolution?.ship;
+  const phase1 = !!ship?.computer?.[0];
+  const phase2 = !!ship?.computer?.[1];
+  const visual = (ship?.visual ?? []).some((v) => v > 0);
+  return { phase1, phase2, visual, complete: phase1 && phase2 && visual };
+}
+export function heroicObjective(state) {
+  const res = state.game.resolution;
+  const destroyed = !!res?.threats?.some(
+    (t) => t.id === "I1-01" && t.status === "destroyed",
+  );
+  const usedHeroic = (state.game.programs ?? []).some((slots) =>
+    slots.some((slot) =>
+      slot?.cards?.some((c) => state.game.cards[c.id]?.kind === "heroic"),
+    ),
+  );
+  return { destroyed, usedHeroic, complete: destroyed && usedHeroic };
+}
 
 // BGS owns checkpoints and saved action history. All moves still use our engine.
 export async function createLessonTutorial(
@@ -55,7 +87,13 @@ export async function createLessonTutorial(
   return createTutorial({
     game: "space-alert",
     id,
-    version: lesson.basics ? 4 : ["energy", "repairs", "specializations"].includes(id) ? 3 : 2,
+    version: lesson.basics
+      ? 4
+      : ["energy", "repairs", "specializations"].includes(id)
+        ? 3
+        : ["lower-weapons", "computer-delays", "heroic-actions"].includes(id)
+          ? 1
+          : 2,
     storage,
     onProgress,
     initialState: () => createLesson(id, 1000, { timing: lesson.basics }),
@@ -236,14 +274,20 @@ export async function createLessonTutorial(
               id === "specializations" && completedTurns(state) >= 2 && !state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
                 ? t("lesson.specializations.retry")
                 : id === "energy" && completedTurns(state) >= 4 && !energyObjective(state).complete
-                ? t("lesson.energy.retry", { count: energyObjective(state).shots })
-                : id === "repairs" && !!state.game.resolution?.outcome && !repairsObjective(state).complete
-                  ? t("lesson.repairs.retry", { count: repairsObjective(state).repairs })
-                  : lesson.basics
-                    ? t("timing.executing")
-                    : t(
-                        "tutorial_controller.program_locked_crew_act_together_then_threats",
-                      ),
+                  ? t("lesson.energy.retry", { count: energyObjective(state).shots })
+                  : id === "repairs" && !!state.game.resolution?.outcome && !repairsObjective(state).complete
+                    ? t("lesson.repairs.retry", { count: repairsObjective(state).repairs })
+                    : id === "lower-weapons" && !!state.game.resolution?.outcome && !lowerWeaponsObjective(state).complete
+                      ? t("lesson.lower-weapons.retry")
+                      : id === "computer-delays" && !!state.game.resolution?.outcome && !computerObjective(state).complete
+                        ? t("lesson.computer-delays.retry")
+                        : id === "heroic-actions" && !!state.game.resolution?.outcome && !heroicObjective(state).complete
+                          ? t("lesson.heroic-actions.retry")
+                          : lesson.basics
+                            ? t("timing.executing")
+                            : t(
+                                "tutorial_controller.program_locked_crew_act_together_then_threats",
+                              ),
             complete: (state) =>
               lesson.basics
                 ? completedTurns(state) >= 3 &&
@@ -253,15 +297,21 @@ export async function createLessonTutorial(
                   ? completedTurns(state) >= 4 && energyObjective(state).complete
                   : id === "repairs"
                     ? repairsObjective(state).complete
-                    : id === "specializations"
-                      ? !!state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
-                    : id === "first-shot" && state.tutorial.stopAtTarget
-                      ? state.game.resolution.threats.some(
-                          (threat) =>
-                            threat.id === lesson.threat &&
-                            threat.status === "destroyed",
-                        )
-                      : !!state.game.resolution?.outcome,
+                    : id === "lower-weapons"
+                      ? lowerWeaponsObjective(state).complete
+                      : id === "computer-delays"
+                        ? !!state.game.resolution?.outcome && computerObjective(state).complete
+                        : id === "heroic-actions"
+                          ? heroicObjective(state).complete
+                          : id === "specializations"
+                            ? !!state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))
+                            : id === "first-shot" && state.tutorial.stopAtTarget
+                              ? state.game.resolution.threats.some(
+                                  (threat) =>
+                                    threat.id === lesson.threat &&
+                                    threat.status === "destroyed",
+                                )
+                              : !!state.game.resolution?.outcome,
           },
           ...(lesson.basics
             ? [

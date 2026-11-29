@@ -245,8 +245,16 @@
     ],
     "tutorial": {
       "sections": [
-        { "id": "flight-school", "title": "Flight school", "description": "" },
-        { "id": "new-frontier", "title": "The New Frontier", "description": "" }
+        {
+          "id": "flight-school",
+          "title": "Flight school",
+          "description": ""
+        },
+        {
+          "id": "new-frontier",
+          "title": "The New Frontier",
+          "description": ""
+        }
       ],
       "chapters": [
         {
@@ -289,6 +297,27 @@
           "section": "flight-school",
           "version": 2,
           "title": "Battlebots and interceptors",
+          "description": ""
+        },
+        {
+          "id": "lower-weapons",
+          "section": "flight-school",
+          "version": 1,
+          "title": "Lower-deck weapons and rockets",
+          "description": ""
+        },
+        {
+          "id": "computer-delays",
+          "section": "flight-school",
+          "version": 1,
+          "title": "Computer, visual and delays",
+          "description": ""
+        },
+        {
+          "id": "heroic-actions",
+          "section": "flight-school",
+          "version": 1,
+          "title": "Heroic actions and intruders",
           "description": ""
         },
         {
@@ -386,6 +415,24 @@
           "label": "Le chrono et les phases",
           "translatedFrom": {
             "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Armes inférieures et roquettes",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Ordinateur, observation et retards",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Actions héroïques et intrus",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
           }
         }
       }

@@ -194,6 +194,32 @@ test("every chapter can plan, execute, complete, and replay through native contr
       await place(tutorial, 2, 'B');
       await place(tutorial, 3, 'B');
       await place(tutorial, 4, 'B');
+    } else if (lesson.id === 'lower-weapons') {
+      await place(tutorial, 1, 'lift');
+      await place(tutorial, 2, 'A');
+      await place(tutorial, 3, 'blue');
+      await place(tutorial, 4, 'C');
+      await place(tutorial, 5, 'A');
+    } else if (lesson.id === 'computer-delays') {
+      await place(tutorial, 1, 'C', 0);
+      await place(tutorial, 4, 'C', 0);
+      await place(tutorial, 1, 'lift', 2);
+      await place(tutorial, 2, 'C', 2);
+    } else if (lesson.id === 'heroic-actions') {
+      await place(tutorial, 1, 'blue');
+      await place(tutorial, 2, 'C');
+      const s1 = tutorial.snapshot.state;
+      assert.equal(await tutorial.play({
+        type: 'program', crew: 0, turn: 3,
+        slotVersion: s1.game.slotVersions[0][2],
+        cards: [{ id: 'hero-lesson-tp', side: 1 }],
+      }), true);
+      const s2 = tutorial.snapshot.state;
+      assert.equal(await tutorial.play({
+        type: 'program', crew: 0, turn: 4,
+        slotVersion: s2.game.slotVersions[0][3],
+        cards: [{ id: 'hero-lesson-bots', side: 0 }],
+      }), true);
     } else if (lesson.id === 'specializations') {
       const s = tutorial.snapshot.state;
       const card = s.game.androidCards.find(id => s.game.cards[id].sides[0]?.[0] === 'special:rocketeer:basic');
@@ -221,6 +247,18 @@ test("every chapter can plan, execute, complete, and replay through native contr
     assert.equal(tutorial.snapshot.completed, false, lesson.id);
     assert.equal(completedTurns(tutorial.snapshot.state), 0, lesson.id);
     tutorial.destroy();
+  }
+});
+
+test('new Flight school chapters enforce real objectives instead of passive playback', async () => {
+  for (const id of ['lower-weapons', 'computer-delays', 'heroic-actions']) {
+    const empty = await createLessonTutorial(id);
+    await empty.continue();
+    await empty.play({ type: 'practice-run' });
+    for (let i = 0; i < 100 && !empty.snapshot.state.game.resolution.outcome; i++)
+      await empty.play({ type: 'resolve' });
+    assert.equal(empty.snapshot.completed, false, `${id} must not complete without doing its objective`);
+    empty.destroy();
   }
 });
 

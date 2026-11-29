@@ -37,6 +37,29 @@ export const LESSONS = [
     "lesson.battlebots.instruction.1",
   ]),
   lesson(
+    "lower-weapons",
+    "lesson.lower-weapons.title",
+    ["lesson.lower-weapons.instruction.0", "lesson.lower-weapons.instruction.1"],
+    {
+      threats: [
+        { id: "E1-01", turn: 1, zone: "red" },
+        { id: "E1-02", turn: 1, zone: "blue" },
+      ],
+    },
+  ),
+  lesson(
+    "computer-delays",
+    "lesson.computer-delays.title",
+    ["lesson.computer-delays.instruction.0", "lesson.computer-delays.instruction.1"],
+    { noAutoComputer: true },
+  ),
+  lesson(
+    "heroic-actions",
+    "lesson.heroic-actions.title",
+    ["lesson.heroic-actions.instruction.0", "lesson.heroic-actions.instruction.1"],
+    { threat: "I1-01", turn: 2 },
+  ),
+  lesson(
     "double-actions",
     "lesson.double-actions.title",
     [
@@ -72,24 +95,31 @@ export const LESSONS = [
 export function createLesson(id, now, { timing = false } = {}) {
   const l = LESSONS.find((l) => l.id === id);
   if (!l) throw Error("Unknown lesson");
+  const lessonThreats = l.threats
+    ? l.threats
+    : l.threat
+      ? [
+          {
+            id: l.threat,
+            turn: l.turn,
+            zone: l.threat.startsWith("I") ? undefined : "white",
+          },
+        ]
+      : [];
   const mission = {
     id: `lesson-${id}`,
     title: l.title,
     doubleActions: !!l.doubleActions,
     phaseEndsMs: [300000, 600000],
-    events: l.threat
-      ? [
-          {
-            atMs: l.phaseLesson ? 2000 : 0,
-            type: "threat",
-            confirmed: true,
-            turn: l.turn,
-            position: l.threat.startsWith("I") ? "internal" : "external",
-            severity: "normal",
-            zone: l.threat.startsWith("I") ? undefined : "white",
-          },
-        ]
-      : [],
+    events: lessonThreats.map((th) => ({
+      atMs: l.phaseLesson ? 2000 : 0,
+      type: "threat",
+      confirmed: true,
+      turn: th.turn,
+      position: th.id.startsWith("I") ? "internal" : "external",
+      severity: "normal",
+      zone: th.id.startsWith("I") ? undefined : (th.zone ?? "white"),
+    })),
   };
   let s = createSession(
     {
@@ -99,7 +129,7 @@ export function createLesson(id, now, { timing = false } = {}) {
         seed: `lesson/${id}`,
         threatExpansion: true,
         difficulty: [1, 2, 3],
-        threatAssignments: l.threat ? [l.threat] : [],
+        threatAssignments: lessonThreats.map((th) => th.id),
         specializations: l.specializations ?? [],
       },
     },
@@ -135,7 +165,9 @@ export function createLesson(id, now, { timing = false } = {}) {
   s.game.tracks = Object.fromEntries(
     ["red", "white", "blue", "internal"].map((z) => [
       z,
-      structuredClone(TRACKS[id === "specializations" ? 2 : 6]),
+      structuredClone(
+        TRACKS[id === "specializations" || id === "lower-weapons" ? 2 : 6],
+      ),
     ]),
   );
   // Teach ordinary refueling before introducing heroic overflow bonuses.
@@ -143,19 +175,44 @@ export function createLesson(id, now, { timing = false } = {}) {
     s.game.androidCards = s.game.androidCards.filter(
       id => s.game.cards[id].kind !== "heroic",
     );
+  // Give Android 1 deterministic heroic teleport + heroic battlebots cards.
+  if (id === "heroic-actions") {
+    s.game.androidCards = s.game.androidCards.filter(
+      (cid) => s.game.cards[cid].owner !== 0,
+    );
+    for (const card of [
+      {
+        id: "hero-lesson-tp",
+        kind: "heroic",
+        owner: 0,
+        sides: [["hero:B"], ["teleport:red-upper"]],
+      },
+      {
+        id: "hero-lesson-bots",
+        kind: "heroic",
+        owner: 0,
+        sides: [["hero:bots"], ["teleport:white-lower"]],
+      },
+    ]) {
+      s.game.cards[card.id] = card;
+      s.game.androidCards.push(card.id);
+    }
+  }
   // Public, editable teammate example, using physical cards from the shared solo deck.
-  for (const turn of [1, 4]) {
-    const id = s.game.hands[0].find((id) =>
-      s.game.cards[id].sides.some(
+  if (!l.noAutoComputer) {
+    for (const turn of [1, 4]) {
+      const cardId = s.game.hands[0].find((cid) =>
+        s.game.cards[cid].sides.some(
+          (side) => side.length === 1 && side[0] === "C",
+        ),
+      );
+      const side = s.game.cards[cardId].sides.findIndex(
         (side) => side.length === 1 && side[0] === "C",
-      ),
-    );
-    const side = s.game.cards[id].sides.findIndex(
-      (side) => side.length === 1 && side[0] === "C",
-    );
-    s.game.hands[0] = s.game.hands[0].filter((c) => c !== id);
-    s.game.programs[1][turn - 1] = { cards: [{ id, side }] };
-    s.game.slotVersions[1][turn - 1]++;
+      );
+      s.game.hands[0] = s.game.hands[0].filter((c) => c !== cardId);
+      s.game.programs[1][turn - 1] = { cards: [{ id: cardId, side }] };
+      s.game.slotVersions[1][turn - 1]++;
+    }
   }
   if (l.basics || l.phaseLesson) {
     // A small physical hand makes spending and reusing actions visible.

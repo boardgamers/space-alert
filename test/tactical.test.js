@@ -148,6 +148,15 @@ test("ship cutaway renders rockets, computer phases, battlebot bay states, and a
       assert.match(slide, new RegExp(`${i + 1} / 12`));
       assert.doesNotMatch(slide, /\[\[action:/);
     }
+    // New Flight school systems discovery slides render cleanly in EN & FR
+    const { SYSTEMS_DEMOS, systemsDiscovery } = await import('../preview/tutorial-systems.js');
+    for (const [chapter, demos] of Object.entries(SYSTEMS_DEMOS)) {
+      for (let i = 0; i < demos.length; i++) {
+        const slide = systemsDiscovery(chapter, i, locale);
+        assert.ok(slide.includes(`${i + 1} / ${demos.length}`));
+        assert.doesNotMatch(slide, /\[\[action:/);
+      }
+    }
     // Battlebots discovery has 3 localized visual steps
     assert.equal(BATTLEBOTS_DEMOS.length, 3);
     for (let i = 0; i < 3; i++) {
