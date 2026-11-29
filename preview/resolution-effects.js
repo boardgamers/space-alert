@@ -529,14 +529,43 @@ export function createResolutionEffects(root, cue) {
         sound("alert", p);
       }
       if (e.kind === "threat-escape") {
-        const card = q(`[data-threat="${e.threat}"]`), p = point(card);
-        if (card) {
-          animate(card, [
-            { opacity: 1, transform: "none" },
-            { opacity: .38, transform: reduced.matches ? "none" : "translateX(14px) scale(.96)" },
-          ], 500);
+        const card = q(`[data-threat="${e.threat}"]`);
+        const portrait = threat(e.threat), element = art(portrait);
+        const outcome = portrait?.querySelector(".threat-outcome");
+        const hasAttack = events.some(
+          (x) => (x.kind === "attack" || x.kind === "direct-damage") && x.threat === e.threat,
+        );
+        const escapeAt = reduced.matches ? 0 : hasAttack ? delay + 460 : 140;
+        if (outcome && escapeAt > 0) {
+          outcome.style.visibility = "hidden";
+          restores.push(() => { outcome.style.visibility = ""; });
         }
-        sound("remove", p);
+        if (card) {
+          restores.push(() => { card.style.opacity = ""; });
+        }
+        if (element) {
+          restores.push(() => { element.style.opacity = ""; element.style.transform = ""; });
+        }
+        later(() => {
+          if (outcome) outcome.style.visibility = "";
+          const p = point(element) ?? point(card);
+          if (p) burst(p, "#f0b86c", false);
+          sound("escape", p);
+          if (element) {
+            animate(element, [
+              { opacity: 1, filter: "brightness(1)", transform: "none" },
+              { opacity: 1, filter: "brightness(1.8)", transform: reduced.matches ? "none" : "translate(8px,-5px) scale(1.08,.9)", offset: .25 },
+              { opacity: 0, filter: "brightness(2.2)", transform: reduced.matches ? "none" : "translate(46px,-30px) scale(.35,1.35)" },
+            ], 520, 0, "ease-in", () => { element.style.opacity = "0"; });
+          }
+          if (card) {
+            animate(card, [
+              { opacity: 1, transform: "none" },
+              { opacity: .28, transform: reduced.matches ? "none" : "translateX(12px) scale(.97)" },
+            ], 540, 40, "ease-out", () => { card.style.opacity = ".28"; });
+          }
+        }, escapeAt);
+        busyUntil = Math.max(busyUntil, performance.now() + escapeAt + 600);
       }
       if (e.kind === "destroy") {
         const card = q(`[data-threat="${e.threat}"]`);
@@ -546,6 +575,9 @@ export function createResolutionEffects(root, cue) {
         const rocketDestroy = !reduced.matches && events.some((x) => x.kind === "hit" && x.threat === e.threat && x.sources?.some((s) => s.weapon === "rocket"));
         const explodeAt = rocketDestroy ? 420 : delay;
         if (outcome) { outcome.style.visibility = "hidden"; restores.push(() => { outcome.style.visibility = ""; }); }
+        if (element) {
+          restores.push(() => { element.style.opacity = ""; element.style.filter = ""; element.style.transform = ""; });
+        }
         // Keep the intact silhouette until the shot lands, then shatter it.
         animate(element, [{ opacity: 1, filter: "brightness(1)" }, { opacity: 1, filter: "brightness(1)" }], explodeAt);
         later(() => {
@@ -558,7 +590,12 @@ export function createResolutionEffects(root, cue) {
             { opacity: 1, filter: "brightness(2.6)", transform: "scale(1.12)" },
             { opacity: .55, filter: "brightness(1.6)", transform: reduced.matches ? "scale(1)" : "scale(1.22) rotate(6deg)", offset: .28 },
             { opacity: .12, filter: "brightness(.45) saturate(.2)", transform: reduced.matches ? "scale(1)" : "scale(.65) rotate(-8deg)" },
-          ], 720);
+          ], 720, 0, "ease-out", () => {
+            if (element) {
+              element.style.opacity = ".12";
+              element.style.filter = "brightness(.45) saturate(.2)";
+            }
+          });
         }, explodeAt);
       }
       if (e.kind === "ship-destroy") {

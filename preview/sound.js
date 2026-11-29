@@ -113,6 +113,10 @@ export function createSoundDesign() {
         { type: "noise", cutoff: 1800, delay: .22, duration: .75, volume: .08 },
         { from: 420, to: 95, type: "triangle", delay: .35, duration: .9, volume: .045 },
       ],
+      escape: [
+        { from: 320, to: 980, type: "triangle", duration: .38, volume: .028, cutoff: 2200 },
+        { type: "noise", cutoff: 900, cutoffTo: 3200, duration: .32, delay: .06, volume: .028 },
+      ],
     }[kind];
     if (layers) { for (const layer of layers) voice(layer, pan); return; }
     const notes =
