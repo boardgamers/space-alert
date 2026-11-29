@@ -3218,6 +3218,7 @@ header { padding: 10px 24px; }
 h1 { margin: 2px 0 6px; font-size: 20px; }
 .timer strong { font-size: 26px; }
 .ship-bow { height: 24px; }
+.ship-hull::before { inset: 23px 0 0; }
 .ship-zones { inset: 24px 14px 8px; }
 .between-decks { height: 28px; }
 .station { padding: 5px; gap: 4px; }
@@ -3683,6 +3684,7 @@ h1 { margin: 2px 0 6px; font-size: 20px; }
   main { padding: 12px 14px; }
   .ship-zones { inset: 26px 9px 10px; }
   .ship-bow { height: 26px; }
+  .ship-hull::before { inset: 25px 0 0; }
   .illustrated-threat .threat-portrait {
     height: auto;
     min-height: 56px;

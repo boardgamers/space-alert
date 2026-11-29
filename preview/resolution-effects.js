@@ -322,22 +322,37 @@ export function createResolutionEffects(root, cue) {
   }
   function play(events, before, after, oldMeters) {
     const delay = reduced.matches ? 0 : 310;
+    // Play crew actions in exact resolution order (seat by seat) so each
+    // player/android's move, station action, or delay is easy to follow.
+    const crewBeatMs = reduced.matches ? 0 : 280;
+    const crewOrder = [];
+    for (const e of events)
+      if (e.crew !== undefined && !crewOrder.includes(e.crew)) crewOrder.push(e.crew);
+    const crewOffset = (crewId) => {
+      if (!crewBeatMs || crewId === undefined || crewOrder.length <= 1) return 0;
+      const idx = crewOrder.indexOf(crewId);
+      return idx > 0 ? idx * crewBeatMs : 0;
+    };
+    const maxCrewOffset = crewOrder.length > 1 ? (crewOrder.length - 1) * crewBeatMs : 0;
+    const schedule = (ms, fn) => (ms > 0 ? later(fn, ms) : fn());
     const spoken = new Set();
-    const sound = (kind, p) => {
-      if (spoken.has(kind)) return;
-      spoken.add(kind);
+    const sound = (kind, p, beat = 0) => {
+      const key = `${kind}:${beat}`;
+      if (spoken.has(key)) return;
+      spoken.add(key);
       cue(kind, p ? Math.max(-.7, Math.min(.7,
         (p.x + layer.getBoundingClientRect().left) / Math.max(1, win.innerWidth) * 2 - 1)) : 0);
     };
     const moved = new Set();
     for (const e of events) {
+      const offset = crewOffset(e.crew);
       if (e.kind === "jump") jump(sound);
       if (e.kind === "move" && !moved.has(e.crew)) {
         moved.add(e.crew);
         const pawn = q(`[data-crew="${e.crew}"]`), from = oldPawns.get(String(e.crew)), to = point(pawn);
         const moving = movingPawns.get(String(e.crew));
         if (!pawn || !from || !to) { moving?.finish(); continue; }
-        sound("move", to);
+        schedule(offset, () => sound("move", to, offset));
         if (reduced.matches) { moving?.finish(); flash(room(e.to), "#76e5c660"); continue; }
         if (!moving) continue;
         const { clone, finish } = moving;
@@ -346,25 +361,29 @@ export function createResolutionEffects(root, cue) {
         clone.style.top = `${from.y}px`;
         const path = events.filter(x => x.kind === "move" && x.crew === e.crew);
         const points = [from, ...path.slice(0, -1).map(x => point(room(x.to))).filter(Boolean), to];
-        animate(clone, points.map(p => ({ transform: `translate(calc(-50% + ${p.x - from.x}px),calc(-50% + ${p.y - from.y}px))` })), 460, 0, "ease-out", finish);
+        animate(clone, points.map(p => ({ transform: `translate(calc(-50% + ${p.x - from.x}px),calc(-50% + ${p.y - from.y}px))` })), 460, offset, "ease-out", finish);
       }
       if (e.kind === "charge") {
-        flash(weapon(e.station), "#8eeaff90", 180);
-        crewAct(e.crew, e.station === "white-lower" ? "pulse" : "A", "#ffbe76");
-        sound("charge", muzzle(e.station));
+        schedule(offset, () => {
+          flash(weapon(e.station), "#8eeaff90", 180);
+          crewAct(e.crew, e.station === "white-lower" ? "pulse" : "A", "#ffbe76");
+          sound("charge", muzzle(e.station), offset);
+        });
       }
       if (e.kind === "computer") {
-        const ctrl = stationControl("white-upper", "C"), p = point(ctrl);
-        if (e.duplicate) {
-          flash(ctrl, "#ff996680", 360);
-          crewAct(e.crew, "warning", "#ff8a70", true);
-          sound("fail", p);
-        } else {
-          flash(ctrl, "#6ee0d090", 420);
-          if (p) burst(p, "#6ee0d0", false);
-          crewAct(e.crew, "computer", "#6ee0d0");
-          sound("system-ok", p);
-        }
+        schedule(offset, () => {
+          const ctrl = stationControl("white-upper", "C"), p = point(ctrl);
+          if (e.duplicate) {
+            flash(ctrl, "#ff996680", 360);
+            crewAct(e.crew, "warning", "#ff8a70", true);
+            sound("fail", p, offset);
+          } else {
+            flash(ctrl, "#6ee0d090", 420);
+            if (p) burst(p, "#6ee0d0", false);
+            crewAct(e.crew, "computer", "#6ee0d0");
+            sound("system-ok", p, offset);
+          }
+        });
       }
       if (e.kind === "computer-missed") {
         const ctrl = stationControl("white-upper", "C"), p = point(ctrl);
@@ -373,66 +392,82 @@ export function createResolutionEffects(root, cue) {
         sound("fail", p);
       }
       if (e.kind === "visual") {
-        const ctrl = stationControl("white-lower", "C"), p = point(ctrl);
-        flash(ctrl, "#ffe08a90", 420);
-        if (p) burst(p, "#ffe08a", false);
-        crewAct(e.crew, "observation", "#ffe08a");
-        sound("visual", p);
+        schedule(offset, () => {
+          const ctrl = stationControl("white-lower", "C"), p = point(ctrl);
+          flash(ctrl, "#ffe08a90", 420);
+          if (p) burst(p, "#ffe08a", false);
+          crewAct(e.crew, "observation", "#ffe08a");
+          sound("visual", p, offset);
+        });
       }
       if (e.kind === "visual-score") {
         const ctrl = stationControl("white-lower", "C"), p = point(ctrl);
         if (p) delta(p, e.gain, "#ffe08a", "★", "+");
       }
       if (e.kind === "energy") {
-        const ctrl = stationControl(e.station, "B"), p = point(ctrl);
-        if (e.failed) {
-          flash(ctrl, "#ff996680", 360);
-          crewAct(e.crew, "warning", "#ff8a70", true);
-          sound("fail", p);
-        } else {
-          flash(ctrl, "#78e6ff90", 420);
-          crewAct(e.crew, e.system === "shield" ? "shield" : "B", "#78e6ff", false, `+${e.amount}`);
-          sound("energy", p);
-        }
+        schedule(offset, () => {
+          const ctrl = stationControl(e.station, "B"), p = point(ctrl);
+          if (e.failed) {
+            flash(ctrl, "#ff996680", 360);
+            crewAct(e.crew, "warning", "#ff8a70", true);
+            sound("fail", p, offset);
+          } else {
+            flash(ctrl, "#78e6ff90", 420);
+            crewAct(e.crew, e.system === "shield" ? "shield" : "B", "#78e6ff", false, `+${e.amount}`);
+            sound("energy", p, offset);
+          }
+        });
       }
       if (e.kind === "rocket-launch") {
-        const ctrl = stationControl("blue-lower", "C"), p = point(ctrl);
-        flash(ctrl, "#ff9e4299", 460);
-        if (p) burst(p, "#ff9e42", false);
-        crewAct(e.crew, "rocket", "#ff9e42");
-        sound("rocket-launch", p);
+        schedule(offset, () => {
+          const ctrl = stationControl("blue-lower", "C"), p = point(ctrl);
+          flash(ctrl, "#ff9e4299", 460);
+          if (p) burst(p, "#ff9e42", false);
+          crewAct(e.crew, "rocket", "#ff9e42");
+          sound("rocket-launch", p, offset);
+        });
       }
       if (e.kind === "bots-pickup") {
-        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
-        const ctrl = crewObj ? stationControl(crewObj.station, "C") : null;
-        if (ctrl) flash(ctrl, "#6ee0d090", 420);
-        const p = crewAct(e.crew, "bots", "#6ee0d0") ?? point(ctrl);
-        sound("system-ok", p);
+        schedule(offset, () => {
+          const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+          const ctrl = crewObj ? stationControl(crewObj.station, "C") : null;
+          if (ctrl) flash(ctrl, "#6ee0d090", 420);
+          const p = crewAct(e.crew, "bots", "#6ee0d0") ?? point(ctrl);
+          sound("system-ok", p, offset);
+        });
       }
       if (e.kind === "interceptor-launch") {
-        const ctrl = stationControl("red-upper", "C"), p = point(q(".space-pilot")) ?? point(ctrl);
-        flash(ctrl, "#6ee0d090", 420);
-        if (p) burst(p, "#6ee0d0", false);
-        sound("rocket-launch", p);
+        schedule(offset, () => {
+          const ctrl = stationControl("red-upper", "C"), p = point(q(".space-pilot")) ?? point(ctrl);
+          flash(ctrl, "#6ee0d090", 420);
+          if (p) burst(p, "#6ee0d0", false);
+          sound("rocket-launch", p, offset);
+        });
       }
       if (e.kind === "repair") {
-        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
-        if (crewObj) flash(room(crewObj.station), "#76e5c680", 420);
-        const p = crewAct(e.crew, "wrench", "#76e5c6", false, e.amount ? `-${e.amount}` : "");
-        sound("system-ok", p);
+        schedule(offset, () => {
+          const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+          if (crewObj) flash(room(crewObj.station), "#76e5c680", 420);
+          const p = crewAct(e.crew, "wrench", "#76e5c6", false, e.amount ? `-${e.amount}` : "");
+          sound("system-ok", p, offset);
+        });
       }
       if (e.kind === "bots-hit") {
-        const p = crewAct(e.crew, "bots", "#ffca86");
-        const targetEl = e.threat !== undefined ? art(threat(e.threat)) : null;
-        if (targetEl) { flash(targetEl, "#ffca8690", 360); burst(point(targetEl), "#ffca86", false); }
-        sound("hull-hit", p ?? point(targetEl));
+        schedule(offset, () => {
+          const p = crewAct(e.crew, "bots", "#ffca86");
+          const targetEl = e.threat !== undefined ? art(threat(e.threat)) : null;
+          if (targetEl) { flash(targetEl, "#ffca8690", 360); burst(point(targetEl), "#ffca86", false); }
+          sound("hull-hit", p ?? point(targetEl), offset);
+        });
       }
       if (e.kind === "fail") {
-        const iconName = e.type === "delay" ? "clock" : "warning";
-        const p = crewAct(e.crew, iconName, "#ff7d66", true);
-        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
-        if (crewObj) flash(room(crewObj.station), "#ff7d6666", 360);
-        sound("fail", p ?? (crewObj ? point(room(crewObj.station)) : null));
+        schedule(offset, () => {
+          const iconName = e.type === "delay" ? "clock" : "warning";
+          const p = crewAct(e.crew, iconName, "#ff7d66", true);
+          const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+          if (crewObj) flash(room(crewObj.station), "#ff7d6666", 360);
+          sound("fail", p ?? (crewObj ? point(room(crewObj.station)) : null), offset);
+        });
       }
       if (e.kind === "miss") {
         const from = muzzle(e.station);
@@ -499,7 +534,7 @@ export function createResolutionEffects(root, cue) {
     }
     if (events.length) {
       const chargeOnly = events.every(e => e.kind === "charge");
-      busyUntil = Math.max(busyUntil, performance.now() +
+      busyUntil = Math.max(busyUntil, performance.now() + maxCrewOffset +
         (events.some(e => ["hit", "attack", "direct-damage", "destroy", "ship-destroy"].includes(e.kind))
           ? delay + 780
           : chargeOnly ? 180 : 480));
