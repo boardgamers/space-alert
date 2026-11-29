@@ -151,14 +151,15 @@ export function createResolutionEffects(root, cue) {
     if (!from || !to || reduced.matches) return;
     const dx = to.x - from.x, dy = to.y - from.y;
     const distance = Math.hypot(dx, dy);
+    const duration = kind === "rocket" ? 420 : kind === "pulse" ? 340 : 280;
     const beam = node(`fx-beam fx-${kind}`, from, color);
     beam.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
     const bolt = doc.createElement("i");
     beam.append(bolt);
-    const travel = Math.max(0, distance - (kind === "laser" ? 32 : 16));
-    animateTransient(bolt, [{ transform: "translateX(0) scaleX(.4)", opacity: 1 },
-      { transform: `translateX(${travel}px) scaleX(1)`, opacity: 1 }], 280);
-    later(() => beam.remove(), 295);
+    const travel = Math.max(0, distance - (kind === "laser" ? 32 : kind === "rocket" ? 24 : 18));
+    animateTransient(bolt, [{ transform: "translateX(0) scaleX(.45)", opacity: 1 },
+      { transform: `translateX(${travel}px) scaleX(1)`, opacity: 1 }], duration);
+    later(() => beam.remove(), duration + 15);
   }
   function delta(p, value, color, icon = "") {
     if (!p || !value) return;
@@ -283,21 +284,29 @@ export function createResolutionEffects(root, cue) {
       }
       if (e.kind === "hit") {
         const portrait = threat(e.threat), targetArt = art(portrait), to = point(targetArt);
+        const hasRocket = e.sources.some((s) => s.weapon === "rocket");
+        const hitDelay = reduced.matches ? 0 : hasRocket ? 420 : delay;
         for (const source of e.sources) {
-          const firingArt = source.weapon === 'rocket' ? launcher() : weapon(source.station);
-          flash(firingArt, "#ffca8690", 200);
-          fly(source.weapon === 'rocket' ? point(firingArt) : muzzle(source.station), to, "#8eeaff", source.weapon);
+          const isRocket = source.weapon === "rocket";
+          const isPulse = source.weapon === "pulse";
+          const firingArt = isRocket ? launcher() : weapon(source.station);
+          const origin = isRocket ? point(firingArt) : muzzle(source.station);
+          const color = isRocket ? "#ff9e42" : isPulse ? "#c694ff" : "#8eeaff";
+          flash(firingArt, isRocket ? "#ff9e4290" : isPulse ? "#c694ff90" : "#ffca8690", 220);
+          if (isPulse && origin) burst(origin, "#c694ff", false);
+          fly(origin, to, color, source.weapon);
         }
         if (e.sources.length) sound("laser-fire", to);
-        deferMarkup(portrait?.querySelector(".threat-hud"), oldMeters.get(`threat-${e.threat}`), delay);
+        deferMarkup(portrait?.querySelector(".threat-hud"), oldMeters.get(`threat-${e.threat}`), hitDelay);
         later(() => {
           if (e.shield) { burst(to, "#8eeaff"); flash(portrait?.querySelector(".shield-badge"), "#8eeaff80"); sound("shield-hit", to); }
           if (e.damage) {
             flash(portrait?.querySelector(".hull-gauge"), "#ffb78090");
-            burst(to, "#ffca86"); delta(point(portrait?.querySelector(".hull-gauge")), e.damage, "#ffca86");
+            burst(to, hasRocket ? "#ff9e42" : "#ffca86", hasRocket);
+            delta(point(portrait?.querySelector(".hull-gauge")), e.damage, "#ffca86");
             sound("hull-hit", to);
           }
-        }, delay);
+        }, hitDelay);
       }
       if (e.kind === "attack" || e.kind === "direct-damage") {
         const portrait = threat(e.threat), from = point(art(portrait));
@@ -317,15 +326,17 @@ export function createResolutionEffects(root, cue) {
         const p = point(element);
         const portrait = e.kind === "destroy" ? threat(e.threat) : null;
         const outcome = portrait?.querySelector(".threat-outcome");
+        const rocketDestroy = !reduced.matches && events.some((x) => x.kind === "hit" && x.threat === e.threat && x.sources?.some((s) => s.weapon === "rocket"));
+        const explodeAt = rocketDestroy ? 420 : delay;
         if (outcome) { outcome.style.visibility = "hidden"; restores.push(() => { outcome.style.visibility = ""; }); }
         // Keep the intact silhouette until the shot lands, then break it apart.
-        animate(element, [{ opacity: 1, filter: "brightness(1)" }, { opacity: 1, filter: "brightness(1)" }], delay);
+        animate(element, [{ opacity: 1, filter: "brightness(1)" }, { opacity: 1, filter: "brightness(1)" }], explodeAt);
         later(() => {
           if (outcome) outcome.style.visibility = "";
           burst(p, "#ffd193", true); sound("explosion", p);
           animate(element, [{ opacity: 1, filter: "brightness(2)", transform: "scale(1)" },
             { opacity: .18, filter: "brightness(.6)", transform: reduced.matches ? "scale(1)" : "scale(.82)" }], 650);
-        }, delay);
+        }, explodeAt);
       }
     }
     if (events.length) {

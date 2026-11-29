@@ -42,8 +42,8 @@ export const LESSONS = [
     ["lesson.lower-weapons.instruction.0", "lesson.lower-weapons.instruction.1"],
     {
       threats: [
-        { id: "E1-01", turn: 1, zone: "red" },
-        { id: "E1-02", turn: 1, zone: "blue" },
+        { id: "E2-04", turn: 1, zone: "red" },
+        { id: "E2-02", turn: 1, zone: "blue" },
       ],
     },
   ),

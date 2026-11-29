@@ -110,7 +110,7 @@ export async function createLessonTutorial(
       ? 4
       : ["energy", "repairs", "double-actions", "specializations"].includes(id)
         ? 3
-        : ["lower-weapons", "computer-delays", "heroic-actions"].includes(id)
+        : ["computer-delays", "heroic-actions"].includes(id)
           ? 1
           : 2,
     storage,
