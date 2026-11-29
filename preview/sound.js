@@ -87,6 +87,26 @@ export function createSoundDesign() {
         { from: 659.25, delay: .12, duration: .55, volume: .025 },
         { from: 783.99, delay: .24, duration: .65, volume: .03 },
       ],
+      "system-ok": [
+        { from: 540, to: 720, type: "triangle", duration: .09, volume: .026 },
+        { from: 780, to: 960, type: "sine", delay: .07, duration: .12, volume: .024 },
+      ],
+      visual: [
+        { from: 660, to: 880, type: "sine", duration: .16, volume: .02 },
+        { from: 990, to: 1320, type: "sine", delay: .05, duration: .18, volume: .016 },
+      ],
+      energy: [
+        { from: 210, to: 480, type: "triangle", duration: .22, volume: .03, cutoff: 1800 },
+        { from: 420, to: 640, type: "sine", delay: .06, duration: .16, volume: .018 },
+      ],
+      "rocket-launch": [
+        { type: "noise", cutoff: 500, cutoffTo: 2400, duration: .34, volume: .055 },
+        { from: 150, to: 65, type: "triangle", duration: .3, volume: .048 },
+      ],
+      fail: [
+        { from: 195, to: 135, type: "sawtooth", cutoff: 650, duration: .12, volume: .038 },
+        { from: 150, to: 105, type: "sawtooth", cutoff: 520, delay: .11, duration: .16, volume: .04 },
+      ],
     }[kind];
     if (layers) { for (const layer of layers) voice(layer, pan); return; }
     const notes =

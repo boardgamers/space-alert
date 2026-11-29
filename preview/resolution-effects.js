@@ -1,14 +1,31 @@
 import { pictogram } from "./icons.js";
 
 // Presentation only: consume resolved events, never predict damage or change game state.
-export function resolutionEffects(resolution, before, after) {
+export function resolutionEffects(resolution, before, after, programs = null) {
   if (!before || !after || before === after || after.logEnd < before.logEnd) return [];
   const events = resolution.log.slice(before.logEnd, after.logEnd);
   const fires = resolution.log.filter(e => e.turn === after.turn && e.type === "fire");
   const effects = [];
+  const computerDone = [...(before.ship?.computer ?? [false, false, false])];
   for (const e of events) {
     if (e.type === "move" && e.from !== e.to) effects.push({ ...e, kind: "move" });
     if (e.type === "fire") effects.push({ ...e, kind: "charge" });
+    if (e.type === "computer") {
+      const idx = (e.phase ?? 1) - 1;
+      const inWindow = [1, 2, 4, 5, 8, 9].includes(e.turn ?? after.turn);
+      const duplicate = !inWindow || !!computerDone[idx];
+      if (inWindow && idx >= 0 && idx < 3) computerDone[idx] = true;
+      effects.push({ ...e, kind: "computer", duplicate });
+    }
+    if (e.type === "computer-missed") effects.push({ ...e, kind: "computer-missed" });
+    if (e.type === "energy") effects.push({ ...e, kind: "energy", failed: !(e.amount > 0) });
+    if (e.type === "rocket-launched") effects.push({ ...e, kind: "rocket-launch" });
+    if (e.type === "bots-activated" || e.type === "bots-reactivated") effects.push({ ...e, kind: "bots-pickup" });
+    if (e.type === "launch-interceptors") effects.push({ ...e, kind: "interceptor-launch" });
+    if (e.type === "repair" || e.type === "hull-repaired") effects.push({ ...e, kind: "repair" });
+    if (e.type === "battlebots-hit") effects.push({ ...e, kind: "bots-hit" });
+    if (e.type === "ineffective" || e.type === "delay" || e.type === "knocked-out")
+      effects.push({ ...e, kind: "fail" });
     if (e.type === "threat-hit" || e.type === "cryoshield-broken") {
       const target = after.threats.find(t => t.instance === e.threat);
       // A zone has one heavy and one light laser; the log supplies the weapons
@@ -44,6 +61,28 @@ export function resolutionEffects(resolution, before, after) {
     if (old && damage > 0 && !effects.some(e => e.kind === "hit" && e.threat === target.instance))
       effects.push({ kind: "hit", threat: target.instance, damage, shield: 0, sources: [] });
   }
+  // Detect visual confirmation in lower center (white-lower) during crew actions or scoring.
+  if (before.step === "crew" && after.step === "damage" && Array.isArray(programs)) {
+    for (const p of after.ship?.crew ?? []) {
+      if (p.space || p.knockedOut || p.station !== "white-lower") continue;
+      const slot = programs[p.id]?.[(after.turn ?? 1) - 1];
+      const didVisual = slot?.cards?.some((c) =>
+        c.sides?.[c.side]?.some(
+          (a) => a === "C" || a === "special:data-analyst:advanced",
+        ),
+      );
+      const blocked = events.some(
+        (e) =>
+          e.crew === p.id &&
+          ["repair", "ineffective", "delay", "knocked-out"].includes(e.type),
+      );
+      if (didVisual && !blocked) effects.push({ kind: "visual", crew: p.id });
+    }
+  }
+  const beforeVisual = (before.ship?.visual ?? []).reduce((a, b) => a + b, 0);
+  const afterVisual = (after.ship?.visual ?? []).reduce((a, b) => a + b, 0);
+  if (afterVisual > beforeVisual)
+    effects.push({ kind: "visual-score", gain: afterVisual - beforeVisual });
   // Firing into empty space still fires, but must never look like a hit.
   if (before.step === "damage" && after.step === "threats") {
     for (const f of fires)
@@ -75,7 +114,9 @@ export function createResolutionEffects(root, cue) {
   const threat = id => q(`[data-threat="${id}"] .threat-portrait`);
   const room = station => q(`[data-station="${station}"]`);
   const weapon = station => q(`[data-inspect="system-${station}-A"] > .equipment-art`) ?? room(station);
+  const stationControl = (station, key) => q(`[data-inspect="system-${station}-${key}"]`) ?? room(station);
   const launcher = () => q('[data-inspect="system-blue-lower-C"] > .equipment-art') ?? room('blue-lower');
+  const crewPawn = id => q(`[data-crew="${id}"]`) ?? q(`.space-pilot`);
   const art = element => element?.querySelector(":scope > .equipment-art") ?? element;
   function point(element) {
     if (!element?.getClientRects().length) return null;
@@ -161,13 +202,48 @@ export function createResolutionEffects(root, cue) {
       { transform: `translateX(${travel}px) scaleX(1)`, opacity: 1 }], duration);
     later(() => beam.remove(), duration + 15);
   }
-  function delta(p, value, color, icon = "") {
+  function delta(p, value, color, icon = "", sign = "−") {
     if (!p || !value) return;
     const n = node("fx-delta", p, color);
-    n.textContent = `${icon}−${value}`;
+    n.textContent = `${icon}${sign}${value}`;
     animateTransient(n, [{ transform: "translate(-50%,-20%)", opacity: 1 },
       { transform: `translate(-50%,${reduced.matches ? "-20%" : "-140%"})`, opacity: 0 }], 750);
     later(() => n.remove(), 760);
+  }
+  function crewAct(crewId, iconName, color, failed = false, text = "") {
+    const pawn = crewId !== undefined ? q(`[data-crew="${crewId}"]`) : null;
+    if (!pawn) return null;
+    const p = point(pawn);
+    if (!reduced.matches) {
+      if (failed) {
+        animate(pawn, [
+          { transform: "translateX(0)", boxShadow: `0 0 0 2px ${color}` },
+          { transform: "translateX(-5px)", boxShadow: `0 0 10px ${color}` },
+          { transform: "translateX(5px)", boxShadow: `0 0 10px ${color}` },
+          { transform: "translateX(-3px)", boxShadow: `0 0 6px ${color}` },
+          { transform: "translateX(0)", boxShadow: "none" },
+        ], 380);
+      } else {
+        animate(pawn, [
+          { transform: "translateY(0) scale(1)", boxShadow: `0 0 0 0 ${color}` },
+          { transform: "translateY(-6px) scale(1.16)", boxShadow: `0 0 12px ${color}`, offset: .35 },
+          { transform: "translateY(0) scale(1)", boxShadow: "none" },
+        ], 420);
+      }
+    } else {
+      flash(pawn, color, 340);
+    }
+    if (p && iconName) {
+      const badge = node(`fx-action-badge ${failed ? "fx-fail" : ""}`, { x: p.x, y: p.y - 14 }, color);
+      badge.innerHTML = `${pictogram(iconName)}${text ? `<b>${text}</b>` : ""}`;
+      animateTransient(badge, [
+        { transform: "translate(-50%,-40%) scale(.75)", opacity: 0 },
+        { transform: "translate(-50%,-90%) scale(1)", opacity: 1, offset: .22 },
+        { transform: `translate(-50%,${reduced.matches ? "-90%" : "-165%"}) scale(1)`, opacity: 0 },
+      ], 720);
+      later(() => badge.remove(), 740);
+    }
+    return p;
   }
   function deferMarkup(element, oldMarkup, delay) {
     if (!element || oldMarkup === undefined) return;
@@ -274,7 +350,89 @@ export function createResolutionEffects(root, cue) {
       }
       if (e.kind === "charge") {
         flash(weapon(e.station), "#8eeaff90", 180);
+        crewAct(e.crew, e.station === "white-lower" ? "pulse" : "A", "#ffbe76");
         sound("charge", muzzle(e.station));
+      }
+      if (e.kind === "computer") {
+        const ctrl = stationControl("white-upper", "C"), p = point(ctrl);
+        if (e.duplicate) {
+          flash(ctrl, "#ff996680", 360);
+          crewAct(e.crew, "warning", "#ff8a70", true);
+          sound("fail", p);
+        } else {
+          flash(ctrl, "#6ee0d090", 420);
+          if (p) burst(p, "#6ee0d0", false);
+          crewAct(e.crew, "computer", "#6ee0d0");
+          sound("system-ok", p);
+        }
+      }
+      if (e.kind === "computer-missed") {
+        const ctrl = stationControl("white-upper", "C"), p = point(ctrl);
+        flash(ctrl, "#ff6f5c99", 500);
+        if (p) burst(p, "#ff6f5c", false);
+        sound("fail", p);
+      }
+      if (e.kind === "visual") {
+        const ctrl = stationControl("white-lower", "C"), p = point(ctrl);
+        flash(ctrl, "#ffe08a90", 420);
+        if (p) burst(p, "#ffe08a", false);
+        crewAct(e.crew, "observation", "#ffe08a");
+        sound("visual", p);
+      }
+      if (e.kind === "visual-score") {
+        const ctrl = stationControl("white-lower", "C"), p = point(ctrl);
+        if (p) delta(p, e.gain, "#ffe08a", "★", "+");
+      }
+      if (e.kind === "energy") {
+        const ctrl = stationControl(e.station, "B"), p = point(ctrl);
+        if (e.failed) {
+          flash(ctrl, "#ff996680", 360);
+          crewAct(e.crew, "warning", "#ff8a70", true);
+          sound("fail", p);
+        } else {
+          flash(ctrl, "#78e6ff90", 420);
+          crewAct(e.crew, e.system === "shield" ? "shield" : "B", "#78e6ff", false, `+${e.amount}`);
+          sound("energy", p);
+        }
+      }
+      if (e.kind === "rocket-launch") {
+        const ctrl = stationControl("blue-lower", "C"), p = point(ctrl);
+        flash(ctrl, "#ff9e4299", 460);
+        if (p) burst(p, "#ff9e42", false);
+        crewAct(e.crew, "rocket", "#ff9e42");
+        sound("rocket-launch", p);
+      }
+      if (e.kind === "bots-pickup") {
+        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+        const ctrl = crewObj ? stationControl(crewObj.station, "C") : null;
+        if (ctrl) flash(ctrl, "#6ee0d090", 420);
+        const p = crewAct(e.crew, "bots", "#6ee0d0") ?? point(ctrl);
+        sound("system-ok", p);
+      }
+      if (e.kind === "interceptor-launch") {
+        const ctrl = stationControl("red-upper", "C"), p = point(q(".space-pilot")) ?? point(ctrl);
+        flash(ctrl, "#6ee0d090", 420);
+        if (p) burst(p, "#6ee0d0", false);
+        sound("rocket-launch", p);
+      }
+      if (e.kind === "repair") {
+        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+        if (crewObj) flash(room(crewObj.station), "#76e5c680", 420);
+        const p = crewAct(e.crew, "wrench", "#76e5c6", false, e.amount ? `-${e.amount}` : "");
+        sound("system-ok", p);
+      }
+      if (e.kind === "bots-hit") {
+        const p = crewAct(e.crew, "bots", "#ffca86");
+        const targetEl = e.threat !== undefined ? art(threat(e.threat)) : null;
+        if (targetEl) { flash(targetEl, "#ffca8690", 360); burst(point(targetEl), "#ffca86", false); }
+        sound("hull-hit", p ?? point(targetEl));
+      }
+      if (e.kind === "fail") {
+        const iconName = e.type === "delay" ? "clock" : "warning";
+        const p = crewAct(e.crew, iconName, "#ff7d66", true);
+        const crewObj = after.ship?.crew?.find((c) => c.id === e.crew);
+        if (crewObj) flash(room(crewObj.station), "#ff7d6666", 360);
+        sound("fail", p ?? (crewObj ? point(room(crewObj.station)) : null));
       }
       if (e.kind === "miss") {
         const from = muzzle(e.station);
@@ -377,10 +535,10 @@ export function createResolutionEffects(root, cue) {
       movingPawns.set(id, { clone, finish });
     }
   }
-  function afterRender(resolution, index) {
+  function afterRender(resolution, index, programs = null) {
     const current = resolution?.frames[index];
     if (current && previous && index === previousIndex + 1 && !doc.hidden) {
-      const events = resolutionEffects(resolution, previous, current), before = previous;
+      const events = resolutionEffects(resolution, previous, current, programs), before = previous;
       if (events.length) {
         // afterRender runs in the render task: replace destination pawns before
         // the first paint, while retaining the two-frame layout settling below.

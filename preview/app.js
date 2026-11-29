@@ -863,7 +863,7 @@ export function mountConsole(root, host = null) {
     navigation.sync();
     // The guide follows the same frame as the ship, including scrubbing/reset.
     host?.onDisplayedResolutionFrames?.(resolution?.frames.slice(0, (replayFrame ?? resolution.frames.length - 1) + 1) ?? []);
-    effects.afterRender(resolution, replayFrame ?? (resolution?.frames.length ?? 0) - 1);
+    effects.afterRender(resolution, replayFrame ?? (resolution?.frames.length ?? 0) - 1, g?.programs ?? null);
   }
   function calledHtml(data) {
     if (!data) return "";

@@ -102,3 +102,35 @@ test("a destroyed ship never jumps", () => {
   assert.equal(result.outcome.survived, false);
   assert.ok(!events.some(e => e.kind === "jump"));
 });
+
+test("crew actions emit computer, duplicate-computer, visual, energy, rocket, and lift-delay effects", () => {
+  const mkSlot = (a) => (a ? { cards: [{ sides: [[a]], side: 0 }] } : { cards: [] });
+  const prog = [
+    ["C", "C", "lift", "blue", "C", null, null],
+    ["lift", "C", null, null, null, null, null],
+    ["lift", "B", null, null, null, null, null],
+  ];
+  let r = beginResolution({
+    crewSize: 3,
+    seed: "crew-actions",
+    turns: 7,
+    programs: prog.map((p) => p.map((a) => (a ? { actions: [a] } : null))),
+    threats: [],
+    tracks: Object.fromEntries(["red", "white", "blue", "internal"].map((z) => [z, TRACKS[6]])),
+  });
+  const viewPrograms = prog.map((p) => p.map(mkSlot));
+  const seen = [];
+  while (!r.outcome) {
+    const before = r.frames.at(-1);
+    const result = stepResolution(r);
+    seen.push(...resolutionEffects(result, before, result.frames.at(-1), viewPrograms));
+    r = result;
+  }
+  assert.ok(seen.some((e) => e.kind === "computer" && e.duplicate === false), "valid computer maintenance");
+  assert.ok(seen.some((e) => e.kind === "computer" && e.duplicate === true), "duplicate computer maintenance flagged");
+  assert.ok(seen.some((e) => e.kind === "fail" && e.type === "delay" && e.crew === 2), "crowded gravolift triggers fail/delay");
+  assert.ok(seen.some((e) => e.kind === "visual" && e.crew === 1), "visual confirmation detected on crew step");
+  assert.ok(seen.some((e) => e.kind === "visual-score" && e.gain > 0), "visual confirmation score pop");
+  assert.ok(seen.some((e) => e.kind === "rocket-launch" && e.crew === 0), "rocket launch effect");
+  assert.ok(seen.some((e) => e.kind === "energy"), "energy transfer effect");
+});
