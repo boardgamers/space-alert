@@ -36,6 +36,7 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
       assert.ok(value.trim(), key);
       assert.equal((value.match(/\n/g) ?? []).length, (en[key].match(/\n/g) ?? []).length, `${file}: ${key} paragraph breaks`);
       assert.deepEqual(params(value), params(en[key]), key);
+      assert.doesNotMatch(value, /—| – /, `${file}: ${key} must not use em dashes`);
       const markup = (text) => [...text.matchAll(/\[\[(?:action|crew):[^\]]+\]\]/g)].map((match) => match[0]).sort();
       assert.deepEqual(markup(value), markup(en[key]), `${file}: ${key}`);
     }
