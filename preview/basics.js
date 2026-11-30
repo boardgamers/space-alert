@@ -5,20 +5,44 @@ import { practiceClockText } from "./clock.js";
 export function basicsView(view, locale, { started, picked, shipMarkup }) {
   const t = (key, params) => translate(locale, key, params);
   const slots = view.game.programs[0];
-  const placed = slots.slice(0, 2).filter((s) => s.cards.length).length;
+  const placed = slots.slice(0, 3).filter((s) => s.cards.length).length;
   const r = view.game.resolution;
   const turn = r?.step === "damage" ? r.turn : Math.max(0, (r?.turn ?? 0) - 1);
   const playing = view.stage === "resolution";
   if (view.tutorial.nativeStep !== undefined) {
-    const control = (id, glyph, description, disabled = false) =>
-      `<button id="${id}" class="primary ${id === 'basics-run' ? 'icon-label lesson-run' : 'icon-button'}" ${id === "basics-run" ? 'aria-keyshortcuts="Enter"' : ""} title="${description}${id === "basics-run" ? " · ↵" : ""}" aria-label="${description}" ${disabled ? "disabled" : ""}>${pictogram(glyph)}${id === 'basics-run' ? `<span>${description}</span>` : ''}${id === "lesson-deadline" ? "<small>5 s</small>" : ""}</button>`;
     if (view.tutorial.nativeStep === 0) return "";
     if (playing)
       return view.tutorial.timing
         ? `<div class="practice-clock stopped"><div><strong data-practice-time>${practiceClockText(view, locale)}</strong><small>${t(view.tutorial.remainingMs > 0 ? "timing.stopped" : "timing.expired")}</small></div>${pictogram(view.tutorial.remainingMs > 0 ? "clock" : "lock")}</div>`
         : "";
     const deadline = view.tutorial.scenario === "deadline";
-    return `<div class="planning-shortcuts" title="${t(deadline ? "timing.deadline_shortcuts" : "basics.arrows_move_change_deck_backspace_undo_enter_run")}" aria-label="${t(deadline ? "timing.deadline_shortcuts" : "basics.shortcuts_arrow_keys_to_move_backspace_to_undo")}"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>W</kbd><kbd>⌫</kbd>${deadline ? "" : "<kbd>↵</kbd>"}</div>${deadline ? "" : `<div class="practice-readiness" role="status" aria-label="${placed}/2 ${t("basics.actions_placed")}"><span>${pictogram("cards")} ${placed}/2</span><span class="ready-dots" aria-hidden="true">${[0, 1].map((i) => `<i class="${i < placed ? "filled" : ""}"></i>`).join("")}</span>${control("basics-run", "check", t("basics.run_program"), placed !== 2)}</div>`}<div class="practice-clock"><div><strong data-practice-time>${practiceClockText(view, locale)}</strong><small>${t(deadline ? "timing.last_seconds" : "basics.time_to_plan")}</small></div>${control("lesson-clock", view.tutorial.clockRunning ? "pause" : "clock", view.tutorial.clockRunning ? t("basics.pause") : t("basics.start_clock"), deadline && placed !== 1)}</div>`;
+    const running = !!view.tutorial.clockRunning;
+    const clockStarted = !!view.tutorial.clockStarted;
+    const readyToRun = placed >= 2;
+    const clockDisabled = deadline && placed < 1;
+    const clockFocus =
+      (!deadline && !clockStarted) || (deadline && placed >= 1 && !running);
+    const clockLabel = running
+      ? t("basics.pause")
+      : deadline
+        ? t("basics.start_countdown")
+        : clockStarted
+          ? t("basics.resume_clock")
+          : t("basics.start_clock");
+    const clockStatus = deadline
+      ? placed < 1
+        ? t("basics.clock_place_first")
+        : t("timing.last_seconds")
+      : running
+        ? t("basics.clock_running")
+        : clockStarted
+          ? t("basics.clock_paused")
+          : t("basics.clock_paused_unlock");
+    const clockBtn = `<button id="lesson-clock" type="button" class="${clockFocus ? "primary lesson-focus" : "quiet"} icon-label" title="${clockLabel}" aria-label="${clockLabel}" ${clockDisabled ? "disabled" : ""}>${pictogram(running ? "pause" : "clock")}<span>${clockLabel}</span></button>`;
+    const runLabel = t("basics.run_program");
+    const runBtn = `<button id="basics-run" type="button" class="primary icon-label lesson-run${readyToRun ? " lesson-focus" : ""}" aria-keyshortcuts="Enter" title="${runLabel} · ↵" aria-label="${runLabel}" ${readyToRun ? "" : "disabled"}>${pictogram("check")}<span>${runLabel}</span><kbd aria-hidden="true">↵</kbd></button>`;
+    const shownPlaced = Math.min(placed, 2);
+    return `<div class="practice-clock${clockFocus ? " needs-start" : ""}${running ? " running" : ""}"><div><strong data-practice-time>${practiceClockText(view, locale)}</strong><small>${clockStatus}</small></div>${clockBtn}</div>${deadline ? "" : `<div class="practice-readiness" role="status" aria-label="${t("basics.actions_progress", { placed: shownPlaced, needed: 2 })}"><span>${pictogram("cards")} ${shownPlaced}/2</span><span class="ready-dots" aria-hidden="true">${[0, 1].map((i) => `<i class="${i < placed ? "filled" : ""}"></i>`).join("")}</span>${runBtn}</div>`}<div class="planning-shortcuts" aria-label="${t(deadline ? "timing.deadline_shortcuts" : "basics.arrows_move_change_deck_backspace_undo_enter_run")}"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ${t("basics.key_move")}</span><span><kbd>W</kbd> ${t("basics.key_wait")}</span><span><kbd>⌫</kbd> ${t("basics.key_clear")}</span>${deadline ? "" : `<span><kbd>↵</kbd> ${t("basics.key_run")}</span>`}</div>`;
   }
   const intro = !started && !placed && !playing;
   const ready = placed === 2;

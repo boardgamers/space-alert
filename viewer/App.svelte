@@ -16,16 +16,10 @@
   let { store }: { store: ConsoleStore } = $props();
 
   let rootEl: HTMLDivElement | undefined = $state();
-  let basicsEl: HTMLElement | undefined = $state();
 
   onMount(() => {
     if (!rootEl) return;
-    const detach = store.attach(rootEl);
-    basicsEl?.addEventListener("click", handleBasicsClick);
-    return () => {
-      basicsEl?.removeEventListener("click", handleBasicsClick);
-      detach();
-    };
+    return store.attach(rootEl);
   });
 
   const hosted = $derived(!!store.host && !store.host.tutorial);
@@ -55,16 +49,25 @@
     hostEl.classList.toggle("learning-basics", store.isSimpleShip);
   });
 
+  function basicsEvents(node: HTMLElement) {
+    node.addEventListener("click", handleBasicsClick);
+    return {
+      destroy() {
+        node.removeEventListener("click", handleBasicsClick);
+      },
+    };
+  }
+
   function handleBasicsClick(event: MouseEvent) {
     const btn = (event.target as HTMLElement | null)?.closest("button");
-    if (!btn || !store.view) return;
-    if (btn.id === "basics-clock") {
+    if (!btn || btn.disabled || !store.view) return;
+    if (btn.id === "lesson-clock" || btn.id === "basics-clock") {
       void store.perform(() =>
         store.localPost("/api/lesson-clock", {
           running: !store.view?.tutorial?.clockRunning,
         }),
       );
-    } else if (btn.id === "basics-deadline") {
+    } else if (btn.id === "lesson-deadline" || btn.id === "basics-deadline") {
       void store.perform(() => store.localPost("/api/lesson-deadline", {}));
     } else if (btn.id === "basics-run" || btn.id === "basics-execute") {
       if (store.view.stage === "resolution") return;
@@ -114,13 +117,11 @@
 
     <div id="error" role="alert">{store.error}</div>
 
-    <section
-      id="basics-guide"
-      hidden={!store.isBasic}
-      bind:this={basicsEl}
-    >
-      {@html basicsMarkup}
-    </section>
+    {#if !store.host?.tutorial}
+      <section id="basics-guide" hidden={!store.isBasic} use:basicsEvents>
+        {@html basicsMarkup}
+      </section>
+    {/if}
 
     {#if store.view?.tutorial && !store.isBasic && !store.host?.tutorial}
       <section id="lesson-guide">
@@ -195,6 +196,11 @@
 
       <div class="planning-column">
         <FlightProgram {store} />
+        {#if store.host?.tutorial && store.isBasic}
+          <section id="basics-guide" use:basicsEvents>
+            {@html basicsMarkup}
+          </section>
+        {/if}
         {#if store.isFirstShot}
           <section class="lesson-target">
             <ThreatRadar {store} />

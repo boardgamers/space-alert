@@ -278,11 +278,16 @@ export async function createLessonTutorial(
                     "tutorial_controller.place_a_shot_in_each_highlighted_slot_then",
                   )
                 : lesson.basics
-                  ? t(
-                      state.tutorial.clockStarted
-                        ? "timing.plan_early"
-                        : "timing.start_clock",
-                    )
+                  ? (() => {
+                      if (!state.tutorial.clockStarted)
+                        return t("timing.start_clock");
+                      const placed = state.game.programs[0]
+                        .slice(0, 3)
+                        .filter((slot) => slot?.cards?.length).length;
+                      if (placed === 0) return t("timing.plan_early");
+                      if (placed === 1) return t("timing.plan_second");
+                      return t("timing.plan_ready");
+                    })()
                   : t(lesson.instructions[1] ?? lesson.instructions[0]),
             complete: (state) => state.stage === "resolution",
           },

@@ -455,7 +455,7 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
       }
       if (req.method === "GET" && url.pathname === "/learn") {
         res.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store" });
-        return res.end('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Alert · Entraînement</title></head><body><script type="module" src="/tutorial-bundle.js"></script></body></html>');
+        return res.end('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Alert</title></head><body><script type="module" src="/tutorial-bundle.js"></script></body></html>');
       }
       if (req.method === "GET" && url.pathname === "/tutorial-bundle.js") {
         const { build } = await import("esbuild");

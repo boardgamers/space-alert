@@ -427,10 +427,14 @@ test("first lesson freezes the early-finish clock, then executes an incomplete p
   const tutorial = await createLessonTutorial("basics");
   await tutorial.continue();
   assert.equal(tutorial.snapshot.state.tutorial.clockRunning, false);
+  assert.match(tutorial.snapshot.text, /Start clock/i);
   await tutorial.play({ type: "practice-clock", running: true });
+  assert.match(tutorial.snapshot.text, /two moves/i);
   await tutorial.play({ type: "practice-tick", ms: 2000 });
   await place(tutorial, 1, "blue");
+  assert.match(tutorial.snapshot.text, /second move/i);
   await place(tutorial, 2, "lift");
+  assert.match(tutorial.snapshot.text, /Run program/i);
   const time = tutorial.snapshot.state.observedAt;
   await tutorial.play({ type: "practice-run" });
   assert.equal(tutorial.snapshot.state.observedAt, time);

@@ -2535,7 +2535,6 @@ input:not([type="checkbox"]):not([type="range"]) {
   .native-tutorial.learning-basics .flight-layout { grid-template-columns: 1fr; }
 }
 .native-tutorial.learning-basics #ship .station-title { visibility: hidden; }
-.native-tutorial.learning-basics[data-tutorial-stage="resolution"] #controls { display: flex !important; gap: 10px; }
 .native-tutorial.learning-basics[data-tutorial-stage="resolution"] #replay { display: block !important; }
 .native-tutorial.learning-basics[data-tutorial-step="3"] #controls { display: none !important; }
 .native-tutorial.learning-basics[data-tutorial-step="3"] #replay:not(:empty) { display: block !important; }
@@ -2548,9 +2547,25 @@ input:not([type="checkbox"]):not([type="range"]) {
   border: 2px dashed #e8c984;
   background: #e8c98418;
 }
-.destination-marker { position: absolute; right: 10px; bottom: 10px; color: #e8c984; }
+.destination-marker {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #10202bCC;
+  border: 1px solid #e8c98466;
+  color: #e8c984;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.destination-marker .pictogram { width: 14px; height: 14px; }
 .training-ship .station.destination-reached { border-style: solid; border-color: #74e8bd; background: #74e8bd18; }
-.destination-reached .destination-marker { color: #74e8bd; }
+.destination-reached .destination-marker { color: #74e8bd; border-color: #74e8bd66; }
 .native-tutorial.learning-basics #hand .card > button {
   display: flex;
   align-items: center;
@@ -2559,21 +2574,33 @@ input:not([type="checkbox"]):not([type="range"]) {
   width: 100%;
 }
 
-.planning-shortcuts { display: flex; gap: 6px; margin-top: 12px; color: var(--muted); }
-.planning-shortcuts kbd { min-width: 25px; text-align: center; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 12px; }
+.planning-shortcuts { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.planning-shortcuts > span { display: inline-flex; align-items: center; gap: 4px; }
+.planning-shortcuts kbd { min-width: 22px; text-align: center; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 11px; }
+.native-tutorial.learning-basics .planning-column > #basics-guide,
 .native-tutorial.learning-basics #planning > #basics-guide {
   width: 100%;
-  max-width: 280px;
-  margin: 12px 0 0;
+  max-width: 340px;
+  margin: 14px 0 0;
 }
 .native-tutorial.learning-basics #program { width: fit-content; max-width: 100%; }
-.native-tutorial .practice-readiness #basics-run { margin-left: 0; }
-.native-tutorial .practice-clock { margin: 12px 0; padding: 12px; gap: 12px; }
-.native-tutorial .practice-clock strong { font-size: 1rem; }
+.native-tutorial .practice-readiness { flex-wrap: wrap; }
+.native-tutorial .practice-readiness #basics-run { margin-left: auto; }
+.native-tutorial .practice-clock { margin: 0 0 12px; padding: 12px 14px; gap: 10px 12px; background: #0e1f2a; }
+.native-tutorial .practice-clock.needs-start { border-color: #e8c984; background: #e8c98412; }
+.native-tutorial .practice-clock.running { border-color: #74e8bd88; }
+.native-tutorial .practice-clock strong { font-size: 1.05rem; }
+.native-tutorial .practice-clock small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.native-tutorial .practice-clock button { flex: 0 0 auto; }
+.native-tutorial[data-chapter="basics"] .basics-stages { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .native-tutorial[data-chapter="basics"] .basics-stages { gap: 4px; font-size: 0.78rem; }
+  .native-tutorial[data-chapter="basics"] .basics-stages button { padding: 8px 3px; }
+}
 
 /* Keep the exercise controls within reach of the ship, even on wide screens. */
 .native-tutorial.learning-basics .flight-layout {
-  grid-template-columns: minmax(0, 600px) minmax(260px, 320px);
+  grid-template-columns: minmax(0, 600px) minmax(280px, 340px);
   justify-content: start;
   gap: 28px;
 }

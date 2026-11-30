@@ -295,7 +295,7 @@
                 )}
                 class:has-threat={roomThreats.length > 0}
                 class:planned-room={plannedStation === m.station}
-                class:destination={isGoal}
+                class:tutorial-destination={isGoal}
                 class:destination-reached={goalReached}
                 class:lesson-lane={firstShotLane}
                 data-station={m.station}
@@ -557,10 +557,11 @@
                   <span
                     class="destination-marker"
                     role="img"
-                    aria-label={store.t("app.destination")}
-                    title={store.t("app.destination")}
+                    aria-label={store.t(goalReached ? "basics.reached" : "app.destination")}
+                    title={store.t(goalReached ? "basics.reached" : "app.destination")}
                   >
                     {@html pictogram(goalReached ? "check" : "destination")}
+                    <small>{store.t(goalReached ? "basics.reached" : "basics.target_room")}</small>
                   </span>
                 {/if}
               </section>

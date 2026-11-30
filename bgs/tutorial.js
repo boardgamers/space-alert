@@ -131,7 +131,12 @@ export async function mountLesson(
     },
     cue: (kind, pan) => sound.cue(kind, pan),
   });
-  target.querySelector("#basics-guide")?.before(guide);
+  const mountGuide = () => {
+    const main = target.querySelector("main");
+    if (main) main.prepend(guide);
+    else target.querySelector("#basics-guide")?.before(guide);
+  };
+  mountGuide();
   ui.setPreferences({ locale });
   ui.setPlayer(0);
   const escape = (value) =>
@@ -156,6 +161,9 @@ export async function mountLesson(
       : chapter === "basics" && s.step >= 4
         ? Math.min(s.step - 3, 2)
         : Math.min(s.step, 2);
+  const basicsNavStage = (s) =>
+    s.step <= 1 ? s.step : s.step <= 3 ? 2 : s.step === 4 ? 3 : 4;
+  const basicsNavSteps = [0, 1, 2, 4, 5];
   const label =
     chapter === "planning-phases"
       ? [
@@ -164,7 +172,15 @@ export async function mountLesson(
           t("phases.second"),
           t("tutorial.execute"),
         ]
-      : [t("tutorial.discover"), t("basics.plan"), t("tutorial.execute")];
+      : chapter === "basics"
+        ? [
+            t("tutorial.discover"),
+            t("basics.step_plan_route"),
+            t("basics.step_watch_turns"),
+            t("basics.step_deadline"),
+            t("basics.step_empty_turns"),
+          ]
+        : [t("tutorial.discover"), t("basics.plan"), t("tutorial.execute")];
   const transport = (action, icon, title, disabled = false) =>
     `<button data-guide="${action}" class="quiet icon-button" title="${title}" aria-label="${title}" ${disabled ? "disabled" : ""}>${pictogram(icon)}</button>`;
   function renderGuide(s) {
@@ -172,7 +188,8 @@ export async function mountLesson(
     const toolbar = target.querySelector(".program-toolbar");
     if (toolbar) toolbar.append(programControls);
     else target.querySelector("#hand")?.after(programControls);
-    if (!guide.isConnected) target.querySelector("#basics-guide")?.before(guide);
+    if (!guide.isConnected) mountGuide();
+    if (standalone) document.title = `Space Alert · ${s.title}`;
     const planned = s.state.game.programs[0].some(
       (slot) => slot?.cards?.length,
     );
@@ -180,15 +197,18 @@ export async function mountLesson(
       chapter === "first-shot" &&
       [1, 2].every((i) => s.state.game.programs[0][i]?.cards?.length);
     const stage =
-      chapter === "planning-phases" ? Math.min(s.step, 3) : stageFor(s);
+      chapter === "planning-phases"
+        ? Math.min(s.step, 3)
+        : chapter === "basics"
+          ? basicsNavStage(s)
+          : stageFor(s);
     const phaseLesson = chapter === "planning-phases";
-    const deadline = chapter === "basics" && s.step >= 4;
     const missed =
       LESSONS[index].basics &&
       s.step === 2 &&
       completedTurns(s.state) >= 3 &&
       !s.completed;
-    programControls.innerHTML = `${chapter === "basics" && s.step === 3 ? `<button data-guide="timeout" class="primary icon-label" aria-keyshortcuts="Enter" title="${t("timing.next_scenario")} · ↵" ${s.busy ? "disabled" : ""}>${pictogram("clock")}<span>${t("timing.next_scenario")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}${canPlay(s) ? transport("playback", playing ? "pause" : "right", playing ? t("basics.pause") : t("tutorial.play_program")) : ""}${!LESSONS[index].basics && s.step === 1 ? `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("basics.run_program")} · ↵" ${(chapter === "first-shot" ? !readyToFire : !planned) || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("basics.run_program")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}`;
+    programControls.innerHTML = `${canPlay(s) ? transport("playback", playing ? "pause" : "right", playing ? t("basics.pause") : t("tutorial.play_program")) : ""}${!LESSONS[index].basics && s.step === 1 ? `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("basics.run_program")} · ↵" ${(chapter === "first-shot" ? !readyToFire : !planned) || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("basics.run_program")}</span><kbd aria-hidden="true">↵</kbd></button>` : ""}`;
     if (phaseLesson && s.state.stage === "programming" && s.step > 0) {
       const ready =
         s.state.game.programs[0][(s.state.phase === 1 ? 1 : 4) - 1]?.cards
@@ -200,9 +220,27 @@ export async function mountLesson(
       );
       programControls.innerHTML = `<div class="phase-lesson-controls">${s.state.phase === 1 ? transport("phase-deadline", "forward", t("phases.skip"), !ready || !s.state.game.threats.length || s.busy) : `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("phases.execute")} · ↵" ${!ready || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("phases.execute")}</span><kbd aria-hidden="true">↵</kbd></button>`}<div class="practice-clock"><div><strong data-practice-phase>${t("phases.deadline", { phase: s.state.phase, time: phaseTime })}</strong></div>${transport("phase-clock", s.state.tutorial.clockRunning ? "pause" : "clock", t(s.state.tutorial.clockRunning ? "basics.pause" : "basics.start_clock"))}</div></div>`;
     }
-    guide.innerHTML = `<div class="native-guide-row"><nav class="basics-stages" aria-label="${t("tutorial.steps")}">${label.map((name, i) => `<button data-guide-step="${deadline ? i + 3 : i}" class="quiet ${stage === i ? "active" : ""}" ${i > stage || s.busy ? "disabled" : ""} ${stage === i ? 'aria-current="step"' : ""}><span class="step-number">${i + 1}</span><span>${name}</span></button>`).join("")}</nav><div class="native-guide-tools">${standalone ? `<a href="/">${t("tutorial.local_game")}</a>` : ""}${transport("sound", soundOn ? "speaker" : "muted", soundOn ? t("tutorial.mute_sounds") : t("tutorial.enable_sounds"))}</div></div>
+    const showContinue =
+      s.canContinue &&
+      (chapter !== "energy" || s.step !== 0 || energyDemo === ENERGY_DEMOS.length - 1) &&
+      (chapter !== "battlebots" || s.step !== 0 || battlebotsDemo === BATTLEBOTS_DEMOS.length - 1) &&
+      (!SYSTEMS_DEMOS[chapter] || s.step !== 0 || systemsDemo === SYSTEMS_DEMOS[chapter].length - 1) &&
+      (chapter !== "specializations" || s.step !== 0 || specializationDemo >= 1);
+    const continueButton = showContinue
+      ? chapter === "basics"
+        ? `<button data-guide="continue" class="primary icon-label" title="${t("basics.start_exercise")}" aria-label="${t("basics.start_exercise")}"><span>${t("basics.start_exercise")}</span>${pictogram("right")}</button>`
+        : `<button data-guide="continue" class="primary icon-button" title="${t("tutorial.start")}" aria-label="${t("tutorial.start")}">${pictogram("right")}</button>`
+      : "";
+    const missedAction = missed
+      ? `<button data-guide="previous" class="primary icon-label" ${s.busy ? "disabled" : ""}>${pictogram("left")}<span>${t("basics.edit_route")}</span></button>`
+      : "";
+    const timeoutAction =
+      chapter === "basics" && s.step === 3
+        ? `<button data-guide="timeout" class="primary icon-label" aria-keyshortcuts="Enter" title="${t("timing.next_scenario")} · ↵" ${s.busy ? "disabled" : ""}>${pictogram("clock")}<span>${t("timing.next_scenario")}</span><kbd aria-hidden="true">↵</kbd></button>`
+        : "";
+    guide.innerHTML = `<div class="native-guide-row"><nav class="basics-stages" aria-label="${t("tutorial.steps")}">${label.map((name, i) => `<button data-guide-step="${chapter === "basics" ? basicsNavSteps[i] : i}" class="quiet ${stage === i ? "active" : ""}" ${i > stage || s.busy ? "disabled" : ""} ${stage === i ? 'aria-current="step"' : ""}><span class="step-number">${i + 1}</span><span>${name}</span></button>`).join("")}</nav><div class="native-guide-tools">${standalone ? `<a href="/">${t("tutorial.local_game")}</a>` : ""}${transport("sound", soundOn ? "speaker" : "muted", soundOn ? t("tutorial.mute_sounds") : t("tutorial.enable_sounds"))}</div></div>
       <h1>${escape(s.title)}</h1>${tutorialMissionHeader(chapter, s.step, locale)}${chapter === "energy" && s.step === 0 ? energyDiscovery(energyDemo, locale) : chapter === "battlebots" && s.step === 0 ? battlebotsDiscovery(battlebotsDemo, locale) : SYSTEMS_DEMOS[chapter] && s.step === 0 ? systemsDiscovery(chapter, systemsDemo, locale) : chapter === "specializations" && s.step === 0 ? specializationDiscovery(specializationDemo, locale) : (() => { const copy = missed ? t("tutorial.destination_missed_go_back_and_plan_another_route") : s.text; const lines = String(copy).split(/\n+/).map((l) => l.trim()).filter(Boolean); return lines.length > 1 ? `<ul class="native-guide-list">${lines.map((line) => `<li>${tutorialTextHtml(line, locale)}</li>`).join("")}</ul>` : `<p class="native-guide-text">${tutorialTextHtml(copy, locale)}</p>`; })()}${chapter === "first-shot" && s.step < 2 ? `<p class="lesson-shield-note">${pictogram("shield")}<span>${t("lesson.first-shot.shield")}</span></p>` : ""}
-      <div class="native-guide-controls">${transport("restart", "rewind", t("tutorial.restart_exercise"), s.busy)}${transport("previous", "left", t("tutorial.previous_step"), s.step === 0 || s.busy)}${transport("replay", "restart", t("tutorial.replay_step"), s.busy || s.step === 0)}${s.canContinue && (chapter !== "energy" || s.step !== 0 || energyDemo === ENERGY_DEMOS.length - 1) && (chapter !== "battlebots" || s.step !== 0 || battlebotsDemo === BATTLEBOTS_DEMOS.length - 1) && (!SYSTEMS_DEMOS[chapter] || s.step !== 0 || systemsDemo === SYSTEMS_DEMOS[chapter].length - 1) && (chapter !== "specializations" || s.step !== 0 || specializationDemo >= 1) ? `<button data-guide="continue" class="primary icon-button" title="${t("tutorial.start")}" aria-label="${t("tutorial.start")}">${pictogram("right")}</button>` : ""}${s.completed && (nextChapter || (standalone && LESSONS[index + 1])) ? `<button data-guide="next" class="primary icon-label"><span>${t("tutorial.next_exercise")}</span>${pictogram("right")}</button>` : ""}</div>
+      <div class="native-guide-controls">${transport("restart", "rewind", t("tutorial.restart_exercise"), s.busy)}${missed ? missedAction : transport("previous", "left", t("tutorial.previous_step"), s.step === 0 || s.busy)}${transport("replay", "restart", t("tutorial.replay_step"), s.busy || s.step === 0)}${continueButton}${timeoutAction}${s.completed && (nextChapter || (standalone && LESSONS[index + 1])) ? `<button data-guide="next" class="primary icon-label"><span>${t("tutorial.next_exercise")}</span>${pictogram("right")}</button>` : ""}</div>
       ${s.error ? `<p role="alert">${escape(s.error)}</p>` : ""}`;
     updateTutorialMissionProgress(guide, displayedFrames, locale, displayedLastTurn);
   }

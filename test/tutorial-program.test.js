@@ -82,3 +82,40 @@ test('native first lesson retains a visible localized execution label and enable
     assert.doesNotMatch(basicsView(s, locale, {}), /id="basics-run"[^>]*disabled/);
   }
 });
+
+test('first lesson clock button uses clear labeled states and supports any two moves in turns 1-3', async () => {
+  await loadLocale('en');
+  const s = fixture('basics');
+  s.mission = { phaseEndsMs: [600000] };
+  s.missionStartAt = 0;
+  s.observedAt = 0;
+  s.tutorial.nativeStep = 1;
+  s.tutorial.clockRunning = false;
+  s.tutorial.clockStarted = false;
+  let html = basicsView(s, 'en', {});
+  assert.match(html, /id="lesson-clock"[^>]*>.*<span>Start clock<\/span>/);
+  assert.doesNotMatch(html, /id="lesson-clock"[^>]*disabled/);
+  s.tutorial.clockStarted = true;
+  s.tutorial.clockRunning = true;
+  html = basicsView(s, 'en', {});
+  assert.match(html, /id="lesson-clock"[^>]*>.*<span>Pause<\/span>/);
+  s.tutorial.clockRunning = false;
+  html = basicsView(s, 'en', {});
+  assert.match(html, /id="lesson-clock"[^>]*>.*<span>Resume<\/span>/);
+  place(s, 0, 1, 'blue');
+  place(s, 0, 3, 'lift');
+  assert.doesNotMatch(basicsView(s, 'en', {}), /id="basics-run"[^>]*disabled/);
+  // Deadline scenario disables the countdown button until 1 card is placed.
+  const d = fixture('basics');
+  d.mission = { phaseEndsMs: [600000] };
+  d.missionStartAt = 0;
+  d.observedAt = 595000;
+  d.tutorial.nativeStep = 1;
+  d.tutorial.scenario = 'deadline';
+  d.tutorial.clockRunning = false;
+  assert.match(basicsView(d, 'en', {}), /id="lesson-clock"[^>]*disabled/);
+  place(d, 0, 1, 'blue');
+  html = basicsView(d, 'en', {});
+  assert.doesNotMatch(html, /id="lesson-clock"[^>]*disabled/);
+  assert.match(html, /id="lesson-clock"[^>]*>.*<span>Start countdown<\/span>/);
+});

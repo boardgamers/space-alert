@@ -1245,7 +1245,14 @@ export class ConsoleStore {
   }
 
   private handlePlanningKey = (event: KeyboardEvent) => {
-    if (!this.isPlanning || !this.canOwn || this.activePanel) return;
+    if (
+      this.activePanel ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      (event.shiftKey && event.key !== "W")
+    )
+      return;
     const target = event.target as HTMLElement | null;
     if (
       target?.closest(
@@ -1253,30 +1260,66 @@ export class ConsoleStore {
       )
     )
       return;
+    if (this.rootEl?.querySelector("dialog[open]")) return;
+    if (event.key === "Enter") {
+      const scope = this.rootEl?.parentElement ?? this.rootEl;
+      const run =
+        scope?.querySelector<HTMLButtonElement>("#basics-run") ??
+        scope?.querySelector<HTMLButtonElement>('[data-guide="run"]') ??
+        scope?.querySelector<HTMLButtonElement>('[data-guide="timeout"]');
+      if (!run || !run.getClientRects().length) return;
+      event.preventDefault();
+      if (!run.disabled && !this.pending && !event.repeat) run.click();
+      return;
+    }
+    if (!this.isPlanning || !this.canOwn) return;
     const turns = this.editableTurns;
     if (!turns.length) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      const idx = turns.indexOf(this.insertionTurn ?? turns[0]);
-      if (idx > 0) {
-        event.preventDefault();
-        this.cursor.sync(`${this.crew}/${this.ownPhase}`, turns);
-        this.cursor.select(turns[idx - 1]);
-        this.cursorTick++;
-      }
-    } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      const idx = turns.indexOf(this.insertionTurn ?? turns[0]);
-      if (idx >= 0 && idx < turns.length - 1) {
-        event.preventDefault();
-        this.cursor.sync(`${this.crew}/${this.ownPhase}`, turns);
-        this.cursor.select(turns[idx + 1]);
-        this.cursorTick++;
-      }
-    } else if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
+    if (
+      ![
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Backspace",
+        "Delete",
+        "w",
+        "W",
+      ].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    if (this.pending || event.repeat) return;
+    if (event.key === "Backspace" || event.key === "Delete") {
       this.eraseCurrentTurn();
-    } else if (event.key === "w" || event.key === "W") {
-      event.preventDefault();
+      return;
+    }
+    if (event.key === "w" || event.key === "W") {
       this.waitCurrentTurn();
+      return;
+    }
+    const action = (
+      {
+        ArrowLeft: "red",
+        ArrowRight: "blue",
+        ArrowUp: "lift",
+        ArrowDown: "lift",
+      } as const
+    )[event.key];
+    const turn = this.insertionTurn;
+    if (!action || turn === null || !this.view?.game) return;
+    const hand = [
+      ...(this.view.game.hand ?? []),
+      ...(this.view.game.androidCards ?? []).filter((c) => c.owner === this.crew),
+    ];
+    const card = hand.find((c) =>
+      c.sides?.some((side) => side.length === 1 && side[0] === action),
+    );
+    if (card?.sides) {
+      const side = card.sides.findIndex(
+        (s) => s.length === 1 && s[0] === action,
+      );
+      if (side >= 0) void this.placeCard(turn, [{ id: card.id, side }]);
     }
   };
 
