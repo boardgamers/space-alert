@@ -3,7 +3,7 @@
   import { lessonCopy } from "../../preview/i18n.js";
   import { equipmentPicture, pictogram } from "../../preview/icons.js";
   import { energyCells, fuelRack } from "../../preview/resource-cells.js";
-  import { traitDescriptions, zoneLabel } from "../../preview/text.js";
+  import { traitDescriptions, zoneLabel, missionTitle } from "../../preview/text.js";
   import {
     actionLabel,
     richActionTextHtml,
@@ -87,7 +87,7 @@
     const pulseDamaged = pulse && s.damage.includes("lower-weapon");
     const pulseRangeLabel = pulseDamaged
       ? store.t("tactical.range_one_label")
-      : `${store.t("app.range")} 1–2`;
+      : store.t("tactical.range_label", { range: "1–2" });
     const text =
       target.action === "A"
         ? pulse
@@ -312,7 +312,7 @@
             {store.t("app.mission")}
             <select id="mission" bind:value={setupMission}>
               {#each store.missions as m (m.id)}
-                <option value={m.id}>{m.title}</option>
+                <option value={m.id}>{missionTitle(m.title, store.locale)}</option>
               {/each}
             </select>
           </label>
@@ -434,7 +434,7 @@
             </span>
             {#if inspectedThreat.positionOnTrack}
               <span class="threat-distance">
-                {store.t("app.space")} {inspectedThreat.positionOnTrack}
+                {store.t("app.space_number", { space: inspectedThreat.positionOnTrack })}
               </span>
             {/if}
           </div>
@@ -469,7 +469,7 @@
             <div class="called-threat">
               <h4>{store.t("app.reinforcement")} · {called.name}</h4>
               <p>
-                {called.hp} ♥ · {called.shield} ⛨ · {store.t("app.speed")} {called.speed}
+                {called.hp} ♥ · {called.shield} ⛨ · {store.t("app.speed_value", { speed: called.speed })}
               </p>
               {#each traitDescriptions(called, store.locale) as ct (ct)}
                 <p>{ct}</p>

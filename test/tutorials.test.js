@@ -1,5 +1,5 @@
-import { loadLocale } from "../preview/i18n.js";
-await Promise.all([loadLocale("en"), loadLocale("fr")]);
+import { loadLocale, supportedLocales } from "../preview/i18n.js";
+await Promise.all(supportedLocales.map(loadLocale));
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LESSONS, createLesson } from "../src/tutorials.js";
@@ -102,15 +102,14 @@ test("repair exercise fixes Hacked Shields before its terminal effect", () => {
   assert.equal(r.threats[0].status, "destroyed");
   assert.equal(r.log.filter((e) => e.type === "repair").length, 3);
 });
-test("every catalogue effect has explanatory FR and EN text, and replay names work", () => {
+test("every catalogue effect has explanatory text in every BGS language, and replay names work", () => {
   for (const t of THREATS)
-    for (const locale of ["fr", "en"]) {
-      for (const e of Object.values(t.effects).flat())
-        assert.notEqual(
-          effectDescription(e, locale),
-          e.type,
-          `${t.id}/${e.type}/${locale}`,
-        );
+    for (const locale of supportedLocales) {
+      for (const e of Object.values(t.effects).flat()) {
+        const text = effectDescription(e, locale, t);
+        assert.notEqual(text, e.type, `${t.id}/${e.type}/${locale}`);
+        assert.doesNotMatch(text, /\{\w+\}/, `${t.id}/${e.type}/${locale}: unresolved placeholder`);
+      }
       assert.ok(
         traitDescriptions(t, locale).every((s) => typeof s === "string"),
       );

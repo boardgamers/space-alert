@@ -15,7 +15,7 @@ export function tutorialTextParts(text, locale) {
   return String(text).split(/(\[\[(?:action:(?:weapons|energy|systems|bots)|crew:android:[1-5])\]\])/g)
     .filter(Boolean).map((text) => {
       const crew = /^\[\[crew:android:([1-5])\]\]$/.exec(text);
-      if (crew) return { type: "crew", number: crew[1], label: `${translate(locale, "app.android")} ${crew[1]}` };
+      if (crew) return { type: "crew", number: crew[1], label: translate(locale, "app.android_number", { number: crew[1] }) };
       const match = /^\[\[action:(weapons|energy|systems|bots)\]\]$/.exec(text);
       const action = match && actions[match[1]];
       return action

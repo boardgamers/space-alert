@@ -8,6 +8,8 @@ import {
   loadLocale,
   translate,
   normalizeLocale,
+  supportedLocales,
+  translateCount,
 } from "../preview/i18n.js";
 
 test("catalogs have matching messages/placeholders; chapter metadata is localized without duplicate subtitles", async () => {
@@ -18,6 +20,11 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
     ).then(JSON.parse);
   const en = await read("en"),
     fr = await read("fr");
+  assert.deepEqual(
+    (await readdir(new URL("../preview/locales", import.meta.url))).sort(),
+    supportedLocales.map((locale) => `${locale}.json`).sort(),
+    "Every BGS UI locale must have a catalog",
+  );
   const params = (text) =>
     [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
   for (const file of await readdir(
@@ -27,7 +34,10 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
     assert.deepEqual(Object.keys(catalog).sort(), Object.keys(en).sort());
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(value.trim(), key);
+      assert.equal((value.match(/\n/g) ?? []).length, (en[key].match(/\n/g) ?? []).length, `${file}: ${key} paragraph breaks`);
       assert.deepEqual(params(value), params(en[key]), key);
+      const markup = (text) => [...text.matchAll(/\[\[(?:action|crew):[^\]]+\]\]/g)].map((match) => match[0]).sort();
+      assert.deepEqual(markup(value), markup(en[key]), `${file}: ${key}`);
     }
   }
   const info = JSON.parse(
@@ -48,6 +58,7 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
     "../viewer/components/Dialogs.svelte",
     "../preview/app.js",
     "../preview/text.js",
+    "../preview/tutorial-text.js",
     "../preview/tactical.js",
     "../preview/basics.js",
     "../bgs/tutorial.js",
@@ -83,6 +94,30 @@ test("catalogs have matching messages/placeholders; chapter metadata is localize
   }
 });
 
+test("space forecasts use language-specific whole-count plural forms", async () => {
+  for (const locale of ["en", "fr", "pl", "ru", "zh-CN"]) {
+    await loadLocale(locale);
+    for (const count of [1, 2, 5]) {
+      const category = new Intl.PluralRules(locale).select(count);
+      assert.equal(translateCount(locale, "app.spaces_count", count),
+        translate(locale, `app.spaces_count_${category}`, { count }));
+    }
+  }
+  assert.equal(translateCount("ru", "app.spaces_count", 5), "5 клеток");
+  assert.equal(translateCount("pl", "app.spaces_count", 2), "2 pola");
+});
+
+test("numbered mission titles localize without changing stored mission names", async () => {
+  const { missionTitle } = await import("../preview/text.js");
+  const { missions } = JSON.parse(await readFile(new URL("../mission-data/catalog.json", import.meta.url)));
+  await Promise.all([loadLocale("en"), loadLocale("fr")]);
+  for (const mission of missions) {
+    assert.match(missionTitle(mission.title, "fr"), /\d+$/);
+    assert.equal(missionTitle(mission.title, "en"), mission.title);
+  }
+  assert.equal(missionTitle("Custom mission", "fr"), "Custom mission");
+});
+
 test("loads only the selected catalog, caches it, resolves regional tags, and falls back/retries on failure", async () => {
   const calls = [];
   let failFrench = false;
@@ -106,7 +141,7 @@ test("loads only the selected catalog, caches it, resolves regional tags, and fa
   await Promise.all([loader.load("fr"), loader.load("fr-FR")]);
   assert.equal(calls.length, 1);
   assert.equal(loader.translate("fr", "hello", { name: "Ada" }), "Bonjour Ada");
-  assert.equal(await loader.load("de"), "en");
+  assert.equal(await loader.load("de"), "en"); // absent from this test manifest
   assert.equal(calls.length, 2);
   const retry = createLocaleLoader(
     { en: "en", fr: "fr.json" },
@@ -121,8 +156,15 @@ test("loads only the selected catalog, caches it, resolves regional tags, and fa
   failFrench = false;
   assert.equal(await retry.load("fr"), "fr");
   assert.equal(normalizeLocale("FR-ca"), "fr");
-  assert.equal(normalizeLocale("pt-BR"), "en");
+  assert.equal(normalizeLocale("pt-BR"), "pt-BR");
+  assert.equal(normalizeLocale("pt_PT"), "pt-BR");
   assert.equal(normalizeLocale("pt_BR", ["en", "pt-BR"]), "pt-BR");
+  assert.equal(normalizeLocale("zh-Hant-HK"), "zh-TW");
+  assert.equal(normalizeLocale("zh-HK"), "zh-TW");
+  assert.equal(normalizeLocale("zh-SG"), "zh-CN");
+  assert.equal(normalizeLocale("zh"), "zh-CN");
+  assert.equal(normalizeLocale("de-AT"), "de");
+  assert.equal(normalizeLocale("xx"), "en");
 });
 
 test("late language requests and destroyed viewers cannot override newer preferences", async () => {
@@ -145,12 +187,12 @@ test("late language requests and destroyed viewers cannot override newer prefere
   assert.deepEqual(applied, ["en"]);
 });
 
-test("all tutorial copies load in both languages and unsupported locales use English", async () => {
+test("all tutorial copies load in every BGS language and unsupported locales use English", async () => {
   const { createLessonTutorial } = await import(
     "../src/tutorial-controller.js"
   );
   const { LESSONS } = await import("../src/tutorials.js");
-  for (const language of ["fr-CA", "en-GB", "de"]) {
+  for (const language of [...supportedLocales, "fr-CA", "en-GB", "xx"]) {
     const locale = await loadLocale(language);
     for (const lesson of LESSONS) {
       const tutorial = await createLessonTutorial(lesson.id, {

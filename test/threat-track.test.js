@@ -113,5 +113,5 @@ test("internal threat attack effects show direct damage and impact icon unless e
   assert.match(effectDescription(shortCircuit.effects.Z[0], "en", shortCircuit), /Attack 1.*shields apply/i);
   // External normal attacks remain shielded attacks.
   assert.deepEqual(checkpointAppearance(gunship, gunship.effects.Z), { icon: "laser", value: 3 });
-  assert.match(effectDescription(gunship.effects.Z[0], "en", gunship), /^Attack 3$/);
+  assert.match(effectDescription(gunship.effects.Z[0], "en", gunship), /^Attack 3 hits its zone\.$/);
 });

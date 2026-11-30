@@ -1,4 +1,4 @@
-import { translate } from "./i18n.js";
+import { translate, translateCount } from "./i18n.js";
 import { tutorialTextPlain } from "./tutorial-text.js";
 const choose = (key, locale) =>
   key ? tutorialTextPlain(translate(locale, key), locale) : undefined;
@@ -9,6 +9,22 @@ const zoneLabels = {
 };
 export function zoneLabel(zone, locale) {
   return choose(zoneLabels[zone], locale) ?? zone;
+}
+
+// Mission identifiers and stored titles stay language-independent; only their
+// display labels are localized. Never translate arbitrary user-authored names.
+const missionTitles = {
+  "Test run": "mission.title.test_run",
+  Simulation: "mission.title.simulation",
+  "Advanced simulation": "mission.title.advanced_simulation",
+  Mission: "mission.title.mission",
+  "Double-action easy mission": "mission.title.double_action_easy",
+  "Double-action mission": "mission.title.double_action",
+};
+export function missionTitle(title, locale) {
+  const match = /^(.*) ([1-9]\d*)$/.exec(title ?? "");
+  const key = match && missionTitles[match[1]];
+  return key ? translate(locale, key, { number: match[2] }) : title;
 }
 const specials = {
   rocketeer: [
@@ -242,42 +258,59 @@ export function effectDescription(e, locale, threat = null) {
       const direct =
         (threat?.position === "internal" && e.mode !== "shielded") ||
         e.mode === "direct";
-      const extraMode =
-        e.mode && e.mode !== "normal" && !(direct && e.mode === "direct")
-          ? " · " + w(e.mode)
-          : "";
-      text = `${direct ? t("text.direct_damage_amount", { amount: w(e.amount) }) : `${t("text.attack")} ${w(e.amount)}`}${e.zones && e.zones !== "own" ? " · " + w(e.zones) : ""}${extraMode}`;
+      const scope = e.zones ?? "own";
+      text = t(`text.effect.${direct ? "direct_attack" : "attack"}.${scope}`, {
+        amount: w(e.amount),
+        zone: w(scope),
+      });
+      if (e.mode && e.mode !== "normal" && !(direct && e.mode === "direct"))
+        text += " " + t(`text.effect.attack_mode.${e.mode}`);
       break;
     }
     case "heal":
-      text = `${t("text.heal")} ${w(e.amount)}`;
+      text =
+        e.amount === "half"
+          ? t("text.effect.heal_half")
+          : t("text.effect.heal", { amount: w(e.amount) });
       break;
     case "change":
-      text = `${e.stat === "shield" ? t("text.armor") : w(e.stat)} ${e.amount >= 0 ? "+" : ""}${e.amount}`;
+      text = t(
+        e.amount >= 0 ? "text.effect.increase_stat" : "text.effect.decrease_stat",
+        {
+          stat: e.stat === "shield" ? t("text.armor") : w(e.stat),
+          amount: Math.abs(e.amount),
+        },
+      );
       break;
     case "set":
-      text = `${e.stat === "shield" ? t("text.armor") : w(e.stat)} = ${e.amount}`;
+      text = t("text.effect.set_stat", {
+        stat: e.stat === "shield" ? t("text.armor") : w(e.stat),
+        amount: e.amount,
+      });
       break;
     case "flag":
       text = w(e.name);
       break;
     case "drain":
-      text = `${t("text.drain")} ${e.amount ?? t("text.all_energy")} · ${w(e.system)}${e.zones ? " · " + w(e.zones) : ""}`;
+      text = t(
+        `text.effect.drain.${e.zones ?? "own"}.${e.amount == null ? "all" : "amount"}`,
+        { amount: e.amount, system: w(e.system), zone: w(e.zones) },
+      );
       break;
     case "move":
       text =
         e.direction === "lift"
           ? t("text.change_deck_lift")
-          : `${t("text.move")} ${w(e.direction)}`;
+          : t(`text.effect.move.${e.direction}`);
       break;
     case "drain-or-damage":
       text = t("text.drain_1_reactor_energy_or_deal_1_damage");
       break;
     case "knockout":
-      text = `${t("text.knock_out_crew")} ${w(e.scope)}`;
+      text = t(`text.effect.knockout.${e.scope}`);
       break;
     case "delay":
-      text = `${t("text.delay_crew")} ${w(e.scope)}`;
+      text = t(`text.effect.delay.${e.scope}`);
       break;
     case "slime-spread":
       text = t("text.each_slime_spreads_one_station_toward_the_opposite");
@@ -315,9 +348,9 @@ export function effectDescription(e, locale, threat = null) {
       text = t("text.fill_its_shield_from_its_reactor");
       break;
     case "leak":
-      text = t("text.empty_and_deal_that_much_damage", {
-        value1: w(e.system),
-        value2: e.zones ? " · " + w(e.zones) : "",
+      text = t(`text.effect.leak.${e.zones ?? "own"}`, {
+        system: w(e.system),
+        zone: w(e.zones),
       });
       break;
     case "jump":
@@ -328,18 +361,14 @@ export function effectDescription(e, locale, threat = null) {
             : t("text.right_835203"),
       });
       break;
-    case "call":
-      text = t("text.spawn_the_assigned_reinforcement", {
-        value1:
-          e.position === "internal" ? t("app.internal") : t("text.external"),
-        value2:
-          e.zone && e.zone !== "internal"
-            ? " · " + (e.zone === "own" ? t("text.same_zone") : w(e.zone))
-            : "",
-      });
+    case "call": {
+      const position = e.position === "internal" ? "internal" : "external";
+      const zone = e.zone && e.zone !== "internal" ? e.zone : "unspecified";
+      text = t(`text.effect.call.${position}.${zone}`, { zone: w(zone) });
       if (e.undamagedSpeed)
-        text += t("text.if_fewer_than_2_damage_reinforcement_speed_1");
+        text += " " + t("text.if_fewer_than_2_damage_reinforcement_speed_1");
       break;
+    }
     case "heal-others":
       text = t("text.heal_damage_from_all_threats", {
         amount: e.amount,
@@ -480,7 +509,7 @@ export function eventDescription(e, locale, threats) {
     }),
     computer: t("text.computer_maintained_phase", { phase: e.phase }),
     "computer-missed": t("text.computer_missed_phase", { phase: e.phase }),
-    "rocket-launched": t("text.rocket_s_launched", { count: e.count }),
+    "rocket-launched": translateCount(locale, "text.rockets_launched", e.count),
     "launch-interceptors": t("text.interceptor_launch"),
     "bots-activated": t("text.battlebots_activated"),
     "bots-reactivated": t("text.battlebots_reactivated"),

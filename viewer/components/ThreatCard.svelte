@@ -1,5 +1,6 @@
 <script lang="ts">
   import { threatIllustration } from "../../preview/art.js";
+  import { translateCount } from "../../preview/i18n.js";
   import { pictogram, shipLocator } from "../../preview/icons.js";
   import { effectDescription, zoneLabel } from "../../preview/text.js";
   import {
@@ -33,7 +34,7 @@
     !gone && typeof space === "number" && Number.isFinite(space)
       ? range !== null
         ? store.t("app.distance_range", { space, range })
-        : `${store.t("app.space")} ${space}`
+        : store.t("app.space_number", { space })
       : "",
   );
   const alignZone = $derived.by(() => {
@@ -97,7 +98,7 @@
   const cells = $derived.by(() => {
     if (!track) return [];
     const turnLabel = (turn: number) =>
-      turn === finalTurn ? store.t("app.jump") : `${store.t("app.turn")} ${turn}`;
+      turn === finalTurn ? store.t("app.jump") : store.t("app.turn_number", { turn });
     return Array.from({ length: track.length }, (_, i) => {
       const n = track.length - i;
       const mark = track.marks.find(([pos]) => pos === n)?.[1];
@@ -111,7 +112,7 @@
       const spaceInfo =
         rangeNum !== null
           ? store.t("app.distance_range", { space: n, range: rangeNum })
-          : `${store.t("app.space")} ${n}`;
+          : store.t("app.space_number", { space: n });
       const markInfo =
         mark && effects.length
           ? `${mark}: ${effects.map((ef) => effectDescription(ef, store.locale, threat)).join(" · ")}`
@@ -195,13 +196,13 @@
     type="button"
     class="threat-card"
     data-inspect={threat.instance}
-    data-inspect-title={`${threat.name} · ${store.t("app.turn")} ${threat.turn}`}
+    data-inspect-title={`${threat.name} · ${store.t("app.turn_number", { turn: threat.turn })}`}
     aria-haspopup="dialog"
-    aria-label={`${threat.name} · ${store.t("app.turn")} ${threat.turn} · ${internal ? (threat.stations ?? []).map((s) => stationLabel(s, store.locale)).join(", ") : zoneLabel(threat.zone ?? "white", store.locale)} · ${store.t("app.details")}`}
+    aria-label={`${threat.name} · ${store.t("app.turn_number", { turn: threat.turn })} · ${internal ? (threat.stations ?? []).map((s) => stationLabel(s, store.locale)).join(", ") : zoneLabel(threat.zone ?? "white", store.locale)} · ${store.t("app.details")}`}
     onclick={() =>
       store.openInspect(
         { kind: "threat", instance: threat.instance },
-        `${threat.name} · ${store.t("app.turn")} ${threat.turn}`,
+        `${threat.name} · ${store.t("app.turn_number", { turn: threat.turn })}`,
       )}
   >
     <span class="threat-heading">
@@ -209,7 +210,7 @@
         <strong>{threat.name}</strong>
         <span
           class="threat-timing"
-          title={`${store.t("app.arrival_on_turn")} ${threat.turn}`}
+          title={`${store.t("app.arrival_on_turn_number", { turn: threat.turn })}`}
         >
           T{threat.turn}
         </span>
@@ -236,8 +237,8 @@
         <span
           class="symbol-stat"
           role="img"
-          title={`${threat.speed} ${store.t("app.spaces_per_turn")}`}
-          aria-label={`${threat.speed} ${store.t("app.spaces_per_turn")}`}
+          title={store.t("app.speed_spaces_per_turn", { speed: threat.speed })}
+          aria-label={store.t("app.speed_spaces_per_turn", { speed: threat.speed })}
         >
           {@html pictogram("speed")}<span>{threat.speed}</span>
         </span>
@@ -313,7 +314,7 @@
     <div
       class="approach-track"
       role="group"
-      aria-label={`${store.t("tactical.trajectory")} ${track.id} · ${track.length} ${store.t("app.spaces")}`}
+      aria-label={`${store.t("tactical.trajectory")} ${track.id} · ${translateCount(store.locale, "app.spaces_count", track.length)}`}
     >
       <div class="track-distance" style="--track-length:{track.length}">
         {#if rangeBands.length}
@@ -371,7 +372,7 @@
                 : group.stealthed
                   ? ` · ${store.t("app.stealth_badge")}`
                   : ""}
-              {@const tip = `${group.turn === finalTurn ? store.t("app.jump") : `${store.t("app.turn")} ${group.turn}`} · ${group.positions.length} ${store.t("app.spaces")}${stateNote}`}
+              {@const tip = `${group.turn === finalTurn ? store.t("app.jump") : store.t("app.turn_number", { turn: group.turn })} · ${translateCount(store.locale, "app.spaces_count", group.positions.length)}${stateNote}`}
               <span
                 class:forecast-tone-0={i % 2 === 0}
                 class:forecast-tone-1={i % 2 === 1}

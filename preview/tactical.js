@@ -121,7 +121,7 @@ export function createTacticalView({
         } else if (station === "white-upper") {
           const phases = ship.computer ?? [false, false, false];
           bayStatus = `<span class="computer-pips" aria-hidden="true">${phases.map((ok, i) => `<i class="computer-pip ${ok ? "maintained" : ""}">${i + 1}</i>`).join("")}</span>`;
-          bayLabel = `${c} · ${phases.map((ok, i) => `${t("app.phase")} ${i + 1} : ${ok ? t("app.maintained") : t("app.not_maintained")}`).join(" · ")}`;
+          bayLabel = `${c} · ${phases.map((ok, i) => `${t("app.phase_number", { phase: i + 1 })} : ${ok ? t("app.maintained") : t("app.not_maintained")}`).join(" · ")}`;
         } else if (station === "blue-upper" || station === "red-lower") {
           const bayBot = (ship.bots ?? []).find(
             (b) => b.station === station && b.owner === null,
@@ -199,7 +199,7 @@ export function createTacticalView({
                 th.repair === "bots" || th.repair === "space-bots";
               const repairIcon = intruder ? "bots" : th.repair;
               const tip = `${th.name} · ${pending ? `T${th.turn}` : `${hp}/${th.hp}`}`;
-              return `<button type="button" class="ship-threat-token ${pending ? "pending" : ""} ${intruder ? "intruder" : "malfunction"}" data-inspect="${esc(th.instance)}" data-inspect-title="${esc(th.name)} · ${t("app.turn")} ${th.turn}" aria-haspopup="dialog" title="${esc(tip)}" aria-label="${esc(tip)}">${threatIllustration(th)}${repairIcon ? `<span class="ship-threat-repair">${pictogram(repairIcon)}</span>` : ""}<b>${pending ? `T${th.turn}` : hp}</b></button>`;
+              return `<button type="button" class="ship-threat-token ${pending ? "pending" : ""} ${intruder ? "intruder" : "malfunction"}" data-inspect="${esc(th.instance)}" data-inspect-title="${esc(th.name)} · ${t("app.turn_number", { turn: th.turn })}" aria-haspopup="dialog" title="${esc(tip)}" aria-label="${esc(tip)}">${threatIllustration(th)}${repairIcon ? `<span class="ship-threat-repair">${pictogram(repairIcon)}</span>` : ""}<b>${pending ? `T${th.turn}` : hp}</b></button>`;
             })
             .join("");
           const deckName =
@@ -215,7 +215,7 @@ export function createTacticalView({
     const spaceFlight = pilotsInSpace.length
       ? `<div class="interceptor-space">${pilotsInSpace
           .map((p) => {
-            const labelText = `${t("app.interceptors")} · ${crewLabel(p.id)} · ${t("app.range")} ${p.space}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}`;
+            const labelText = `${t("app.interceptors")} · ${crewLabel(p.id)} · ${t("tactical.range_label", { range: p.space })}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}`;
             return `<div class="space-pilot ${p.knockedOut ? "out" : ""}" role="img" title="${esc(labelText)}" aria-label="${esc(labelText)}"><span class="space-ship">${equipmentPicture("interceptor")}</span><span class="space-pilot-crew" style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)}` : ""}">${isAndroid(p.id) ? equipmentPicture("android") : crewAvatar(p.id) ? `<img class="pawn-avatar" src="${esc(crewAvatar(p.id))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : pictogram("crew")}<b>${p.id + 1}</b></span><span class="space-range" aria-hidden="true">${[1, 2, 3].map((r) => `<i class="${r <= p.space ? "reached" : ""} ${r === p.space ? "active" : ""}">${r}</i>`).join("")}</span></div>`;
           })
           .join("")}</div>`

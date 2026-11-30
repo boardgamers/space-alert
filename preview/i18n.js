@@ -1,16 +1,31 @@
 // Only filenames are bundled. Capture the entry URL while the classic BGS
 // script is executing; neither the host page nor its <base> owns our assets.
-const sourceFiles = { en: "locales/en.json", fr: "locales/fr.json" };
+// Keep in sync with BGS's packages/models/locale.ts. The bundled manifest
+// replaces these source paths with content-hashed assets at build time.
+export const supportedLocales = [
+  "en", "de", "fr", "pl", "ro", "el", "hi", "ru", "da", "pt-BR",
+  "ko", "zh-TW", "zh-CN", "vi", "it", "nl", "fa", "es", "ms", "hu",
+];
+const sourceFiles = Object.fromEntries(
+  supportedLocales.map((locale) => [locale, `locales/${locale}.json`]),
+);
 const files = typeof BGS_LOCALES === "undefined" ? sourceFiles : BGS_LOCALES;
 const assetBase = new URL(".", import.meta.url);
 
 export function normalizeLocale(value = "en", available = Object.keys(files)) {
   const tag = String(value).replaceAll("_", "-").toLowerCase();
-  return (
-    available.find((locale) => locale.toLowerCase() === tag) ??
-    available.find((locale) => locale.toLowerCase() === tag.split("-")[0]) ??
-    "en"
-  );
+  const exact = available.find((locale) => locale.toLowerCase() === tag);
+  if (exact) return exact;
+  const [language, region] = tag.split("-");
+  if (language === "zh") {
+    const variant = ["tw", "hk", "mo", "hant"].includes(region)
+      ? "zh-TW"
+      : "zh-CN";
+    return available.find((locale) => locale.toLowerCase() === variant.toLowerCase()) ?? "en";
+  }
+  if (language === "pt")
+    return available.find((locale) => locale.toLowerCase() === "pt-br") ?? "en";
+  return available.find((locale) => locale.toLowerCase() === language) ?? "en";
 }
 
 async function readCatalog(url) {
@@ -75,6 +90,14 @@ export function createLocaleLoader(manifest, base, read = readCatalog) {
 const loader = createLocaleLoader(files, assetBase);
 export const loadLocale = loader.load;
 export const translate = loader.translate;
+
+// Plural categories are language-specific (e.g. Slavic languages need few and
+// many, not merely singular/plural). Keep the whole count phrase in each catalog.
+export function translateCount(locale, key, count) {
+  const selected = normalizeLocale(locale);
+  const category = new Intl.PluralRules(selected).select(count);
+  return translate(selected, `${key}_${category}`, { count });
+}
 
 // Live BGS preference updates may race network requests. Only the last request
 // is allowed to change the visible language; destruction also invalidates it.

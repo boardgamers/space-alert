@@ -75,7 +75,7 @@
       {#each crewIndices as i (i)}
         {@const isBot = g.solo || i >= view.players.length}
         <option value={String(i)}>
-          {isBot ? `${store.t("app.android")} ${i + 1}` : store.playerName(i)}
+          {isBot ? store.t("app.android_number", { number: i + 1 }) : store.playerName(i)}
         </option>
       {/each}
     </select>
@@ -91,7 +91,7 @@
         {@const av = !isBot ? store.playerAvatarUrl(i) : ""}
         {@const color = !isBot ? store.playerColor(i) : ""}
         {@const shortLabel = isBot ? String(i + 1) : store.playerName(i)}
-        {@const fullLabel = `${isBot ? `${store.t("app.android")} ${i + 1}` : store.playerName(i)}${spec ? " · " + specialName(spec, store.locale) : ""}`}
+        {@const fullLabel = `${isBot ? store.t("app.android_number", { number: i + 1 }) : store.playerName(i)}${spec ? " · " + specialName(spec, store.locale) : ""}`}
         <button
           type="button"
           data-choice-value={i}
@@ -151,7 +151,7 @@
                   : store.t("app.action"),
             )
             .join(" + ") || store.t("app.empty")}
-        {@const fullTip = `${store.t("app.turn")} ${slot.turn} · ${cardDesc}${routeDesc ? " · " + routeDesc : ""}`}
+        {@const fullTip = `${store.t("app.turn_number", { turn: slot.turn })} · ${cardDesc}${routeDesc ? " · " + routeDesc : ""}`}
         {@const isInsertion = editable && slot.turn === insertionTurn}
         {@const isLocked = phaseForTurn(slot.turn) < store.ownPhase}
         {@const isFuture = phaseForTurn(slot.turn) > store.ownPhase}
@@ -512,7 +512,7 @@
             >
               {#each Array.from({ length: view.crewSize }, (_, id) => id) as id (id)}
                 <option value={String(id)}>
-                  {store.t("app.crew_49685c")} {id + 1}
+                  {store.t("app.crew_number", { number: id + 1 })}
                 </option>
               {/each}
             </select>
@@ -533,7 +533,7 @@
             >
               {#each Array.from({ length: view.crewSize }, (_, id) => id) as id (id)}
                 <option value={String(id)}>
-                  {store.t("app.crew_49685c")} {id + 1}
+                  {store.t("app.crew_number", { number: id + 1 })}
                 </option>
               {/each}
             </select>
@@ -559,7 +559,7 @@
                 store.selected = [];
               })}
           >
-            {store.t("app.send_to")} {p.seat + 1}
+            {store.t("app.send_to_seat", { seat: p.seat + 1 })}
           </button>
         {/each}
       {/if}
@@ -573,7 +573,12 @@
             class="score-summary"
             class:survived={res.outcome.survived}
             class:lost={!res.outcome.survived}
-            aria-label={`${store.t("app.score")} ${res.outcome.score} · ${res.outcome.threatPoints} ${store.t("app.threats_87b951")} + ${res.outcome.visual} ${store.t("app.visual")} − ${res.outcome.penalties} ${store.t("app.penalties")}`}
+            aria-label={store.t("app.score_summary", {
+              score: res.outcome.score,
+              threatPoints: res.outcome.threatPoints,
+              visual: res.outcome.visual,
+              penalties: res.outcome.penalties,
+            })}
           >
             <span class="score-total" title={store.t("app.score")}>
               {@html pictogram(res.outcome.survived ? "check" : "close")}
@@ -582,21 +587,21 @@
             <span
               class="symbol-stat"
               role="img"
-              title={`${store.t("app.threats_87b951")} : +${res.outcome.threatPoints}`}
+              title={store.t("app.score_threat_points", { threatPoints: res.outcome.threatPoints })}
             >
               {@html pictogram("impact")}<span>+{res.outcome.threatPoints}</span>
             </span>
             <span
               class="symbol-stat"
               role="img"
-              title={`${store.t("app.visual")} : +${res.outcome.visual}`}
+              title={store.t("app.score_visual_points", { visual: res.outcome.visual })}
             >
               {@html pictogram("observation")}<span>+{res.outcome.visual}</span>
             </span>
             <span
               class="symbol-stat"
               role="img"
-              title={`${store.t("app.penalties")} : −${res.outcome.penalties}`}
+              title={store.t("app.score_penalty_points", { penalties: res.outcome.penalties })}
             >
               {@html pictogram("warning")}<span>−{res.outcome.penalties}</span>
             </span>
@@ -607,7 +612,7 @@
           <p class="resolution-step-label">
             {res.turn > res.lastTurn
               ? store.t("app.final_threat_movement")
-              : `${store.t("app.turn")} ${res.turn} · ${
+              : `${store.t("app.turn_number", { turn: res.turn })} · ${
                   ({
                     appear: store.t("app.appearances"),
                     crew: store.t("app.crew_actions"),

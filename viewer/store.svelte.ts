@@ -10,7 +10,7 @@ import { plannedRoute } from "../preview/program-route.js";
 import { createReplay } from "../preview/replay.js";
 import { createResolutionEffects } from "../preview/resolution-effects.js";
 import { createSoundDesign } from "../preview/sound.js";
-import { eventDescription } from "../preview/text.js";
+import { eventDescription, missionTitle } from "../preview/text.js";
 import {
   announcementText,
   avatarUrl,
@@ -242,7 +242,7 @@ export class ConsoleStore {
   }
 
   playerName(i: number): string {
-    return this.view?.players[i]?.name ?? `${this.t("app.player")} ${i + 1}`;
+    return this.view?.players[i]?.name ?? this.t("app.player_number", { number: i + 1 });
   }
 
   get isBasic(): boolean {
@@ -495,7 +495,7 @@ export class ConsoleStore {
         countdown: this.t("app.stand_by_for_launch"),
         programming: v.tutorial
           ? lessonCopy(v.tutorial.id, this.locale).title
-          : v.mission.title,
+          : missionTitle(v.mission.title, this.locale),
         resolution: res?.outcome
           ? res.outcome.survived
             ? this.t("app.back_to_base")
@@ -557,7 +557,7 @@ export class ConsoleStore {
     const caption = v.tutorial
       ? ""
       : untimedPlanning
-        ? `${this.t("app.phase_ed3301")} ${v.phase}/${phaseCount}`
+        ? this.t("app.phase_progress", { phase: v.phase, total: phaseCount })
         : v.stage === "programming"
           ? v.phase < phaseCount
             ? this.t("app.phase_locks_total", {
@@ -673,7 +673,7 @@ export class ConsoleStore {
             key: `t-${e.turn}`,
             label: isJump
               ? this.t("app.jump")
-              : `${this.t("app.turn")} ${e.turn}`,
+              : this.t("app.turn_number", { turn: e.turn }),
             turn: e.turn,
             isJump,
             items: [],
@@ -683,14 +683,15 @@ export class ConsoleStore {
         const [icon, tone] = iconAndTone(e);
         // Strip the redundant "Crew N · " prefix when rendering a structured crew badge.
         const raw = eventDescription(e, this.locale, threats);
-        const crewPrefix =
+        const crewPrefixes =
           e.crew !== undefined
-            ? `${this.t("app.crew_49685c")} ${e.crew + 1} · `
-            : "";
-        const text =
-          crewPrefix && raw.startsWith(crewPrefix)
-            ? raw.slice(crewPrefix.length)
-            : raw;
+            ? [
+                `${this.t("app.crew_number", { number: e.crew + 1 })} · `,
+                `${this.t("app.crew_49685c")} ${e.crew + 1} · `,
+              ]
+            : [];
+        const prefix = crewPrefixes.find((candidate) => raw.startsWith(candidate));
+        const text = prefix ? raw.slice(prefix.length) : raw;
         group.items.push({
           id: `${e.id ?? i}`,
           icon,
@@ -742,7 +743,7 @@ export class ConsoleStore {
     return {
       mode: "planning",
       groups: items.length
-        ? [{ key: "plan", label: v.mission.title, turn: null, isJump: false, items }]
+        ? [{ key: "plan", label: missionTitle(v.mission.title, this.locale), turn: null, isJump: false, items }]
         : [],
     };
   }

@@ -90,6 +90,7 @@
   class:preparing={store.isPreparing}
   class:learning-basics={store.isSimpleShip}
   lang={store.locale}
+  dir={store.locale === "fa" ? "rtl" : "ltr"}
   bind:this={rootEl}
 >
   <Header {store} />

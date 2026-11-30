@@ -143,7 +143,7 @@ export function announcementText(
       event.position === "internal"
         ? t("app.internal")
         : zoneLabel(event.zone ?? "white", locale);
-    return `${t("app.turn")} ${event.turn} · ${kind} · ${where}`;
+    return `${t("app.turn_number", { turn: event.turn })} · ${kind} · ${where}`;
   }
   if (event.type === "phase-start")
     return t("app.phase_begins", { phase: event.phase });

@@ -42,7 +42,7 @@
   }
 
   function crewLabel(id: number): string {
-    return store.view?.players[id]?.name ?? `${store.t("app.android")} ${id + 1}`;
+    return store.view?.players[id]?.name ?? store.t("app.android_number", { number: id + 1 });
   }
 
   function crewAvatar(id: number): string {
@@ -84,7 +84,7 @@
     const pulseDamaged = pulse && s.damage.includes("lower-weapon");
     const pulseRangeLabel = pulseDamaged
       ? store.t("tactical.range_one_label")
-      : `${store.t("app.range")} 1–2`;
+      : store.t("tactical.range_label", { range: "1–2" });
     const pulseRangeShort = pulseDamaged
       ? store.t("tactical.range_one_short")
       : "R1–2";
@@ -153,7 +153,7 @@
       {#if pilotsInSpace.length}
         <div class="interceptor-space">
           {#each pilotsInSpace as p (p.id)}
-            {@const labelText = `${store.t("app.interceptors")} · ${crewLabel(p.id)} · ${store.t("app.range")} ${p.space}${p.knockedOut ? " · " + store.t("tactical.knocked_out") : ""}`}
+            {@const labelText = `${store.t("app.interceptors")} · ${crewLabel(p.id)} · ${store.t("tactical.range_label", { range: p.space })}${p.knockedOut ? " · " + store.t("tactical.knocked_out") : ""}`}
             {@const av = crewAvatar(p.id)}
             {@const color = store.playerColor(p.id)}
             <div
@@ -411,7 +411,7 @@
                       title={m.station === "blue-lower"
                         ? `${m.cName} · ${store.t("tactical.rockets_remaining", { count: ship.rockets ?? 0 })}`
                         : m.station === "white-upper"
-                          ? `${m.cName} · ${(ship.computer ?? [false, false, false]).map((ok, i) => `${store.t("app.phase")} ${i + 1} : ${ok ? store.t("app.maintained") : store.t("app.not_maintained")}`).join(" · ")}`
+                          ? `${m.cName} · ${(ship.computer ?? [false, false, false]).map((ok, i) => `${store.t("app.phase_number", { phase: i + 1 })} : ${ok ? store.t("app.maintained") : store.t("app.not_maintained")}`).join(" · ")}`
                           : botState
                             ? `${m.cName} · ${store.t(`tactical.squad_${botState}`)}`
                             : interceptorInSpace
@@ -516,14 +516,14 @@
                       class:intruder
                       class:malfunction={!intruder}
                       data-inspect={th.instance}
-                      data-inspect-title={`${th.name} · ${store.t("app.turn")} ${th.turn}`}
+                      data-inspect-title={`${th.name} · ${store.t("app.turn_number", { turn: th.turn })}`}
                       aria-haspopup="dialog"
                       title={tip}
                       aria-label={tip}
                       onclick={() =>
                         store.openInspect(
                           { kind: "threat", instance: th.instance },
-                          `${th.name} · ${store.t("app.turn")} ${th.turn}`,
+                          `${th.name} · ${store.t("app.turn_number", { turn: th.turn })}`,
                         )}
                     >
                       {@html threatIllustration(th)}
@@ -549,7 +549,7 @@
                       ? equipmentPicture("android")
                       : pictogram("crew")}
                     <b>{store.crew + 1}</b>
-                    <small>{store.t("app.turn")} {store.previewTurn}</small>
+                    <small>{store.t("app.turn_number", { turn: store.previewTurn })}</small>
                   </span>
                 {/if}
 

@@ -17,7 +17,7 @@
 <div class="section-heading threat-section-heading" hidden={store.hideEmptyTutorialThreats}>
   <h2 id="threat-title">{store.t("app.detected_threats")}</h2>
   <span id="phase">
-    {store.view?.phase ? `${store.t("app.phase_ed3301")} ${store.view.phase}` : ""}
+    {store.view?.phase ? store.t("app.phase_number", { phase: store.view.phase }) : ""}
   </span>
 </div>
 

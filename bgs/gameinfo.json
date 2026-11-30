@@ -435,6 +435,1338 @@
             "hash": "91ae7141b6a3c3ae"
           }
         }
+      },
+      "de": {
+        "tutorial.chapters.basics.title": {
+          "label": "Hier geht’s los: Runden planen",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Runden und Planungsphasen",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Ihr erster Schuss",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energie und Koordination",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Eine Störung beheben",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebots und Abfangjäger",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Waffen und Raketen im Unterdeck",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computer, Sichtkontrolle und Verzögerungen",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Heroische Aktionen und Eindringlinge",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Zwei Aktionen nacheinander",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Bedrohungen aus der Erweiterung",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Spezialisierungen",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "pl": {
+        "tutorial.chapters.basics.title": {
+          "label": "Zacznij tutaj: planowanie tur",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Fazy ​​zegara i planowania",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Twój pierwszy strzał",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energia i koordynacja",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Naprawa awarii",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battleboty i przechwytywacze",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Broń i rakiety na dolnym pokładzie",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Komputer, obserwacja i opóźnienia",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Bohaterskie czyny i intruzi",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Po kolei dwie akcje",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Zagrożenia ekspansji",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Specjalizacje",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "ro": {
+        "tutorial.chapters.basics.title": {
+          "label": "Începe aici: planificarea turelor",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Ceasul și fazele de planificare",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Prima ta lovitură",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energie și coordonare",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Repararea unei defecțiuni",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebot și interceptori",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Arme și rachete de pe puntea inferioară",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computer, vizual și întârzieri",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Acțiuni eroice și intruși",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Două acțiuni, în ordine",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Amenințări de expansiune",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Specializări",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "el": {
+        "tutorial.chapters.basics.title": {
+          "label": "Ξεκινήστε εδώ: προγραμματισμός γύρων",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Το ρολόι και οι φάσεις προγραμματισμού",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Η πρώτη σου βολή",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Ενέργεια και συντονισμός",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Επισκευή δυσλειτουργίας",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebots και αναχαιτιστές",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Όπλα και ρουκέτες κάτω καταστρώματος",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Υπολογιστής, οπτική και καθυστερήσεις",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Ηρωικές ενέργειες και εισβολείς",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Δύο ενέργειες κατά σειρά",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Επεκτατικές απειλές",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Εξειδικεύσεις",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "hi": {
+        "tutorial.chapters.basics.title": {
+          "label": "यहाँ से शुरू करें: बारी की योजना",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "घड़ी और योजना चरण",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "आपका पहला शॉट",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "ऊर्जा और समन्वय",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "किसी खराबी को सुधारना",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "बैटलबॉट्स और इंटरसेप्टर",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "निचले डेक के हथियार और रॉकेट",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "कंप्यूटर, दृश्य और देरी",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "वीरतापूर्ण कार्य और घुसपैठिए",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "क्रम में दो क्रियाएँ",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "विस्तार की धमकियाँ",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "विशेषज्ञता",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "ru": {
+        "tutorial.chapters.basics.title": {
+          "label": "Начните здесь: планирование ходов",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Таймер и фазы планирования",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Ваш первый выстрел",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Энергия и координация",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Устранение неисправности",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Боевые роботы и перехватчики",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Оружие и ракеты нижней палубы",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Компьютер, обзор и задержки",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Героические действия и захватчики",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Два действия по порядку",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Угрозы из дополнения",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Специализации",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "da": {
+        "tutorial.chapters.basics.title": {
+          "label": "Start her: planlæg turene",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Uret og planlægningsfasen",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Dit første skud",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energi og koordination",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Reparation af en funktionsfejl",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebots og interceptorer",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Nedre dæks våben og raketter",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computer, udsyn og forsinkelser",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Heroiske handlinger og ubudne gæster",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "To handlinger, i rækkefølge",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Ekspansionstrusler",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Specialiseringer",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "pt-BR": {
+        "tutorial.chapters.basics.title": {
+          "label": "Comece aqui: planejando turnos",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "O relógio e as fases de planejamento",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Seu primeiro tiro",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energia e coordenação",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Reparando um mau funcionamento",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebots e interceptadores",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Armas e foguetes do convés inferior",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computador, visual e atrasos",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Ações heroicas e intrusos",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Duas ações, em ordem",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Ameaças de expansão",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Especializações",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "ko": {
+        "tutorial.chapters.basics.title": {
+          "label": "여기서 시작: 턴 계획하기",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "시계 및 계획 단계",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "첫 번째 샷",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "에너지와 조화",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "오작동 수리",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "배틀봇과 인터셉터",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "하부 갑판 무기 및 로켓",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "컴퓨터, 시각 및 지연",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "영웅적인 행동과 침입자",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "두 가지 작업을 순서대로",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "확장 위협",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "전문화",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "zh-TW": {
+        "tutorial.chapters.basics.title": {
+          "label": "從這裡開始：規劃回合",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "計時與規劃階段",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "第一次開火",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "能量與協作",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "修復系統故障",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "戰鬥機器人與攔截機",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "下層武器與火箭",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "電腦維護、目視確認與行動延遲",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "英雄行動與入侵者",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "兩個行動，按序執行",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "擴展版威脅",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "船員專精",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "zh-CN": {
+        "tutorial.chapters.basics.title": {
+          "label": "从这里开始：规划回合",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "计时与规划阶段",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "第一次开火",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "能量与协作",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "修复系统故障",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "战斗机器人与拦截机",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "下层武器与火箭",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "电脑维护、目视确认与行动延迟",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "英雄行动与入侵者",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "两个行动，按序执行",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "扩展版威胁",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "船员专精",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "vi": {
+        "tutorial.chapters.basics.title": {
+          "label": "Bắt đầu tại đây: lên kế hoạch các lượt",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Đồng hồ và các giai đoạn lập kế hoạch",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Phát bắn đầu tiên",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Năng lượng và sự phối hợp",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Sửa chữa sự cố",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Robot chiến đấu và tàu đánh chặn",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Vũ khí và tên lửa ở tầng dưới",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Máy tính, hình ảnh và độ trễ",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Hành động anh hùng và những kẻ xâm nhập",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Hai hành động theo thứ tự",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Các mối đe dọa mở rộng",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Chuyên ngành",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "it": {
+        "tutorial.chapters.basics.title": {
+          "label": "Inizia da qui: pianificazione dei turni",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "L'orologio e le fasi di pianificazione",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Il tuo primo colpo",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energia e coordinazione",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Riparazione di un malfunzionamento",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebot e intercettori",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Armi e razzi del ponte inferiore",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computer, visual e ritardi",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Azioni eroiche e intrusi",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Due azioni, in ordine",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Minacce di espansione",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Specializzazioni",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "nl": {
+        "tutorial.chapters.basics.title": {
+          "label": "Begin hier: beurten plannen",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "De klok- en planningsfasen",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Je eerste schot",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energie en coördinatie",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Het herstellen van een storing",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Gevechtsbots en interceptors",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Wapens en raketten op het benedendek",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Computer, visueel en vertragingen",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Heroïsche acties en indringers",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Twee acties op volgorde",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Bedreigingen voor uitbreiding",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Specialisaties",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "fa": {
+        "tutorial.chapters.basics.title": {
+          "label": "از اینجا شروع کنید: برنامه‌ریزی نوبت‌ها",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "ساعت و مراحل برنامه ریزی",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "اولین شلیک شما",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "انرژی و هماهنگی",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "تعمیر یک نقص",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "ربات‌های جنگی و رهگیرها",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "سلاح ها و موشک های عرشه پایین",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "کامپیوتر، بصری و تاخیر",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "اقدامات قهرمانانه و مزاحمان",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "به ترتیب دو عمل",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "تهدیدات گسترش",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "تخصص ها",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "es": {
+        "tutorial.chapters.basics.title": {
+          "label": "Empieza aquí: planificar los turnos",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "El reloj y las fases de planificación",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Tu primer disparo",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energía y coordinación",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Reparar una avería",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Robots de batalla e interceptores",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Armas y cohetes de la cubierta inferior",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Ordenador, confirmación visual y retrasos",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Acciones heroicas e intrusos",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Dos acciones, en orden",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Amenazas de la expansión",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Especializaciones",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "ms": {
+        "tutorial.chapters.basics.title": {
+          "label": "Mulakan di sini: perancangan giliran",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Fasa jam dan perancangan",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Tembakan pertama anda",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Tenaga dan koordinasi",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Membaiki kerosakan",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebots dan pemintas",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Senjata dan roket dek bawah",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Komputer, visual dan kelewatan",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Tindakan heroik dan penceroboh",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Dua tindakan, mengikut urutan",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Ancaman pengembangan",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Pengkhususan",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
+      },
+      "hu": {
+        "tutorial.chapters.basics.title": {
+          "label": "Kezdje itt: a körök megtervezése",
+          "translatedFrom": {
+            "hash": "4a22aa1dcb1eebe9"
+          }
+        },
+        "tutorial.chapters.planning-phases.title": {
+          "label": "Az óra és a tervezés fázisai",
+          "translatedFrom": {
+            "hash": "f138f99de90125e8"
+          }
+        },
+        "tutorial.chapters.first-shot.title": {
+          "label": "Az első lövés",
+          "translatedFrom": {
+            "hash": "c3f20469e7380f25"
+          }
+        },
+        "tutorial.chapters.energy.title": {
+          "label": "Energia és koordináció",
+          "translatedFrom": {
+            "hash": "bd4494096f44bf35"
+          }
+        },
+        "tutorial.chapters.repairs.title": {
+          "label": "Meghibásodás javítása",
+          "translatedFrom": {
+            "hash": "6ec76f37d1db03af"
+          }
+        },
+        "tutorial.chapters.battlebots.title": {
+          "label": "Battlebotok és elfogók",
+          "translatedFrom": {
+            "hash": "dac9cb08473d893b"
+          }
+        },
+        "tutorial.chapters.lower-weapons.title": {
+          "label": "Alsó fedélzeti fegyverek és rakéták",
+          "translatedFrom": {
+            "hash": "a59a73cccf39ea7a"
+          }
+        },
+        "tutorial.chapters.computer-delays.title": {
+          "label": "Számítógép, megfigyelés és késések",
+          "translatedFrom": {
+            "hash": "59899dcab926e2dc"
+          }
+        },
+        "tutorial.chapters.heroic-actions.title": {
+          "label": "Hősies tettek és betolakodók",
+          "translatedFrom": {
+            "hash": "91ae7141b6a3c3ae"
+          }
+        },
+        "tutorial.chapters.double-actions.title": {
+          "label": "Két akció, sorrendben",
+          "translatedFrom": {
+            "hash": "71a2a375cf06780d"
+          }
+        },
+        "tutorial.chapters.phasing.title": {
+          "label": "Terjeszkedési fenyegetések",
+          "translatedFrom": {
+            "hash": "4aed91fa1b00f780"
+          }
+        },
+        "tutorial.chapters.specializations.title": {
+          "label": "Szakterületek",
+          "translatedFrom": {
+            "hash": "b2561b50e122a682"
+          }
+        }
       }
     },
     "description": "Keep your spaceship alive: spend 10 minutes planning together as threats are announced, then watch the entire mission execute, turn by turn."

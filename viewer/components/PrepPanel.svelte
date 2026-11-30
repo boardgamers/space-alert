@@ -1,5 +1,6 @@
 <script lang="ts">
   import { duration } from "../../preview/clock.js";
+  import { missionTitle } from "../../preview/text.js";
   import { pictogram } from "../../preview/icons.js";
   import type { ConsoleStore } from "../store.svelte.ts";
 
@@ -22,7 +23,7 @@
       {@const name = store.playerName(p.seat)}
       {@const initial = name.trim().charAt(0).toUpperCase() || String(p.seat + 1)}
       {@const statusText = p.planningPhase
-        ? `${p.finishedPlanning ? "🔒" : store.t("app.phase")} ${p.planningPhase}`
+        ? `${p.finishedPlanning ? "🔒 " : ""}${store.t("app.phase_number", { phase: p.planningPhase })}`
         : p.ready
           ? store.t("app.ready")
           : store.t("app.waiting")}
@@ -118,7 +119,7 @@
     <section id="preparation">
       <div id="ready-help">
         <div class="prep-mission-meta">
-          <strong class="prep-mission-title">{view.mission.title}</strong>
+          <strong class="prep-mission-title">{missionTitle(view.mission.title, store.locale)}</strong>
           <span class="prep-pill">
             {@html pictogram("clock")}
             {view.untimed

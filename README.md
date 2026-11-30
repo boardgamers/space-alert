@@ -10,7 +10,7 @@ An open-source web adaptation of **Space Alert** and **The New Frontier** built 
 - **Interactive tutorials:** 12 bite-sized chapters split into **Flight school** (base game) and **The New Frontier** (double actions, expansion threats, and all 10 specializations).
 - **Complete content:** 34 missions (including 18 double-action missions), 103 base & expansion threats, exact 90-card base & double-action decks, heroic cards, 3/5-mission campaigns, and explorer careers.
 - **Animated resolution & replay:** Watch every crew action, weapon volley, rocket, interceptor flight, and threat effect resolve step by step, scrub any frame, or inspect the visual turn-by-turn log.
-- **Multilingual:** Available in English and French, powered by a deterministic JavaScript rules engine and a Svelte 5 + TypeScript viewer.
+- **Multilingual:** Viewer and tutorials are available in all 20 BGS UI languages (including English and French), powered by a deterministic JavaScript rules engine and a Svelte 5 + TypeScript viewer. New translations need native-speaker review before public release; printed threat names remain the English component names.
 
 ## Local development
 

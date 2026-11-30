@@ -1221,6 +1221,17 @@ input:not([type="checkbox"]):not([type="range"]) {
   position: relative;
   padding: 0 14px 12px;
 }
+.console-root[dir="rtl"] .ship-vessel,
+.console-root[dir="rtl"] .radar-lanes,
+.console-root[dir="rtl"] .ship-locator,
+.console-root[dir="rtl"] .track-turns {
+  direction: ltr; /* Left and right are fixed ship/trajectory coordinates. */
+}
+.console-root[dir="rtl"] .ship-vessel :is(p, button, .system-caption, .room-location),
+.console-root[dir="rtl"] .radar-lanes :is(p, button, strong) {
+  direction: rtl;
+}
+
 .ship-vessel { position: relative; transform-origin: 50% 30%; }
 .ship-hull::before {
   content: "";
