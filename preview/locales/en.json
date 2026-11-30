@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Target destroyed.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Replay to compare another program, or move on.",
   "timing.start_clock": "Click Start clock to unlock your cards. While the countdown runs, you arrange your program—[[crew:android:1]] stays put until planning ends.",
-  "timing.plan_early": "Guide [[crew:android:1]] to the flagged lower-right room in two moves: go right (→) and change deck (⇅), in either order. Click a card below—or use the arrow keys—to fill turn 1.",
+  "timing.plan_early": "Guide [[crew:android:1]] to the flagged lower-right room in two moves: go right (→) and change deck (⇅), in either order. Click a card below to fill turn 1.",
   "timing.plan_second": "Turn 1 is planned—and [[crew:android:1]] still hasn’t moved! Place your second move in turn 2, and leave turn 3 empty to wait.",
   "timing.plan_ready": "Your route is programmed! Click Run program below (or press Enter) to stop the clock early and watch all three turns play out.",
   "timing.executing": "Planning is over and the clock has stopped. Watch [[crew:android:1]] carry out turns 1, 2, and 3 in order—an empty slot simply means waiting in place.",

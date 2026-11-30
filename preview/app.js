@@ -876,7 +876,7 @@ export function mountConsole(root, host = null) {
     showPlannedPosition(previewTurn);
     $("#program").setAttribute(
       "aria-keyshortcuts",
-      "ArrowLeft ArrowRight ArrowUp ArrowDown Backspace W",
+      "ArrowLeft ArrowRight Backspace W",
     );
     $("#player-help").textContent = planning
       ? selected.length
@@ -1534,25 +1534,15 @@ export function mountConsole(root, host = null) {
       return;
     }
     if (event.key !== "Backspace") {
-      const action = {
-        ArrowLeft: "red",
-        ArrowRight: "blue",
-        ArrowUp: "lift",
-        ArrowDown: "lift",
-      }[event.key];
-      const turn = cursor.turn;
-      const hand = [
-        ...(view.game.hand ?? []),
-        ...(view.game.androidCards ?? []).filter((c) => c.owner === crew),
-      ];
-      const card = hand.find((c) =>
-        c.sides.some((side) => side.length === 1 && side[0] === action),
-      );
-      if (turn !== null && card) {
-        const side = card.sides.findIndex(
-          (side) => side.length === 1 && side[0] === action,
-        );
-        perform(() => placeCard(turn, [{ id: card.id, side }]));
+      const idx = editable.indexOf(cursor.turn ?? editable[0]);
+      const nextIdx =
+        event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? idx - 1
+          : idx + 1;
+      if (nextIdx >= 0 && nextIdx < editable.length) {
+        cursor.select(editable[nextIdx]);
+        cue("select");
+        rerender();
       }
       return;
     }

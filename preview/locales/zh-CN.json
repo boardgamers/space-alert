@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "目标被摧毁。",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "重播以比较另一个程序，或继续。",
   "timing.start_clock": "点击“开始时钟”以解锁你的卡牌。倒计时进行期间，你可以编排程序——在规划结束前，[[crew:android:1]] 会一直留在原地。",
-  "timing.plan_early": "用两步移动引导 [[crew:android:1]] 前往带旗标的右下角舱室：向右移动（→）和换层（⇅），顺序不限。点击下方卡牌——或使用方向键——填入第 1 回合。",
+  "timing.plan_early": "用两步移动引导 [[crew:android:1]] 前往带旗标的右下角舱室：向右移动（→）和换层（⇅），顺序不限。点击下方卡牌填入第 1 回合。",
   "timing.plan_second": "第 1 回合已规划好——但 [[crew:android:1]] 还没有移动！在第 2 回合放置你的第二个移动，第 3 回合留空以原地等待。",
   "timing.plan_ready": "路线已编排完成！点击下方的“运行程序”（或按 Enter 键）提前停止时钟，观看全部三个回合依次执行。",
   "timing.executing": "规划已结束，时钟也已停止。观看 [[crew:android:1]] 按顺序执行第 1、2、3 回合——空着的行动格表示原地等待。",

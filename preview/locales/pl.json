@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Cel zniszczony.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Odtwórz ponownie, aby porównać inny program, lub przejdź dalej.",
   "timing.start_clock": "Kliknij Uruchom zegar, aby odblokować karty. Podczas odliczania układasz program — [[crew:android:1]] stoi w miejscu, dopóki planowanie się nie zakończy.",
-  "timing.plan_early": "Doprowadź [[crew:android:1]] do oznaczonego pomieszczenia w prawym dolnym rogu w dwóch ruchach: idź w prawo (→) i zmień pokład (⇅), w dowolnej kolejności. Kliknij kartę poniżej — lub użyj klawiszy strzałek — aby wypełnić turę 1.",
+  "timing.plan_early": "Doprowadź [[crew:android:1]] do oznaczonego pomieszczenia w prawym dolnym rogu w dwóch ruchach: idź w prawo (→) i zmień pokład (⇅), w dowolnej kolejności. Kliknij kartę poniżej, aby wypełnić turę 1.",
   "timing.plan_second": "Tura 1 jest zaplanowana — a [[crew:android:1]] wciąż się nie ruszył! Umieść drugi ruch w turze 2, a turę 3 zostaw pustą, aby poczekać.",
   "timing.plan_ready": "Twoja trasa jest zaprogramowana! Kliknij Uruchom program poniżej (lub naciśnij Enter), aby wcześniej zatrzymać zegar i zobaczyć wykonanie wszystkich trzech tur.",
   "timing.executing": "Planowanie zakończone, a zegar się zatrzymał. Obserwuj, jak [[crew:android:1]] wykonuje po kolei tury 1, 2 i 3 — puste miejsce oznacza po prostu czekanie w miejscu.",

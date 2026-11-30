@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Mål ødelagt.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Gentag for at sammenligne et andet program, eller gå videre.",
   "timing.start_clock": "Klik på Start ur for at låse dine kort op. Mens nedtællingen kører, sammensætter du dit program — [[crew:android:1]] bliver stående, indtil planlægningen slutter.",
-  "timing.plan_early": "Før [[crew:android:1]] til det markerede rum nederst til højre i to træk: gå til højre (→) og skift dæk (⇅) i valgfri rækkefølge. Klik på et kort nedenfor — eller brug piletasterne — for at udfylde tur 1.",
+  "timing.plan_early": "Før [[crew:android:1]] til det markerede rum nederst til højre i to træk: gå til højre (→) og skift dæk (⇅) i valgfri rækkefølge. Klik på et kort nedenfor for at udfylde tur 1.",
   "timing.plan_second": "Tur 1 er planlagt — og [[crew:android:1]] har stadig ikke flyttet sig! Placer dit andet træk i tur 2, og lad tur 3 stå tom for at vente.",
   "timing.plan_ready": "Din rute er programmeret! Klik på Kør program nedenfor (eller tryk på Enter) for at stoppe uret tidligt og se alle tre ture blive udført.",
   "timing.executing": "Planlægningen er slut, og uret er stoppet. Se [[crew:android:1]] udføre tur 1, 2 og 3 i rækkefølge — en tom plads betyder blot at vente på stedet.",

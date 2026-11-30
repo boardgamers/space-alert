@@ -1290,6 +1290,26 @@ export class ConsoleStore {
       return;
     event.preventDefault();
     if (this.pending || event.repeat) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      const idx = turns.indexOf(this.insertionTurn ?? turns[0]);
+      if (idx > 0) {
+        this.cursor.sync(`${this.crew}/${this.ownPhase}`, turns);
+        this.cursor.select(turns[idx - 1]);
+        this.cursorTick++;
+        this.cue("select");
+      }
+      return;
+    }
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      const idx = turns.indexOf(this.insertionTurn ?? turns[0]);
+      if (idx >= 0 && idx < turns.length - 1) {
+        this.cursor.sync(`${this.crew}/${this.ownPhase}`, turns);
+        this.cursor.select(turns[idx + 1]);
+        this.cursorTick++;
+        this.cue("select");
+      }
+      return;
+    }
     if (event.key === "Backspace" || event.key === "Delete") {
       this.eraseCurrentTurn();
       return;
@@ -1297,29 +1317,6 @@ export class ConsoleStore {
     if (event.key === "w" || event.key === "W") {
       this.waitCurrentTurn();
       return;
-    }
-    const action = (
-      {
-        ArrowLeft: "red",
-        ArrowRight: "blue",
-        ArrowUp: "lift",
-        ArrowDown: "lift",
-      } as const
-    )[event.key];
-    const turn = this.insertionTurn;
-    if (!action || turn === null || !this.view?.game) return;
-    const hand = [
-      ...(this.view.game.hand ?? []),
-      ...(this.view.game.androidCards ?? []).filter((c) => c.owner === this.crew),
-    ];
-    const card = hand.find((c) =>
-      c.sides?.some((side) => side.length === 1 && side[0] === action),
-    );
-    if (card?.sides) {
-      const side = card.sides.findIndex(
-        (s) => s.length === 1 && s[0] === action,
-      );
-      if (side >= 0) void this.placeCard(turn, [{ id: card.id, side }]);
     }
   };
 

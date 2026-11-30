@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Sasaran musnah.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Main semula untuk membandingkan program lain, atau teruskan.",
   "timing.start_clock": "Klik Mulakan jam untuk membuka kunci kad anda. Semasa kiraan detik berjalan, anda menyusun program anda—[[crew:android:1]] kekal di tempatnya sehingga perancangan tamat.",
-  "timing.plan_early": "Bimbing [[crew:android:1]] ke bilik bawah kanan bertanda bendera dalam dua pergerakan: gerak ke kanan (→) dan tukar dek (⇅), mengikut mana-mana urutan. Klik satu kad di bawah—atau gunakan kekunci anak panah—untuk mengisi giliran 1.",
+  "timing.plan_early": "Bimbing [[crew:android:1]] ke bilik bawah kanan bertanda bendera dalam dua pergerakan: gerak ke kanan (→) dan tukar dek (⇅), mengikut mana-mana urutan. Klik satu kad di bawah untuk mengisi giliran 1.",
   "timing.plan_second": "Giliran 1 sudah dirancang—dan [[crew:android:1]] masih belum bergerak! Letakkan pergerakan kedua anda pada giliran 2, dan biarkan giliran 3 kosong untuk menunggu.",
   "timing.plan_ready": "Laluan anda telah diprogramkan! Klik Jalankan program di bawah (atau tekan Enter) untuk menghentikan jam lebih awal dan lihat ketiga-tiga giliran dilaksanakan.",
   "timing.executing": "Perancangan telah tamat dan jam telah berhenti. Lihat [[crew:android:1]] melaksanakan giliran 1, 2, dan 3 mengikut urutan—slot kosong bermaksud menunggu di tempatnya.",

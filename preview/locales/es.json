@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Objetivo destruido.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Vuelva a reproducir para comparar otro programa o continúe.",
   "timing.start_clock": "Haz clic en Iniciar reloj para desbloquear tus cartas. Mientras corre la cuenta atrás, organizas tu programa: [[crew:android:1]] no se mueve hasta que termine la planificación.",
-  "timing.plan_early": "Guía a [[crew:android:1]] hasta la sala marcada abajo a la derecha en dos movimientos: ir a la derecha (→) y cambiar de cubierta (⇅), en cualquier orden. Haz clic en una carta abajo —o usa las teclas de flecha— para rellenar el turno 1.",
+  "timing.plan_early": "Guía a [[crew:android:1]] hasta la sala marcada abajo a la derecha en dos movimientos: ir a la derecha (→) y cambiar de cubierta (⇅), en cualquier orden. Haz clic en una carta abajo para rellenar el turno 1.",
   "timing.plan_second": "El turno 1 ya está planificado — ¡y [[crew:android:1]] todavía no se ha movido! Coloca tu segundo movimiento en el turno 2 y deja el turno 3 vacío para esperar.",
   "timing.plan_ready": "¡Tu ruta está programada! Haz clic en Ejecutar programa abajo (o pulsa Enter) para detener el reloj antes de tiempo y ver ejecutarse los tres turnos.",
   "timing.executing": "La planificación ha terminado y el reloj se ha detenido. Observa cómo [[crew:android:1]] ejecuta los turnos 1, 2 y 3 en orden: un espacio vacío significa simplemente esperar en el sitio.",

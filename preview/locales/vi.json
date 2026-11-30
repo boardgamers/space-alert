@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Mục tiêu bị tiêu diệt.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Phát lại để so sánh chương trình khác hoặc tiếp tục.",
   "timing.start_clock": "Nhấp vào Đồng hồ bắt đầu để mở khóa các thẻ của bạn. Trong lúc đồng hồ đếm ngược, bạn sắp xếp chương trình — [[crew:android:1]] sẽ đứng yên cho đến khi giai đoạn lập kế hoạch kết thúc.",
-  "timing.plan_early": "Dẫn [[crew:android:1]] đến phòng gắn cờ ở góc dưới bên phải bằng hai bước di chuyển: sang phải (→) và chuyển tầng (⇅), theo thứ tự nào cũng được. Nhấp vào một thẻ bên dưới — hoặc dùng phím mũi tên — để điền vào lượt 1.",
+  "timing.plan_early": "Dẫn [[crew:android:1]] đến phòng gắn cờ ở góc dưới bên phải bằng hai bước di chuyển: sang phải (→) và chuyển tầng (⇅), theo thứ tự nào cũng được. Nhấp vào một thẻ bên dưới để điền vào lượt 1.",
   "timing.plan_second": "Lượt 1 đã được lên kế hoạch — và [[crew:android:1]] vẫn chưa di chuyển! Hãy đặt bước di chuyển thứ hai vào lượt 2 và để trống lượt 3 để đứng chờ.",
   "timing.plan_ready": "Lộ trình của bạn đã được lập trình xong! Nhấp vào Chạy chương trình bên dưới (hoặc nhấn Enter) để dừng đồng hồ sớm và xem cả ba lượt diễn ra.",
   "timing.executing": "Giai đoạn lập kế hoạch đã kết thúc và đồng hồ đã dừng. Hãy xem [[crew:android:1]] thực hiện lần lượt các lượt 1, 2 và 3 — ô trống chỉ đơn giản là chờ tại chỗ.",

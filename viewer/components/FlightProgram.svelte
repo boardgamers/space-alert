@@ -135,7 +135,7 @@
     <div
       id="program"
       class="program"
-      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Backspace W"
+      aria-keyshortcuts="ArrowLeft ArrowRight Backspace W"
     >
       {#each store.visibleSlots as slot (slot.turn)}
         {@const editable = store.slotEditable(slot)}
@@ -474,6 +474,7 @@
                     view.tutorial.scenario !== "deadline"}
                   data-card={card.id}
                   data-side={index}
+                  data-actions={side.join(",")}
                   class:double-side={side.length > 1}
                   class:selected={isSelected}
                   aria-pressed={isSelected}

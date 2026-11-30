@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "A cél megsemmisült.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Játsszon újra egy másik program összehasonlításához, vagy lépjen tovább.",
   "timing.start_clock": "Kattints az Indítsa el az órát gombra a kártyák feloldásához. Miközben a visszaszámlálás fut, összeállítod a programodat — [[crew:android:1]] egy helyben marad, amíg a tervezés véget nem ér.",
-  "timing.plan_early": "Vezesd el a [[crew:android:1]] egységet két lépéssel a megjelölt jobb alsó helyiségbe: menj jobbra (→) és válts fedélzetet (⇅), tetszőleges sorrendben. Kattints alul egy kártyára — vagy használd a nyílbillentyűket — az 1. kör kitöltéséhez.",
+  "timing.plan_early": "Vezesd el a [[crew:android:1]] egységet két lépéssel a megjelölt jobb alsó helyiségbe: menj jobbra (→) és válts fedélzetet (⇅), tetszőleges sorrendben. Kattints alul egy kártyára az 1. kör kitöltéséhez.",
   "timing.plan_second": "Az 1. kör meg van tervezve — és [[crew:android:1]] még mindig nem mozdult! Helyezd el a második lépésedet a 2. körbe, a 3. kört pedig hagyd üresen a várakozáshoz.",
   "timing.plan_ready": "Az útvonalad be van programozva! Kattints alul a Futtassa a programot gombra (vagy nyomd meg az Entert), hogy idő előtt megállítsd az órát, és végignézd mindhárom kör lejátszását.",
   "timing.executing": "A tervezés véget ért, és az óra megállt. Figyeld, ahogy [[crew:android:1]] sorrendben végrehajtja az 1., 2. és 3. kört — az üres hely egyszerűen helyben várakozást jelent.",

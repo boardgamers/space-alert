@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Ținta distrusă.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Reluați pentru a compara alt program sau continuați.",
   "timing.start_clock": "Faceți clic pe Porniți ceasul pentru a vă debloca cărțile. În timp ce numărătoarea inversă rulează, vă aranjați programul — [[crew:android:1]] rămâne pe loc până când planificarea se încheie.",
-  "timing.plan_early": "Ghidați-l pe [[crew:android:1]] către camera marcată din dreapta jos în două mutări: mergeți la dreapta (→) și schimbați puntea (⇅), în orice ordine. Faceți clic pe o carte de mai jos — sau folosiți tastele săgeți — pentru a completa tura 1.",
+  "timing.plan_early": "Ghidați-l pe [[crew:android:1]] către camera marcată din dreapta jos în două mutări: mergeți la dreapta (→) și schimbați puntea (⇅), în orice ordine. Faceți clic pe o carte de mai jos pentru a completa tura 1.",
   "timing.plan_second": "Tura 1 este planificată — iar [[crew:android:1]] încă nu s-a mișcat! Plasați a doua mutare în tura 2 și lăsați tura 3 goală pentru a aștepta.",
   "timing.plan_ready": "Ruta dvs. este programată! Faceți clic pe Rulați programul mai jos (sau apăsați Enter) pentru a opri ceasul mai devreme și a urmări execuția tuturor celor trei ture.",
   "timing.executing": "Planificarea s-a încheiat și ceasul s-a oprit. Urmăriți cum [[crew:android:1]] execută turele 1, 2 și 3 în ordine — un slot gol înseamnă pur și simplu așteptare pe loc.",

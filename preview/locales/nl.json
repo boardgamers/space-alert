@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Doel vernietigd.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Speel opnieuw af om een ​​ander programma te vergelijken of ga verder.",
   "timing.start_clock": "Klik op Klok starten om je kaarten te ontgrendelen. Terwijl de klok aftelt, stel je je programma samen — [[crew:android:1]] blijft staan tot het plannen voorbij is.",
-  "timing.plan_early": "Leid [[crew:android:1]] in twee zetten naar de gemarkeerde kamer rechtsonder: ga naar rechts (→) en wissel van dek (⇅), in willekeurige volgorde. Klik hieronder op een kaart — of gebruik de pijltjestoetsen — om beurt 1 te vullen.",
+  "timing.plan_early": "Leid [[crew:android:1]] in twee zetten naar de gemarkeerde kamer rechtsonder: ga naar rechts (→) en wissel van dek (⇅), in willekeurige volgorde. Klik hieronder op een kaart om beurt 1 te vullen.",
   "timing.plan_second": "Beurt 1 is gepland — en [[crew:android:1]] heeft nog niet bewogen! Plaats je tweede verplaatsing in beurt 2 en laat beurt 3 leeg om te wachten.",
   "timing.plan_ready": "Je route is geprogrammeerd! Klik hieronder op Programma uitvoeren (of druk op Enter) om de klok vroegtijdig te stoppen en alle drie de beurten te zien afspelen.",
   "timing.executing": "Het plannen is voorbij en de klok staat stil. Kijk hoe [[crew:android:1]] beurt 1, 2 en 3 op volgorde uitvoert — een leeg vakje betekent gewoon ter plaatse wachten.",

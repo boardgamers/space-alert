@@ -32,11 +32,11 @@ try {
     await page.click('[data-guide="continue"]');
     await page.click('[data-guide="phase-clock"]');
     await page.waitForSelector('#program [data-turn="1"]:not(:disabled)');
-    await page.keyboard.press('ArrowRight');
+    await page.click('#hand button[data-actions="blue"]');
     await page.waitForTimeout(300);
     await page.click('[data-guide="phase-deadline"]');
     await page.waitForSelector('[data-guide="run"]');
-    await page.keyboard.press('ArrowDown');
+    await page.click('#hand button[data-actions="lift"]');
     await page.waitForTimeout(300);
     await page.click('[data-guide="run"]');
     await page.waitForSelector('.fx-jump-success', { timeout: 90000 });

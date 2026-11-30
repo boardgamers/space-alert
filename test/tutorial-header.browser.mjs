@@ -25,14 +25,14 @@ try {
       await checkOverview();
       await page.click(chapter === "basics" ? "#lesson-clock" : '[data-guide="phase-clock"]');
       await page.waitForSelector('#program [data-turn="1"]:not(:disabled)');
-      await page.keyboard.press("ArrowRight");
+      await page.click('#hand button[data-actions="blue"]');
       await page.waitForTimeout(300);
       if (chapter === "planning-phases") {
         await page.waitForSelector('[data-guide="phase-deadline"]:not(:disabled)');
         await page.click('[data-guide="phase-deadline"]');
         await page.waitForSelector('[data-guide="run"]');
       }
-      await page.keyboard.press("ArrowDown");
+      await page.click('#hand button[data-actions="lift"]');
       await page.waitForTimeout(300);
       await page.click(chapter === "basics" ? "#basics-run" : '[data-guide="run"]');
       await page.waitForSelector('[data-tutorial-stage="resolution"]');

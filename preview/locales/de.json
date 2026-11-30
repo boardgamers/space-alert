@@ -754,7 +754,7 @@
   "tutorial_controller.target_destroyed": "Ziel zerstört.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Wiederholen Sie die Wiedergabe, um ein anderes Programm zu vergleichen, oder fahren Sie fort.",
   "timing.start_clock": "Klicke auf Uhr starten, um deine Karten zu entsperren. Während der Countdown läuft, stellst du dein Programm zusammen – [[crew:android:1]] bleibt stehen, bis die Planung endet.",
-  "timing.plan_early": "Führe [[crew:android:1]] in zwei Zügen zum markierten Raum unten rechts: nach rechts gehen (→) und Deck wechseln (⇅), in beliebiger Reihenfolge. Klicke unten auf eine Karte – oder nutze die Pfeiltasten –, um Runde 1 zu belegen.",
+  "timing.plan_early": "Führe [[crew:android:1]] in zwei Zügen zum markierten Raum unten rechts: nach rechts gehen (→) und Deck wechseln (⇅), in beliebiger Reihenfolge. Klicke unten auf eine Karte, um Runde 1 zu belegen.",
   "timing.plan_second": "Runde 1 ist geplant – und [[crew:android:1]] hat sich noch nicht bewegt! Platziere deinen zweiten Zug in Runde 2 und lass Runde 3 zum Warten leer.",
   "timing.plan_ready": "Deine Route ist programmiert! Klicke unten auf Programm ausführen (oder drücke die Eingabetaste), um die Uhr vorzeitig anzuhalten und alle drei Runden ablaufen zu sehen.",
   "timing.executing": "Die Planung ist beendet und die Uhr steht still. Beobachte, wie [[crew:android:1]] die Runden 1, 2 und 3 der Reihe nach ausführt – ein leeres Feld bedeutet einfach Warten auf der Stelle.",

@@ -760,7 +760,7 @@
   "tutorial_controller.target_destroyed": "Cible détruite.",
   "tutorial_controller.replay_to_compare_another_program_or_move_on": "Rejouez pour comparer un autre programme, ou passez à la suite.",
   "timing.start_clock": "Cliquez sur Lancer le chrono pour débloquer vos cartes. Pendant le décompte, vous organisez votre programme — [[crew:android:1]] ne bouge pas tant que la programmation n’est pas terminée.",
-  "timing.plan_early": "Guidez [[crew:android:1]] vers la salle marquée en bas à droite en deux déplacements : aller à droite (→) et changer de pont (⇅), dans l’ordre de votre choix. Cliquez sur une carte ci-dessous — ou utilisez les flèches du clavier — pour remplir le tour 1.",
+  "timing.plan_early": "Guidez [[crew:android:1]] vers la salle marquée en bas à droite en deux déplacements : aller à droite (→) et changer de pont (⇅), dans l’ordre de votre choix. Cliquez sur une carte ci-dessous pour remplir le tour 1.",
   "timing.plan_second": "Le tour 1 est programmé — et [[crew:android:1]] n’a toujours pas bougé ! Placez votre second déplacement au tour 2, et laissez le tour 3 vide pour attendre.",
   "timing.plan_ready": "Votre trajet est programmé ! Cliquez sur Exécuter le programme ci-dessous (ou appuyez sur Entrée) pour arrêter le chrono en avance et voir les trois tours s’exécuter.",
   "timing.executing": "La programmation est terminée et le chrono s’est arrêté. Regardez [[crew:android:1]] exécuter les tours 1, 2 et 3 dans l’ordre — une case vide signifie simplement attendre sur place.",
