@@ -220,6 +220,10 @@ test("every chapter can plan, execute, complete, and replay through native contr
         slotVersion: s2.game.slotVersions[0][3],
         cards: [{ id: 'hero-lesson-bots', side: 0 }],
       }), true);
+    } else if (lesson.id === 'hull-damage') {
+      await place(tutorial, 1, 'A');
+      await place(tutorial, 2, 'A');
+      await place(tutorial, 3, 'A');
     } else if (lesson.id === 'double-actions') {
       const s = tutorial.snapshot.state;
       const card = s.game.hands[0].find((id) =>
@@ -263,7 +267,7 @@ test("every chapter can plan, execute, complete, and replay through native contr
 });
 
 test('new Flight school chapters enforce real objectives instead of passive playback', async () => {
-  for (const id of ['lower-weapons', 'computer-delays', 'heroic-actions', 'double-actions']) {
+  for (const id of ['lower-weapons', 'computer-delays', 'heroic-actions', 'hull-damage', 'double-actions']) {
     const empty = await createLessonTutorial(id);
     await empty.continue();
     await empty.play({ type: 'practice-run' });

@@ -170,3 +170,89 @@ for (const reduced of [false, true]) {
     f.effects.destroy();
   });
 }
+
+test("deferred threat HUD impact uses a temporary clone without clobbering live reactive DOM nodes", () => {
+  const raf = new Map(), timers = new Map();
+  let serial = 0;
+  const win = {
+    innerWidth: 1000,
+    matchMedia: () => ({ matches: false }),
+    requestAnimationFrame: (fn) => { raf.set(++serial, fn); return serial; },
+    cancelAnimationFrame: (id) => raf.delete(id),
+    setTimeout: (fn) => { timers.set(++serial, fn); return serial; },
+    clearTimeout: (id) => timers.delete(id),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  let hudWrites = 0;
+  function mkEl(x = 0) {
+    let html = "";
+    const el = {
+      style: { visibility: "", display: "", cssText: "" },
+      dataset: {},
+      children: [],
+      x,
+      classList: { add() {} },
+      setAttribute() {},
+      removeAttribute() {},
+      getClientRects: () => [1],
+      getBoundingClientRect() { return { left: this.x, top: 0, width: 20, height: 20 }; },
+      append(child) { child.parent = this; child.parentNode = this; child.parentElement = this; this.children.push(child); },
+      insertBefore(child, ref) {
+        child.parent = this; child.parentNode = this; child.parentElement = this;
+        const idx = this.children.indexOf(ref);
+        if (idx >= 0) this.children.splice(idx, 0, child);
+        else this.children.push(child);
+      },
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.removed = true; },
+      replaceChildren() { for (const child of [...this.children]) child.remove(); },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      cloneNode() { const c = mkEl(this.x); c.style = { ...this.style }; return c; },
+      animate: () => ({ finished: Promise.resolve(), cancel() {} }),
+      get innerHTML() { return html; },
+      set innerHTML(v) { html = v; },
+    };
+    return el;
+  }
+  const layout = mkEl(), ship = mkEl(), threatEl = mkEl(200), portrait = mkEl(200), hud = mkEl(200);
+  let liveHudText = "3/3";
+  Object.defineProperty(hud, "innerHTML", {
+    get() { return `<span>${liveHudText}</span>`; },
+    set() { hudWrites++; },
+  });
+  layout.append(ship);
+  threatEl.dataset.threat = "0";
+  threatEl.append(portrait);
+  portrait.append(hud);
+  portrait.querySelector = (s) => (s === ".threat-hud" ? hud : null);
+  threatEl.querySelector = (s) => (s === ".threat-hud" ? hud : s === ".threat-portrait" ? portrait : null);
+  const doc = { defaultView: win, hidden: false, createElement: () => mkEl(), addEventListener() {}, removeEventListener() {} };
+  const root = {
+    ownerDocument: doc,
+    querySelector: (s) => s === ".flight-layout" ? layout : s === ".ship-vessel" ? ship : s === '[data-threat="0"]' ? threatEl : s === '[data-threat="0"] .threat-portrait' ? portrait : null,
+    querySelectorAll: (s) => (s === "[data-threat]" ? [threatEl] : []),
+  };
+  const effects = createResolutionEffects(root, () => {});
+  const f0 = { logEnd: 0, turn: 2, ship: { crew: [] }, threats: [{ instance: 0, hp: 3, damage: 0, zone: "white" }] };
+  const f1 = { logEnd: 1, turn: 2, ship: { crew: [] }, threats: [{ instance: 0, hp: 3, damage: 1, zone: "white" }] };
+  const resolution = { frames: [f0, f1], log: [{ type: "threat-hit", threat: 0, damage: 1, shield: 0 }] };
+  effects.afterRender(resolution, 0);
+  effects.beforeRender();
+  liveHudText = "2/3";
+  effects.afterRender(resolution, 1);
+  const stepRaf = () => { const cbs = [...raf.values()]; raf.clear(); cbs.forEach((fn) => fn()); };
+  stepRaf();
+  stepRaf();
+  // During the impact delay, a ghost clone shows the old 3/3 markup while the real live HUD is hidden (never mutated via innerHTML).
+  assert.equal(hudWrites, 0, "live Svelte-owned HUD must never have innerHTML overwritten");
+  assert.equal(hud.style.display, "none");
+  assert.equal(portrait.children.filter((c) => c.dataset.fxGhost === "1").length, 1);
+  assert.equal(portrait.children.find((c) => c.dataset.fxGhost === "1").innerHTML, "<span>3/3</span>");
+  // After impact timer resolves, the ghost is removed and the live HUD reappears intact.
+  for (const fn of [...timers.values()]) fn();
+  assert.equal(hudWrites, 0);
+  assert.equal(hud.style.display, "");
+  assert.equal(portrait.children.filter((c) => c.dataset.fxGhost === "1").length, 0);
+  effects.destroy();
+});

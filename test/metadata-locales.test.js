@@ -15,7 +15,7 @@ test("BGS tutorial chapter metadata matches every non-English locale catalog and
   const chapterKeys = chapters.map(({ id }) => `tutorial.chapters.${id}.title`);
 
   assert.equal(supportedLocales.length, 20);
-  assert.equal(chapters.length, 12);
+  assert.equal(chapters.length, 13);
   assert.deepEqual(Object.keys(translations).sort(), [...locales].sort());
   assert.equal(translations.en, undefined, "English chapter titles are the source, not translations");
 

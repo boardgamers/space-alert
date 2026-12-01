@@ -106,6 +106,48 @@ export const SYSTEMS_DEMOS = {
       ],
     },
   ],
+  'hull-damage': [
+    {
+      id: 'hull-limit',
+      rows: (t) => [
+        {
+          icon: pictogram('warning'),
+          label: t('hull_limit.zone'),
+          visual: `<strong>${t('hull_limit.zone_val')}</strong>`,
+        },
+      ],
+    },
+    {
+      id: 'hull-systems',
+      rows: (t) => [
+        {
+          icon: equipmentPicture('laser'),
+          label: t('hull_systems.weapons'),
+          visual: `<strong>${t('hull_systems.weapons_val')}</strong>`,
+        },
+        {
+          icon: equipmentPicture('reactor'),
+          label: t('hull_systems.energy'),
+          visual: `<strong>${t('hull_systems.energy_val')}</strong>`,
+        },
+        {
+          icon: pictogram('lift'),
+          label: t('hull_systems.lift'),
+          visual: `<strong>${t('hull_systems.lift_val')}</strong>`,
+        },
+      ],
+    },
+    {
+      id: 'hull-structure',
+      rows: (t) => [
+        {
+          icon: pictogram('shield'),
+          label: t('hull_structure.shield'),
+          visual: `<strong>${t('hull_structure.shield_val')}</strong>`,
+        },
+      ],
+    },
+  ],
   'double-actions': [
     {
       id: 'double',

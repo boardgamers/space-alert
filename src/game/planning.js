@@ -554,6 +554,8 @@ export function gameView(state, seat) {
       ? { ...g.campaign, lastShip: undefined, usedThreats: undefined }
       : null,
     catalogue: g.threatExpansion ? "base-and-new-frontier" : "base",
+    difficulty: g.difficulty,
+    seriousDifficulty: g.seriousDifficulty,
     specializations: g.specializations,
     tracks: g.tracks,
     ship: publicShip(g.resolution?.ship ?? g.initialShip),

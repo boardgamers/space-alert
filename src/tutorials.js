@@ -60,6 +60,12 @@ export const LESSONS = [
     { threat: "I1-01", turn: 2 },
   ),
   lesson(
+    "hull-damage",
+    "lesson.hull-damage.title",
+    ["lesson.hull-damage.instruction.0", "lesson.hull-damage.instruction.1"],
+    { threat: "SE1-01", turn: 1 },
+  ),
+  lesson(
     "double-actions",
     "lesson.double-actions.title",
     [
@@ -116,9 +122,9 @@ export function createLesson(id, now, { timing = false } = {}) {
       type: "threat",
       confirmed: true,
       turn: th.turn,
-      position: th.id.startsWith("I") ? "internal" : "external",
-      severity: "normal",
-      zone: th.id.startsWith("I") ? undefined : (th.zone ?? "white"),
+      position: /^S?I/.test(th.id) ? "internal" : "external",
+      severity: th.id.startsWith("S") ? "serious" : "normal",
+      zone: /^S?I/.test(th.id) ? undefined : (th.zone ?? "white"),
     })),
   };
   let s = createSession(

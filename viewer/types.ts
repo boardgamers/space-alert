@@ -253,6 +253,8 @@ export interface GameView {
   crewSize: number;
   seed?: string;
   catalogue?: string;
+  difficulty?: number[] | number;
+  seriousDifficulty?: number[] | number;
   specializations: ({ name: string; level: number } | null)[];
   tracks: Record<Zone | "internal", TrackView>;
   ship: ShipState;

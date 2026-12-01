@@ -12,7 +12,7 @@
     "engine": {
       "package": {
         "name": "@boardgamers/space-alert",
-        "version": "0.1.7"
+        "version": "0.1.8"
       },
       "entryPoint": "bgs/engine.js"
     },
@@ -31,144 +31,32 @@
       {
         "name": "mission",
         "type": "select",
-        "label": "Mission",
+        "label": "Starting mission",
         "default": "realmission1",
         "items": [
           {
             "name": "firstTestRun",
-            "label": "Test run 1"
-          },
-          {
-            "name": "secondTestRun",
-            "label": "Test run 2"
+            "label": "Test run (Beginners · 7 turns)"
           },
           {
             "name": "simulation1",
-            "label": "Simulation 1"
-          },
-          {
-            "name": "simulation2",
-            "label": "Simulation 2"
-          },
-          {
-            "name": "simulation3",
-            "label": "Simulation 3"
+            "label": "Simulation (Learning · 7 turns)"
           },
           {
             "name": "advancedsimulation1",
-            "label": "Advanced simulation 1"
-          },
-          {
-            "name": "advancedsimulation2",
-            "label": "Advanced simulation 2"
-          },
-          {
-            "name": "advancedsimulation3",
-            "label": "Advanced simulation 3"
+            "label": "Advanced simulation (Practice · 7 turns)"
           },
           {
             "name": "realmission1",
-            "label": "Mission 1"
-          },
-          {
-            "name": "realmission2",
-            "label": "Mission 2"
-          },
-          {
-            "name": "realmission3",
-            "label": "Mission 3"
-          },
-          {
-            "name": "realmission4",
-            "label": "Mission 4"
-          },
-          {
-            "name": "realmission5",
-            "label": "Mission 5"
-          },
-          {
-            "name": "realmission6",
-            "label": "Mission 6"
-          },
-          {
-            "name": "realmission7",
-            "label": "Mission 7"
-          },
-          {
-            "name": "realmission8",
-            "label": "Mission 8"
+            "label": "Standard mission (Full game · 12 turns)"
           },
           {
             "name": "doubleActionEasierMission1",
-            "label": "Double-action easy mission 1"
-          },
-          {
-            "name": "doubleActionEasierMission2",
-            "label": "Double-action easy mission 2"
-          },
-          {
-            "name": "doubleActionEasierMission3",
-            "label": "Double-action easy mission 3"
-          },
-          {
-            "name": "doubleActionEasierMission4",
-            "label": "Double-action easy mission 4"
-          },
-          {
-            "name": "doubleActionEasierMission5",
-            "label": "Double-action easy mission 5"
-          },
-          {
-            "name": "doubleActionEasierMission6",
-            "label": "Double-action easy mission 6"
+            "label": "Double-action easy (New Frontier · 12 turns)"
           },
           {
             "name": "doubleActionMission1",
-            "label": "Double-action mission 1"
-          },
-          {
-            "name": "doubleActionMission2",
-            "label": "Double-action mission 2"
-          },
-          {
-            "name": "doubleActionMission3",
-            "label": "Double-action mission 3"
-          },
-          {
-            "name": "doubleActionMission4",
-            "label": "Double-action mission 4"
-          },
-          {
-            "name": "doubleActionMission5",
-            "label": "Double-action mission 5"
-          },
-          {
-            "name": "doubleActionMission6",
-            "label": "Double-action mission 6"
-          },
-          {
-            "name": "doubleActionMission7",
-            "label": "Double-action mission 7"
-          },
-          {
-            "name": "doubleActionMission8",
-            "label": "Double-action mission 8"
-          },
-          {
-            "name": "doubleActionMission9",
-            "label": "Double-action mission 9"
-          },
-          {
-            "name": "doubleActionMission10",
-            "label": "Double-action mission 10"
-          },
-          {
-            "name": "doubleActionMission11",
-            "label": "Double-action mission 11"
-          },
-          {
-            "name": "doubleActionMission12",
-            "label": "Double-action mission 12"
+            "label": "Double-action mission (New Frontier · 12 turns)"
           }
         ]
       },
@@ -321,6 +209,13 @@
           "description": ""
         },
         {
+          "id": "hull-damage",
+          "section": "flight-school",
+          "version": 1,
+          "title": "Hull damage and survival",
+          "description": ""
+        },
+        {
           "id": "double-actions",
           "section": "new-frontier",
           "version": 3,
@@ -434,6 +329,12 @@
           "translatedFrom": {
             "hash": "91ae7141b6a3c3ae"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Dégâts de coque et survie",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "de": {
@@ -507,6 +408,12 @@
           "label": "Spezialisierungen",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Rumpfschaden und Überleben",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -582,6 +489,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Uszkodzenia kadłuba i przetrwanie",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "ro": {
@@ -655,6 +568,12 @@
           "label": "Specializări",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Avarii ale cocii și supraviețuire",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -730,6 +649,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Ζημιά κύτους και επιβίωση",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "hi": {
@@ -803,6 +728,12 @@
           "label": "विशेषज्ञता",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "हल क्षति और बचाव",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -878,6 +809,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Повреждения корпуса и выживание",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "da": {
@@ -951,6 +888,12 @@
           "label": "Specialiseringer",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Skrogskader og overlevelse",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -1026,6 +969,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Dano ao casco e sobrevivência",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "ko": {
@@ -1099,6 +1048,12 @@
           "label": "전문화",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "선체 손상과 생존",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -1174,6 +1129,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "船體損傷與生存",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "zh-CN": {
@@ -1247,6 +1208,12 @@
           "label": "船员专精",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "船体损伤与生存",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -1322,6 +1289,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Hư hại thân tàu và sinh tồn",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "it": {
@@ -1395,6 +1368,12 @@
           "label": "Specializzazioni",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Danni allo scafo e sopravvivenza",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -1470,6 +1449,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Rompschade en overleven",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "fa": {
@@ -1543,6 +1528,12 @@
           "label": "تخصص ها",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "آسیب بدنه و بقا",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       },
@@ -1618,6 +1609,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Daños en el casco y supervivencia",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "ms": {
@@ -1692,6 +1689,12 @@
           "translatedFrom": {
             "hash": "b2561b50e122a682"
           }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Kerosakan badan kapal dan kelangsungan hidup",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
+          }
         }
       },
       "hu": {
@@ -1765,6 +1768,12 @@
           "label": "Szakterületek",
           "translatedFrom": {
             "hash": "b2561b50e122a682"
+          }
+        },
+        "tutorial.chapters.hull-damage.title": {
+          "label": "Hajótest-sérülés és túlélés",
+          "translatedFrom": {
+            "hash": "da48a624505b713f"
           }
         }
       }

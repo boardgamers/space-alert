@@ -430,6 +430,50 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
           schedule();
           return json(200, viewFor(seat));
         }
+        if (command.type === "configure") {
+          if (seat !== 0 || state.stage !== "presence")
+            throw Error("Mission settings can only change before launch");
+          const mission = getMission(command.mission ?? state.mission.id);
+          const g = state.game;
+          const campaignLimit = g?.campaign?.limit ?? 0;
+          if (campaignLimit && !/^(realmission|double)/.test(mission.id))
+            throw Error("Campaigns require full missions");
+          const nextDifficulty =
+            command.difficulty !== undefined
+              ? String(command.difficulty).split(",").map(Number)
+              : g.difficulty;
+          const nextUntimed =
+            command.untimed !== undefined
+              ? Boolean(command.untimed)
+              : Boolean(state.untimed);
+          const next = createSession(
+            {
+              players: state.players.length,
+              crewSize: state.crewSize,
+              untimed: nextUntimed,
+              mission,
+              gameOptions: {
+                seed: randomUUID(),
+                campaignLimit,
+                threatExpansion: g.threatExpansion,
+                difficulty: nextDifficulty,
+                seriousDifficulty: nextDifficulty,
+                specializations: g.specializations,
+              },
+            },
+            trustedClock(),
+          );
+          next.players.forEach((p, i) => {
+            p.lastSequence =
+              i === seat ? (command.sequence ?? state.players[i].lastSequence + 1) : state.players[i].lastSequence;
+            p.name = state.players[i].name;
+          });
+          next.revision = state.revision + 1;
+          state = next;
+          persisted = -1;
+          schedule();
+          return json(200, { accepted: true, view: viewFor(seat) });
+        }
         const result = submit(state, seat, command, trustedClock());
         state = result.state;
         schedule();

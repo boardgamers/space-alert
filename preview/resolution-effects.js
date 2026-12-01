@@ -248,10 +248,23 @@ export function createResolutionEffects(root, cue) {
     return p;
   }
   function deferMarkup(element, oldMarkup, delay) {
-    if (!element || oldMarkup === undefined) return;
-    const final = element.innerHTML;
-    element.innerHTML = oldMarkup;
-    const restore = () => { element.innerHTML = final; };
+    if (!element || oldMarkup === undefined || delay <= 0 || !element.parentNode) return;
+    // Never replace element.innerHTML: Svelte 5 holds live references to child
+    // nodes inside reactive elements. Show a temporary clone until impact instead.
+    const ghost = element.cloneNode(false);
+    ghost.innerHTML = oldMarkup;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.dataset.fxGhost = "1";
+    const previousDisplay = element.style.display;
+    element.parentNode.insertBefore(ghost, element);
+    element.style.display = "none";
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      ghost.remove();
+      element.style.display = previousDisplay;
+    };
     restores.push(restore);
     later(restore, delay);
   }

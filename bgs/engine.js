@@ -218,7 +218,78 @@ export function move(input, command, seat, context) {
     reject("Refresh before trying again");
   if (ended(state)) reject("This game has finished");
   try {
-    if (command.type === "campaign-next") {
+    if (command.type === "configure") {
+      if (
+        Object.keys(command).some(
+          (k) =>
+            !["type", "sequence", "mission", "difficulty", "untimed"].includes(k),
+        )
+      )
+        reject("Unsupported configure field");
+      if (seat !== 0) reject("Only the captain can change the mission");
+      if (state.stage !== "presence")
+        reject("Mission settings can only change before launch");
+      if ((state.bgs?.missionNumber ?? 1) > 1)
+        reject("Campaign mission is already set");
+      const mission = getMission(command.mission ?? state.mission.id);
+      const campaignLimit = state.game.campaign?.limit ?? 0;
+      if (campaignLimit && !/^(realmission|double)/.test(mission.id))
+        reject("Campaigns require full missions");
+      const nextDifficulty =
+        command.difficulty !== undefined
+          ? pool(command.difficulty)
+          : state.game.difficulty;
+      if (
+        !state.game.threatExpansion &&
+        (Array.isArray(nextDifficulty) ? nextDifficulty : [nextDifficulty]).some(
+          (n) => n >= 3,
+        )
+      )
+        reject("Red threats require The New Frontier expansion");
+      const nextUntimed =
+        command.untimed !== undefined
+          ? Boolean(command.untimed)
+          : Boolean(state.untimed);
+      const seed = createHash("sha256")
+        .update(`${state.game.seed}/configure/${state.revision + 1}`)
+        .digest("hex");
+      const next = createSession(
+        {
+          players: state.players.length,
+          connectionChecks: true,
+          untimed: nextUntimed,
+          crewSize: state.crewSize,
+          mission,
+          gameOptions: {
+            seed,
+            campaignLimit,
+            threatExpansion: state.game.threatExpansion,
+            difficulty: nextDifficulty,
+            seriousDifficulty: nextDifficulty,
+            specializations: state.game.specializations,
+          },
+        },
+        now,
+      );
+      next.bgs = {
+        ...state.bgs,
+        settings: {
+          ...state.bgs.settings,
+          mission: mission.id,
+          difficulty: Array.isArray(nextDifficulty)
+            ? nextDifficulty.join(",")
+            : String(nextDifficulty),
+          untimed: nextUntimed,
+        },
+      };
+      next.players.forEach((p, i) => {
+        p.lastSequence =
+          i === seat ? command.sequence : state.players[i].lastSequence;
+        p.name = state.players[i].name;
+      });
+      next.revision = state.revision + 1;
+      state = setPresence(next, context.present ?? []);
+    } else if (command.type === "campaign-next") {
       if (
         Object.keys(command).some(
           (k) =>

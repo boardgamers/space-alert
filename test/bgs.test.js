@@ -328,3 +328,45 @@ test("BGS solo defaults to 4 androids (no unconfirmed reports), official Test Ru
     ["E1-01", "E1-02", "E1-03"],
   );
 });
+
+test("captain can configure mission, difficulty, and untimed mode before launch", () => {
+  let s = initial({ mission: "realmission1", difficulty: "1,2", untimed: false });
+  // Teammate readies up; changing settings resets readiness so nobody is surprised.
+  s = e.move(s, { type: "ready", sequence: 1 }, 1, ctx(1001));
+  assert.equal(s.players[1].ready, true);
+  // Non-captain cannot configure.
+  assert.throws(
+    () => e.move(s, { type: "configure", sequence: 2, mission: "firstTestRun" }, 1, ctx(1002)),
+    { name: "InvalidMoveError" },
+  );
+  // Red threats without expansion are rejected.
+  assert.throws(
+    () => e.move(s, { type: "configure", sequence: 1, difficulty: "2,3" }, 0, ctx(1002)),
+    { name: "InvalidMoveError" },
+  );
+  // Captain switches to Test run 1, White threats, untimed.
+  s = e.move(
+    s,
+    { type: "configure", sequence: 1, mission: "firstTestRun", difficulty: "1", untimed: true },
+    0,
+    ctx(1002),
+  );
+  assert.equal(s.mission.id, "firstTestRun");
+  assert.deepEqual(s.game.difficulty, [1]);
+  assert.equal(s.untimed, true);
+  assert.equal(s.players[1].ready, false, "changing mission clears prior ready check");
+  assert.equal(s.players[0].lastSequence, 1);
+  assert.equal(s.players[1].lastSequence, 1);
+  // Campaign rejects 7-turn introductory missions.
+  const camp = initial({ mission: "realmission1", campaign: "3" });
+  assert.throws(
+    () => e.move(camp, { type: "configure", sequence: 1, mission: "firstTestRun" }, 0, ctx(1001)),
+    { name: "InvalidMoveError" },
+  );
+  // Cannot configure after launch.
+  const launched = launch(initial());
+  assert.throws(
+    () => e.move(launched, { type: "configure", sequence: 2, mission: "simulation1" }, 0, ctx(20000)),
+    { name: "InvalidMoveError" },
+  );
+});

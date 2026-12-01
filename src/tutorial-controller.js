@@ -58,6 +58,14 @@ export function heroicObjective(state) {
   );
   return { destroyed, usedHeroic, complete: destroyed && usedHeroic };
 }
+export function hullDamageObjective(state) {
+  const res = state.game.resolution;
+  const survived = !!res?.outcome?.survived;
+  const destroyed = !!res?.threats?.some(
+    (t) => t.id === "SE1-01" && t.status === "destroyed",
+  );
+  return { survived, destroyed, complete: survived && destroyed };
+}
 export function doubleActionsObjective(state) {
   const log = state.game.resolution?.log ?? [];
   const usedDoubleMoveFire = (state.game.programs?.[0] ?? []).some((slot, i) => {
@@ -110,7 +118,7 @@ export async function createLessonTutorial(
       ? 4
       : ["energy", "repairs", "double-actions", "specializations"].includes(id)
         ? 3
-        : ["computer-delays", "heroic-actions"].includes(id)
+        : ["computer-delays", "heroic-actions", "hull-damage"].includes(id)
           ? 1
           : 2,
     storage,
@@ -307,7 +315,9 @@ export async function createLessonTutorial(
                         ? t("lesson.computer-delays.retry")
                         : id === "heroic-actions" && !!state.game.resolution?.outcome && !heroicObjective(state).complete
                           ? t("lesson.heroic-actions.retry")
-                          : id === "double-actions" && !!state.game.resolution?.outcome && !doubleActionsObjective(state).complete
+                          : id === "hull-damage" && !!state.game.resolution?.outcome && !hullDamageObjective(state).complete
+                            ? t("lesson.hull-damage.retry")
+                            : id === "double-actions" && !!state.game.resolution?.outcome && !doubleActionsObjective(state).complete
                             ? t("lesson.double-actions.retry")
                             : lesson.basics
                             ? t("timing.executing")
@@ -329,7 +339,9 @@ export async function createLessonTutorial(
                         ? !!state.game.resolution?.outcome && computerObjective(state).complete
                         : id === "heroic-actions"
                           ? heroicObjective(state).complete
-                          : id === "double-actions"
+                          : id === "hull-damage"
+                            ? !!state.game.resolution?.outcome && hullDamageObjective(state).complete
+                            : id === "double-actions"
                             ? doubleActionsObjective(state).complete
                             : id === "specializations"
                             ? !!state.game.resolution?.log?.some(e => e.type === "threat-hit" && e.weapons?.includes("rocket"))

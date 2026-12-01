@@ -764,6 +764,7 @@ export function mountConsole(root, host = null) {
         "lower-weapons": ["white-lower-A", "blue-lower-C", "blue-lower-A"],
         "computer-delays": ["white-upper-C", "white-lower-C"],
         "heroic-actions": ["blue-upper-C"],
+        "hull-damage": ["white-upper-A", "white-upper-B"],
         "double-actions": ["white-upper-A", "blue-upper-A"],
         phasing: ["white-upper-A"],
         specializations: ["blue-lower-C"],

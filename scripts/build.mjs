@@ -48,7 +48,12 @@ const result = await build({
     "import.meta.url": "document.currentScript.src",
     BGS_LOCALES: JSON.stringify(locales),
     BGS_MISSIONS: JSON.stringify(
-      missionSummaries.map(({ id, title }) => ({ id, title })),
+      missionSummaries.map(({ id, title, doubleActions, phaseEndsMs }) => ({
+        id,
+        title,
+        doubleActions,
+        phaseEndsMs,
+      })),
     ),
   },
   metafile: true,
