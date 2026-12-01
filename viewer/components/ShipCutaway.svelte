@@ -81,7 +81,15 @@
       system === "shield"
         ? store.t("tactical.charge_the_shield")
         : store.t("tactical.refill_the_reactor");
-    const pulseDamaged = pulse && s.damage.includes("lower-weapon");
+    const weaponDamaged = s.damage.includes(`${deck}-weapon`);
+    const energyDamaged = s.damage.includes(system);
+    const pulseDamaged = pulse && weaponDamaged;
+    const weaponDmgNote = weaponDamaged
+      ? store.t(pulse ? "tactical.damaged_pulse_note" : "tactical.damaged_weapon_note")
+      : "";
+    const energyDmgNote = energyDamaged
+      ? store.t("tactical.damaged_energy_note")
+      : "";
     const pulseRangeLabel = pulseDamaged
       ? store.t("tactical.range_one_label")
       : store.t("tactical.range_label", { range: "1–2" });
@@ -113,6 +121,10 @@
       charge,
       cIcon,
       cName,
+      weaponDamaged,
+      energyDamaged,
+      weaponDmgNote,
+      energyDmgNote,
       pulseRangeLabel,
       pulseRangeShort,
     };
@@ -320,17 +332,17 @@
 
                 <div class="systems illustrated-systems">
                   <!-- Weapon (A) -->
-                  <div class="system-card weapon-system">
+                  <div class="system-card weapon-system" class:damaged-system={m.weaponDamaged}>
                     <button
                       type="button"
                       class:lesson-focus={focus.has(`${m.station}-A`)}
-                      title={m.pulse ? `${m.weapon} · ${m.pulseRangeLabel}` : m.weapon}
+                      title={`${m.pulse ? `${m.weapon} · ${m.pulseRangeLabel}` : m.weapon}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
                       data-inspect={`system-${m.station}-A`}
                       data-inspect-title={m.weapon}
                       aria-haspopup="dialog"
-                      aria-label={m.pulse
+                      aria-label={`${m.pulse
                         ? `${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })} · ${m.pulseRangeLabel}`
-                        : `${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })}`}
+                        : `${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })}`}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
                       onclick={() =>
                         store.openInspect(
                           { kind: "station", station: m.station, action: "A" },
@@ -338,6 +350,9 @@
                         )}
                     >
                       <span class="action-key">{@html pictogram("A")}</span>
+                      {#if m.weaponDamaged}
+                        <span class="system-damage-badge" aria-hidden="true">{@html pictogram("warning")}</span>
+                      {/if}
                       {@html illustration(m.weaponArt)}
                       <span class="system-caption">
                         <strong>{store.t("tactical.fire")}</strong>
@@ -367,20 +382,21 @@
                   <div
                     class="system-card energy-system"
                     class:depleted={m.value === 0}
+                    class:damaged-system={m.energyDamaged}
                   >
                     <button
                       type="button"
                       class:lesson-focus={focus.has(`${m.station}-B`)}
                       class:lesson-shield-focus={store.isFirstShot &&
                         m.station === "white-upper"}
-                      title={store.t("tactical.energy_cells", {
+                      title={`${store.t("tactical.energy_cells", {
                         value: m.value,
                         capacity: m.capacity,
-                      })}
+                      })}${m.energyDmgNote ? " · " + m.energyDmgNote : ""}`}
                       data-inspect={`system-${m.station}-B`}
                       data-inspect-title={m.charge}
                       aria-haspopup="dialog"
-                      aria-label={`${m.charge} · ${m.value}/${m.capacity}`}
+                      aria-label={`${m.charge} · ${m.value}/${m.capacity}${m.energyDmgNote ? " · " + m.energyDmgNote : ""}`}
                       onclick={() =>
                         store.openInspect(
                           { kind: "station", station: m.station, action: "B" },
@@ -388,6 +404,9 @@
                         )}
                     >
                       <span class="action-key">{@html pictogram("B")}</span>
+                      {#if m.energyDamaged}
+                        <span class="system-damage-badge" aria-hidden="true">{@html pictogram("warning")}</span>
+                      {/if}
                       {@html illustration(m.system)}
                       <span class="system-caption">
                         <strong>{store.t("tactical.charge")}</strong>

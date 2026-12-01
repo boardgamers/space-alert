@@ -172,6 +172,7 @@ export function mountConsole(root, host = null) {
       B: t("app.energy_transfer_or_repair"),
       C: t("app.systems_operate_or_repair"),
       bots: t("app.battlebot_attack"),
+      "space-bots": t("app.interceptor_attack"),
       red: t("app.move_left"),
       blue: t("app.move_right"),
       lift: t("app.change_deck"),

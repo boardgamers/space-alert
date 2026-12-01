@@ -398,6 +398,7 @@
                   {store.t("app.untimed_badge")}
                 </button>
               </div>
+              <small class="briefing-tip">{store.t("briefing.untimed_tip")}</small>
             </div>
           </div>
         </div>

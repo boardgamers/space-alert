@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadLocale } from "../preview/i18n.js";
-import { effectDescription } from "../preview/text.js";
+import { effectDescription, threatCounterHint } from "../preview/text.js";
+import { THREATS } from "../src/game/catalog.js";
 
 await Promise.all([loadLocale("en"), loadLocale("fr")]);
 const describe = (effect, locale = "en", threat) =>
@@ -38,4 +39,16 @@ test("reinforcements have complete zone/position variants and a spaced speed con
   assert.equal(describe({ type: "call", position: "external", zone: "own" }, "fr"), "Fait apparaître le renfort externe prévu dans la même zone.");
   assert.equal(describe({ type: "call", position: "external", zone: "red", undamagedSpeed: true }), "Spawn the assigned external reinforcement in the left zone. If fewer than 2 damage: reinforcement speed +1.");
   assert.equal(describe({ type: "call", position: "external", zone: "blue" }, "fr"), "Fait apparaître le renfort externe prévu dans la zone droite.");
+});
+
+test("every catalog threat has a localized counter hint including Fissure (space-bots)", () => {
+  for (const locale of ["en", "fr"]) {
+    for (const threat of THREATS) {
+      const hint = threatCounterHint(threat, locale);
+      assert.ok(hint.length > 10, `${threat.id} (${locale}) should explain how to counter`);
+      assert.doesNotMatch(hint, /\{\w+\}|space-bots/, `${threat.id} (${locale}) unresolved token`);
+    }
+    const fissure = THREATS.find((t) => t.id === "SI1-04");
+    assert.match(threatCounterHint(fissure, locale), /interceptor|intercepteur/i);
+  }
 });

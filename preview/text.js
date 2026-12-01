@@ -116,6 +116,25 @@ Object.assign(traits, {
   gremlin: "text.if_not_destroyed_before_the_jump_knocks_out",
   parasite: "text.attaches_to_the_first_crew_member_who_moves",
 });
+export function threatCounterHint(th, locale) {
+  const t = (key, params) => translate(locale, key, params);
+  if (th.position === "internal") {
+    const stations = (th.stations ?? [])
+      .map((s) => stationLabel(s, locale))
+      .join(", ");
+    if (th.repair === "space-bots")
+      return t("threat.counter.space_bots", { hp: th.hp });
+    if (th.repair === "bots")
+      return t("threat.counter.bots", { stations, hp: th.hp });
+    if (["A", "B", "C"].includes(th.repair))
+      return t(`threat.counter.repair_${th.repair}`, { stations, hp: th.hp });
+    return "";
+  }
+  const zone = zoneLabel(th.zone ?? "white", locale);
+  return th.shield > 0
+    ? t("threat.counter.external_armored", { zone, shield: th.shield, hp: th.hp })
+    : t("threat.counter.external_unarmored", { zone, hp: th.hp });
+}
 export function traitDescriptions(th, locale) {
   const result = Object.entries(traits)
     .filter(([key]) => th[key])

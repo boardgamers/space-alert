@@ -3,7 +3,12 @@
   import { lessonCopy } from "../../preview/i18n.js";
   import { equipmentPicture, pictogram } from "../../preview/icons.js";
   import { energyCells, fuelRack } from "../../preview/resource-cells.js";
-  import { traitDescriptions, zoneLabel, missionTitle } from "../../preview/text.js";
+  import {
+    traitDescriptions,
+    threatCounterHint,
+    zoneLabel,
+    missionTitle,
+  } from "../../preview/text.js";
   import {
     actionLabel,
     richActionTextHtml,
@@ -84,7 +89,15 @@
                 "blue-lower": "rocket",
               } as const
             )[station];
-    const pulseDamaged = pulse && s.damage.includes("lower-weapon");
+    const weaponDamaged = s.damage.includes(`${deck}-weapon`);
+    const energyDamaged = s.damage.includes(system);
+    const pulseDamaged = pulse && weaponDamaged;
+    const damageBanner =
+      target.action === "A" && weaponDamaged
+        ? store.t(pulse ? "tactical.damaged_pulse_note" : "tactical.damaged_weapon_note")
+        : target.action === "B" && energyDamaged
+          ? store.t("tactical.damaged_energy_note")
+          : "";
     const pulseRangeLabel = pulseDamaged
       ? store.t("tactical.range_one_label")
       : store.t("tactical.range_label", { range: "1–2" });
@@ -154,6 +167,7 @@
       sourceCapacity,
       energyName:
         system === "shield" ? store.t("app.shield") : store.t("app.reactor"),
+      damageBanner,
     };
   });
 
@@ -406,8 +420,12 @@
         </div>
         <ul class="guide-principles">
           <li>{@html store.t("guide.principle_order")}</li>
+          <li>{@html store.t("guide.principle_threats")}</li>
           <li>{@html store.t("guide.principle_computer")}</li>
           <li>{@html store.t("guide.principle_damage")}</li>
+          <li>{@html store.t("guide.principle_hull")}</li>
+          <li>{@html store.t("guide.principle_special_threats")}</li>
+          <li>{@html store.t("guide.principle_untimed")}</li>
           <li>{@html store.t("guide.principle_controls")}</li>
         </ul>
         <div class="guide-footer">
@@ -443,6 +461,13 @@
               ? `${(inspectedThreat.stations ?? []).map((s) => stationLabel(s, store.locale)).join(", ")} · ${actionLabel(inspectedThreat.repair ?? "", store.locale)}`
               : zoneLabel(inspectedThreat.zone ?? "white", store.locale)}
           </p>
+          {@const counterText = threatCounterHint(inspectedThreat, store.locale)}
+          {#if counterText}
+            <div class="threat-counter-box">
+              <strong>{store.t("threat.how_to_handle")}</strong>
+              <p>{@html richActionTextHtml(counterText, store.locale)}</p>
+            </div>
+          {/if}
           {#each traitDescriptions(inspectedThreat, store.locale) as trait (trait)}
             <p class="trait">{trait}</p>
           {/each}
@@ -502,6 +527,12 @@
               ? store.t("tactical.upper_deck")
               : store.t("tactical.lower_deck")}
           </p>
+          {#if inspectedStation.damageBanner}
+            <p class="system-damage-banner" role="status">
+              {@html pictogram("warning")}
+              <span>{inspectedStation.damageBanner}</span>
+            </p>
+          {/if}
           {#if inspectedStation.action === "A"}
             <div class="weapon-facts">
               <span class="symbol-stat">
