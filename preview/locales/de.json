@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] überträgt Energie aus dem Zentralreaktor in diesen Reaktor, bis er voll ist.",
   "tactical.perform_c_here_on_turns_1_2_4": "Benutze hier [[action:systems]] in den Runden 1–2, 4–5 und 8–9, um den Computer in jeder Phase zu warten und Programmverzögerungen zu vermeiden.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] nimmt die Battlebots aus diesem Raum mit oder reaktiviert den Trupp, den du bereits bei dir hast.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Mit aktiven Battlebots bringt dich [[action:systems]] in einem Abfangjäger in den Weltraum (jeweils nur eine Person gleichzeitig).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Mit aktiven Kampfrobotern startet [[action:systems]] dich ins All (nur ein Pilot gleichzeitig) und greift noch in derselben Runde an: Stärke 3 gegen eine einzelne äußere Bedrohung in Reichweite oder Stärke 1 gegen jede Bedrohung in Reichweite (alle Zonen). Spiele in den nächsten Runden [[action:bots]], um draußen zu bleiben und erneut anzugreifen; warte oder spiele eine andere Karte, um zum Schiff zurückzukehren.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] führt eine Sichtkontrolle durch, die am Missionsende Punkte einbringen kann.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] startet eine Rakete (höchstens 1 pro Runde). In der nächsten Runde trifft sie die nächste Bedrohung in Reichweite 1–2 (beliebige Zone) und verursacht 3 Schaden.",
   "tactical.upper_deck": "Oberdeck",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Rakete verfehlt (Ziele in Reichweite ignorieren Raketen)",
   "text.rocket_missed_immune": "Rakete trifft, 0 Schaden (immun gegen Raketen)",
   "text.rocket_missed_range": "Rakete verfehlt (keine äußere Bedrohung in Reichweite 1–2)",
-  "threat.counter.external_negative_armor": "Greife in Zone {zone} an mit: {weapons}. Die Panzerung von {shield} fügt jede Runde +{bonus} Bonusschaden hinzu ({hp} Trefferpunkte)."
+  "threat.counter.external_negative_armor": "Greife in Zone {zone} an mit: {weapons}. Die Panzerung von {shield} fügt jede Runde +{bonus} Bonusschaden hinzu ({hp} Trefferpunkte).",
+  "guide.principle_heroic": "<b>Heroische Karten:</b> Heroisches Feuern gibt +1 Stärke (oder 2 Reparaturen); heroische Energie liefert +1 Bonusenergie über die Kapazität beim Laden (oder 2 Reparaturen); heroische Kampfroboter bleiben gegen zurückschießende Feinde aktiv (+1 im All); heroische Bewegung teleportiert direkt in den gezeigten Raum."
 }

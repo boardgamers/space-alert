@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] transfiere energía desde el reactor central a este reactor, hasta su capacidad.",
   "tactical.perform_c_here_on_turns_1_2_4": "Usa [[action:systems]] aquí en los turnos 1–2, 4–5 y 8–9 para mantener el ordenador en cada fase y evitar retrasos en los programas.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] recoge los robots de combate de esta sala o reactiva el escuadrón que ya llevas.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Con robots de combate activos, [[action:systems]] te permite despegar en un interceptor (solo puede haber un piloto en el espacio a la vez).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Con robots de combate activos, [[action:systems]] te lanza al espacio (un solo piloto a la vez) y ataca en ese mismo turno: fuerza 3 contra una única amenaza externa en tu alcance, o fuerza 1 contra cada amenaza en tu alcance (en cualquier zona). En los turnos siguientes, juega [[action:bots]] para seguir fuera y volver a atacar; espera o juega otra carta para regresar a la nave.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] realiza una confirmación visual, que puede ganar puntos al final de la misión.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lanza un cohete (1 por turno). En el turno siguiente, alcanza a la amenaza más cercana dentro del alcance 1–2 (en cualquier zona) y le inflige 3 de daño.",
   "tactical.upper_deck": "Cubierta superior",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Cohete fallido (los objetivos al alcance ignoran los cohetes)",
   "text.rocket_missed_immune": "Cohete impacta, 0 de daño (inmune a cohetes)",
   "text.rocket_missed_range": "Cohete fallido (ninguna amenaza externa en alcance 1–2)",
-  "threat.counter.external_negative_armor": "Ataca en la zona {zone} con: {weapons}. Su armadura de {shield} suma +{bonus} de daño extra cada turno ({hp} de casco)."
+  "threat.counter.external_negative_armor": "Ataca en la zona {zone} con: {weapons}. Su armadura de {shield} suma +{bonus} de daño extra cada turno ({hp} de casco).",
+  "guide.principle_heroic": "<b>Cartas heroicas:</b> Fuego heroico da +1 de fuerza (o 2 reparaciones); energía heroica añade +1 de energía extra por encima de la capacidad al recargar (o 2 reparaciones); robots de combate heroicos siguen activos contra enemigos que devuelven fuego (+1 en el espacio); movimiento heroico teletransporta directo a la sala mostrada."
 }

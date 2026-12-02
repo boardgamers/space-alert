@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] brengt energie over van de centrale reactor naar deze reactor, tot aan de capaciteit.",
   "tactical.perform_c_here_on_turns_1_2_4": "Gebruik [[action:systems]] hier in beurten 1-2, 4-5 en 8-9 om de computer in elke fase te onderhouden en te voorkomen dat programma's worden uitgesteld.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] neemt de gevechtsbots van deze kamer, of reactiveert het team dat je al draagt.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Met actieve gevechtsbots lanceert [[action:systems]] je in een interceptor (één piloot tegelijk in de ruimte).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Met actieve gevechtsbots lanceert [[action:systems]] je de ruimte in (één piloot tegelijk) en valt direct in dezelfde beurt aan: kracht 3 tegen één enkele externe dreiging op jouw bereik, of kracht 1 tegen elke dreiging op jouw bereik (elke zone). Speel in volgende beurten [[action:bots]] om buiten te blijven en opnieuw aan te vallen; wacht of speel een andere kaart om terug te keren naar het schip.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] voert visuele bevestiging uit, waarmee u aan het einde van de missie punten kunt verdienen.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lanceert een raket (1/beurt). De volgende beurt raakt hij de dichtstbijzijnde dreiging in bereik 1–2 (willekeurige zone) voor 3 schade.",
   "tactical.upper_deck": "Bovendek",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Raket gemist (doelen binnen bereik negeren raketten)",
   "text.rocket_missed_immune": "Raket raak, 0 schade (immuun voor raketten)",
   "text.rocket_missed_range": "Raket gemist (geen externe dreiging in bereik 1–2)",
-  "threat.counter.external_negative_armor": "Val aan in zone {zone} met: {weapons}. Het pantser van {shield} voegt elke beurt +{bonus} bonusschade toe ({hp} romp)."
+  "threat.counter.external_negative_armor": "Val aan in zone {zone} met: {weapons}. Het pantser van {shield} voegt elke beurt +{bonus} bonusschade toe ({hp} romp).",
+  "guide.principle_heroic": "<b>Heroïsche kaarten:</b> Heroïsch vuren geeft +1 kracht (of 2 reparaties); heroïsche energie geeft +1 bonusenergie boven capaciteit bij opladen (of 2 reparaties); heroïsche gevechtsbots blijven actief tegen terugvurende vijanden (+1 in de ruimte); heroïsch bewegen teleporteert direct naar de getoonde kamer."
 }

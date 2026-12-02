@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] energiát ad át a központi reaktorból ebbe a reaktorba, kapacitásig.",
   "tactical.perform_c_here_on_turns_1_2_4": "Használja itt a [[action:systems]] gombot az 1-2, 4-5 és 8-9 fordulatoknál a számítógép minden fázisában karbantartható és elkerülhető a programok késleltetése.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] elveszi ennek a helyiségnek a harci robotjait, vagy újraaktiválja azt a csapatot, amelyet már hordoz.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Aktív csatabotokkal a [[action:systems]] egy elfogóba indít (egyszerre egy pilóta az űrben).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Aktív harci robotokkal a [[action:systems]] kilő az űrbe (egyszerre egy pilóta) és még ugyanabban a körben támad: 3-as erő egyetlen külső fenyegetés ellen a hatótávodban, vagy 1-es erő minden ott lévő fenyegetés ellen (bármely zónában). A következő körökben játssz ki [[action:bots]] kártyát, hogy kint maradj és újra támadj; várakozással vagy más kártyával térsz vissza a hajóra.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] vizuális megerősítést hajt végre, amivel a küldetés végén pontokat lehet szerezni.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] rakétát indít (1/fordulat). A következő körben eltalálja a legközelebbi fenyegetést az 1-2 tartományban (bármely zóna), 3 sebzésért.",
   "tactical.upper_deck": "Felső fedélzet",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "A rakéta célt tévesztett (a hatótávon belüli célpontok figyelmen kívül hagyják)",
   "text.rocket_missed_immune": "A rakéta talált, 0 sebzés (immunis a rakétákra)",
   "text.rocket_missed_range": "A rakéta célt tévesztett (nincs külső fenyegetés 1–2 távolságban)",
-  "threat.counter.external_negative_armor": "Támadj a(z) {zone} zónában ezekkel: {weapons}. A {shield} páncélja minden körben +{bonus} bónusz sebzést ad ({hp} életerő)."
+  "threat.counter.external_negative_armor": "Támadj a(z) {zone} zónában ezekkel: {weapons}. A {shield} páncélja minden körben +{bonus} bónusz sebzést ad ({hp} életerő).",
+  "guide.principle_heroic": "<b>Hősi kártyák:</b> A hősi tüzelés +1 erőt ad (vagy 2 javítást); a hősi energia töltéskor +1 bónusz energiát ad a kapacitás fölött (vagy 2 javítást); a hősi harci robotok aktívak maradnak a visszalövő ellenségek ellen (+1 az űrben); a hősi mozgás egyenesen a jelzett helyiségbe teleportál."
 }

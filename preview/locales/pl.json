@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] przekazuje energię z reaktora centralnego do tego reaktora, aż do jego pojemności.",
   "tactical.perform_c_here_on_turns_1_2_4": "Użyj [[action:systems]] tutaj na zwojach 1-2, 4-5 i 8-9, aby utrzymać komputer w każdej fazie i uniknąć opóźnień programów.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] zabiera boty bojowe z tego pokoju lub reaktywuje drużynę, którą już posiadasz.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "W przypadku aktywnych botów bojowych [[action:systems]] wystrzeliwuje cię w myśliwcu przechwytującym (jeden pilot w przestrzeni na raz).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Z aktywnymi robotami bojowymi [[action:systems]] wystrzeliwuje cię w kosmos (jeden pilot naraz) i atakuje jeszcze w tej samej turze: siła 3 przeciw jednemu zagrożeniu zewnętrznemu w zasięgu albo siła 1 przeciw każdemu zagrożeniu w zasięgu (w dowolnej strefie). W kolejnych turach zagrywaj [[action:bots]], by pozostać w kosmosie i znów atakować; czekanie lub inna karta sprowadza cię na statek.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] dokonuje wizualnego potwierdzenia, za które na koniec misji można zdobyć punkty.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] wystrzeliwuje rakietę (1/obrót). W następnej turze uderza w najbliższe zagrożenie w zasięgu 1–2 (dowolna strefa) zadając 3 obrażenia.",
   "tactical.upper_deck": "Górny pokład",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Rakieta chybiła (cele w zasięgu ignorują rakiety)",
   "text.rocket_missed_immune": "Rakieta trafiła, 0 obrażeń (odporność na rakiety)",
   "text.rocket_missed_range": "Rakieta chybiła (brak zagrożeń zewnętrznych w zasięgu 1–2)",
-  "threat.counter.external_negative_armor": "Atakuj w strefie {zone}, używając: {weapons}. Pancerz {shield} dodaje +{bonus} dodatkowych obrażeń w każdej turze ({hp} wytrzymałości)."
+  "threat.counter.external_negative_armor": "Atakuj w strefie {zone}, używając: {weapons}. Pancerz {shield} dodaje +{bonus} dodatkowych obrażeń w każdej turze ({hp} wytrzymałości).",
+  "guide.principle_heroic": "<b>Karty bohaterskie:</b> Bohaterski strzał daje +1 do siły (lub 2 naprawy); bohaterska energia dodaje +1 bonusowej energii ponad pojemność przy ładowaniu (lub 2 naprawy); bohaterskie roboty bojowe pozostają aktywne przeciw wrogom odpowiadającym ogniem (+1 w kosmosie); bohaterski ruch teleportuje wprost do wskazanego pomieszczenia."
 }

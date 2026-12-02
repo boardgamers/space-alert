@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]]는 중앙 원자로에서 이 원자로로 최대 용량까지 에너지를 전달합니다.",
   "tactical.perform_c_here_on_turns_1_2_4": "각 단계마다 컴퓨터를 유지하고 프로그램 지연을 방지하려면 턴 1-2, 4-5 및 8-9에서 [[action:systems]]를 사용하십시오.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]]은 이 방의 배틀봇을 차지하거나 이미 보유한 팀을 다시 활성화합니다.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "활성 배틀봇을 사용하면 [[action:systems]]는 요격기(한 번에 한 명의 조종사가 우주로 이동)로 여러분을 발사합니다.",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "활성 배틀봇을 데리고 [[action:systems]]를 사용하면 우주로 출격(한 번에 파일럿 1명)하며 그 턴에 바로 공격합니다. 같은 사거리에 외부 위협이 하나면 공격력 3, 여럿이면 모든 구역의 해당 사거리 위협마다 공격력 1을 가합니다. 다음 턴에는 [[action:bots]]를 내야 우주에 남아 다시 공격하며, 대기하거나 다른 카드를 내면 함선으로 귀환합니다.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]]은 시각적 확인을 수행하며 미션 종료 시 포인트를 획득할 수 있습니다.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]]는 로켓을 발사합니다(1회). 다음 턴에는 범위 1~2(모든 구역)에서 가장 가까운 위협에 적중하여 3의 피해를 입힙니다.",
   "tactical.upper_deck": "상층 갑판",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "로켓 빗나감(사거리 내 목표가 로켓을 무시함)",
   "text.rocket_missed_immune": "로켓 명중, 피해 0(로켓 면역)",
   "text.rocket_missed_range": "로켓 빗나감(사거리 1–2에 외부 위협 없음)",
-  "threat.counter.external_negative_armor": "{zone} 구역에서 {weapons}로 공격하세요. 방어력이 {shield}이므로 매 턴 +{bonus} 추가 피해가 들어갑니다(파괴에 체력 {hp} 필요)."
+  "threat.counter.external_negative_armor": "{zone} 구역에서 {weapons}로 공격하세요. 방어력이 {shield}이므로 매 턴 +{bonus} 추가 피해가 들어갑니다(파괴에 체력 {hp} 필요).",
+  "guide.principle_heroic": "<b>영웅 카드:</b> 영웅 사격은 공격력 +1(또는 수리 2회), 영웅 에너지는 충전 시 용량 초과 보너스 에너지 +1(또는 수리 2회), 영웅 배틀봇은 반격하는 적을 상대로도 활성 유지(우주에서 +1), 영웅 이동은 표시된 방으로 즉시 이동합니다."
 }

@@ -3497,6 +3497,13 @@ input:not([type="checkbox"]):not([type="range"]) {
   border-color: #e6c37c88;
   color: #f2cf84;
 }
+.special-status-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
 .crew-member {
   display: inline-flex;
   align-items: center;

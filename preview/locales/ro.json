@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] transferă energie din reactorul central în acest reactor, până la capacitate.",
   "tactical.perform_c_here_on_turns_1_2_4": "Folosiți [[action:systems]] aici la turele 1-2, 4-5 și 8-9 pentru a întreține computerul în fiecare fază și pentru a evita întârzierea programelor.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] preia roboții de luptă din această cameră sau reactivează echipa pe care o purtați deja.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Cu roboții de luptă activi, [[action:systems]] te lansează într-un interceptor (câte un pilot în spațiu odată).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Cu roboți de luptă activi, [[action:systems]] te lansează în spațiu (un singur pilot odată) și atacă chiar în acea tură: forță 3 împotriva unei singure amenințări externe din rază, sau forță 1 împotriva fiecărei amenințări din rază (orice zonă). În turele următoare joacă [[action:bots]] ca să rămâi afară și să ataci din nou; așteptarea sau orice altă carte te aduce înapoi pe navă.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] efectuează confirmarea vizuală, care poate câștiga puncte la sfârșitul misiunii.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lansează o rachetă (1/tur). Următorul rând lovește cea mai apropiată amenințare din intervalul 1–2 (orice zonă) pentru 3 daune.",
   "tactical.upper_deck": "Puntea superioară",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Racheta a ratat (țintele din rază ignoră rachetele)",
   "text.rocket_missed_immune": "Racheta a lovit, 0 daune (imun la rachete)",
   "text.rocket_missed_range": "Racheta a ratat (nicio amenințare externă în raza 1–2)",
-  "threat.counter.external_negative_armor": "Atacă în zona {zone} folosind: {weapons}. Armura sa de {shield} adaugă +{bonus} daune bonus în fiecare tură ({hp} puncte de viață)."
+  "threat.counter.external_negative_armor": "Atacă în zona {zone} folosind: {weapons}. Armura sa de {shield} adaugă +{bonus} daune bonus în fiecare tură ({hp} puncte de viață).",
+  "guide.principle_heroic": "<b>Cărți eroice:</b> Focul eroic oferă +1 forță (sau 2 reparații); energia eroică adaugă +1 energie bonus peste capacitate la reîncărcare (sau 2 reparații); roboții de luptă eroici rămân activi împotriva inamicilor care ripostează (+1 în spațiu); mișcarea eroică te teleportează direct în camera arătată."
 }

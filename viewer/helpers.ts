@@ -61,10 +61,20 @@ export function stationLabel(station: string, locale: string): string {
 
 export function actionLabel(action: string, locale: string): string {
   const t = (key: string) => translate(locale, key);
-  if (action.startsWith("hero:"))
-    return `${t("app.heroic")} · ${actionLabel(action.slice(5), locale)}`;
+  if (action.startsWith("hero:")) {
+    const inner = action.slice(5);
+    const bonusKey = (
+      {
+        A: "systems.demo.heroic.weapons_val",
+        B: "systems.demo.heroic.energy_val",
+        bots: "systems.demo.heroic.bots_val",
+      } as Record<string, string>
+    )[inner];
+    const base = `${t("app.heroic").replace(/\s*·\s*$/, "")} · ${actionLabel(inner, locale)}`;
+    return bonusKey ? `${base} (${t(bonusKey)})` : base;
+  }
   if (action.startsWith("teleport:"))
-    return `${t("app.heroic")} · ${stationLabel(action.slice(9), locale)}`;
+    return `${t("app.heroic_move").replace(/\s*·\s*$/, "")} · ${stationLabel(action.slice(9), locale)}`;
   if (action.startsWith("special:")) {
     const [, name, tier] = action.split(":");
     return `${specialName(name, locale)} · ${tier === "advanced" ? t("app.advanced") : t("app.basic")}`;

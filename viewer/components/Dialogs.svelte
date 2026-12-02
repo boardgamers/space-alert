@@ -98,9 +98,20 @@
         : target.action === "B" && energyDamaged
           ? store.t("tactical.damaged_energy_note")
           : "";
-    const pulseRangeLabel = pulseDamaged
-      ? store.t("tactical.range_one_label")
-      : store.t("tactical.range_label", { range: "1–2" });
+    const doubleActions = !!store.view?.mission?.doubleActions;
+    const weaponRangeLabel = pulse
+      ? pulseDamaged
+        ? store.t("tactical.range_one_label")
+        : store.t("tactical.range_label", { range: 2 })
+      : store.t("app.range_band", { range: "1–3" });
+    const specialRangeLabel =
+      station === "blue-lower"
+        ? store.t("tactical.range_label", { range: 2 })
+        : station === "red-upper"
+          ? doubleActions
+            ? store.t("tactical.range_label", { range: 3 })
+            : store.t("tactical.range_one_label")
+          : "";
     const text =
       target.action === "A"
         ? pulse
@@ -152,7 +163,9 @@
       art,
       text,
       pulse,
-      pulseRangeLabel,
+      weaponRangeLabel,
+      specialRangeLabel,
+      rockets: ship.rockets ?? 0,
       light,
       power,
       system,
@@ -427,6 +440,7 @@
           <li>{@html store.t("guide.principle_computer")}</li>
           <li>{@html store.t("guide.principle_damage")}</li>
           <li>{@html store.t("guide.principle_hull")}</li>
+          <li>{@html store.t("guide.principle_heroic")}</li>
           <li>{@html store.t("guide.principle_special_threats")}</li>
           <li>{@html store.t("guide.principle_untimed")}</li>
           <li>{@html store.t("guide.principle_controls")}</li>
@@ -541,12 +555,10 @@
               <span class="symbol-stat">
                 {@html pictogram("impact")}<span>{inspectedStation.power}</span>
               </span>
-              {#if inspectedStation.pulse}
-                <span class="symbol-stat">
-                  {@html pictogram("pulse")}
-                  <span>{inspectedStation.pulseRangeLabel}</span>
-                </span>
-              {/if}
+              <span class="symbol-stat">
+                {@html pictogram(inspectedStation.pulse ? "pulse" : "laser")}
+                <span>{inspectedStation.weaponRangeLabel}</span>
+              </span>
               <span class="symbol-stat">
                 {@html pictogram(inspectedStation.light ? "check" : "reactor")}
                 <span>
@@ -554,6 +566,34 @@
                     ? store.t("tactical.own_battery_defc21")
                     : "−1"}
                 </span>
+              </span>
+            </div>
+          {:else if inspectedStation.action === "C" && inspectedStation.station === "blue-lower"}
+            <div class="weapon-facts">
+              <span class="symbol-stat">
+                {@html pictogram("impact")}<span>3</span>
+              </span>
+              <span class="symbol-stat">
+                {@html pictogram("rocket")}
+                <span>{inspectedStation.specialRangeLabel}</span>
+              </span>
+              <span class="symbol-stat">
+                {@html pictogram("clock")}
+                <span>{store.t("tactical.rockets_remaining", { count: inspectedStation.rockets })}</span>
+              </span>
+            </div>
+          {:else if inspectedStation.action === "C" && inspectedStation.station === "red-upper"}
+            <div class="weapon-facts">
+              <span class="symbol-stat">
+                {@html pictogram("impact")}<span>3 / 1</span>
+              </span>
+              <span class="symbol-stat">
+                {@html pictogram("interceptor")}
+                <span>{inspectedStation.specialRangeLabel}</span>
+              </span>
+              <span class="symbol-stat">
+                {@html pictogram("bots")}
+                <span>{store.t("app.battlebots")}</span>
               </span>
             </div>
           {:else if inspectedStation.action === "B"}

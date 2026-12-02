@@ -215,7 +215,7 @@ export function createTacticalView({
     const spaceFlight = pilotsInSpace.length
       ? `<div class="interceptor-space">${pilotsInSpace
           .map((p) => {
-            const labelText = `${t("app.interceptors")} · ${crewLabel(p.id)} · ${t("tactical.range_label", { range: p.space })}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}`;
+            const labelText = `${t("app.interceptors")} · ${crewLabel(p.id)} · ${t("app.range_band", { range: p.space })}${p.knockedOut ? " · " + t("tactical.knocked_out") : ""}`;
             return `<div class="space-pilot ${p.knockedOut ? "out" : ""}" role="img" title="${esc(labelText)}" aria-label="${esc(labelText)}"><span class="space-ship">${equipmentPicture("interceptor")}</span><span class="space-pilot-crew" style="${playerColor(p.id) ? `--player-color:${playerColor(p.id)}` : ""}">${isAndroid(p.id) ? equipmentPicture("android") : crewAvatar(p.id) ? `<img class="pawn-avatar" src="${esc(crewAvatar(p.id))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : pictogram("crew")}<b>${p.id + 1}</b></span><span class="space-range" aria-hidden="true">${[1, 2, 3].map((r) => `<i class="${r <= p.space ? "reached" : ""} ${r === p.space ? "active" : ""}">${r}</i>`).join("")}</span></div>`;
           })
           .join("")}</div>`

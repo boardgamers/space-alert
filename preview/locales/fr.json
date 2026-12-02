@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] transfère l’énergie du réacteur central vers ce réacteur, jusqu’à sa capacité.",
   "tactical.perform_c_here_on_turns_1_2_4": "Utilisez [[action:systems]] ici aux tours 1-2, 4-5 et 8-9 pour entretenir l’ordinateur à chaque phase et éviter de retarder les programmes.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] prend les robots de combat de cette salle, ou réactive ceux que vous portez déjà.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Avec des robots de combat actifs, [[action:systems]] vous fait décoller en intercepteur (un seul pilote dans l’espace à la fois).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Avec des robots actifs, [[action:systems]] vous fait décoller dans l’espace (un seul pilote à la fois) et attaque dès ce même tour : force 3 contre une seule menace externe à votre portée, ou force 1 contre chaque menace à votre portée (toute zone). Aux tours suivants, jouez [[action:bots]] pour rester dehors et attaquer de nouveau ; attendez ou jouez une autre carte pour rentrer au vaisseau.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] effectue une observation visuelle, qui peut rapporter des points à la fin de la mission.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lance une roquette (1/tour). Au tour suivant, elle inflige 3 dégâts à la menace la plus proche (portée 1–2, toute zone).",
   "tactical.upper_deck": "Pont supérieur",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Roquette manquée (les cibles à portée ignorent les roquettes)",
   "text.rocket_missed_immune": "Roquette sans effet (immunisée aux roquettes)",
   "text.rocket_missed_range": "Roquette manquée (aucune menace externe à portée 1–2)",
-  "threat.counter.external_negative_armor": "Attaquez la zone {zone} avec : {weapons}. Son armure de {shield} ajoute +{bonus} dégât bonus chaque tour ({hp} points de vie)."
+  "threat.counter.external_negative_armor": "Attaquez la zone {zone} avec : {weapons}. Son armure de {shield} ajoute +{bonus} dégât bonus chaque tour ({hp} points de vie).",
+  "guide.principle_heroic": "<b>Cartes héroïques :</b> Tir héroïque donne +1 force (ou 2 réparations) ; énergie héroïque ajoute +1 énergie bonus au-delà de la capacité lors d’une recharge (ou 2 réparations) ; robots héroïques restent actifs face aux ennemis qui ripostent (+1 dans l’espace) ; déplacement héroïque téléporte directement dans la salle indiquée."
 }

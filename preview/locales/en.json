@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] transfers energy from the central reactor into this reactor, up to capacity.",
   "tactical.perform_c_here_on_turns_1_2_4": "Use [[action:systems]] here on turns 1-2, 4-5 and 8-9 to maintain the computer each phase and avoid delaying programs.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] takes this room’s battlebots, or reactivates the team you already carry.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "With active battlebots, [[action:systems]] launches you in an interceptor (one pilot in space at a time).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "With active battlebots, [[action:systems]] launches you into space (one pilot at a time) and attacks on that same turn: strength 3 against a single external threat in your range, or strength 1 against every threat in your range (any zone). On later turns, play [[action:bots]] to stay out and attack again; wait or play another card to return to the ship.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] performs visual confirmation, which can earn points at the end of the mission.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] launches a rocket (1/turn). Next turn it hits the closest threat in range 1–2 (any zone) for 3 damage.",
   "tactical.upper_deck": "Upper deck",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Rocket missed (targets in range ignore rockets)",
   "text.rocket_missed_immune": "Rocket hit, 0 damage (immune to rockets)",
   "text.rocket_missed_range": "Rocket missed (no external threat in range 1–2)",
-  "threat.counter.external_negative_armor": "Attack in the {zone} zone using {weapons}. Its {shield} armor adds +{bonus} bonus damage each turn ({hp} hull to destroy)."
+  "threat.counter.external_negative_armor": "Attack in the {zone} zone using {weapons}. Its {shield} armor adds +{bonus} bonus damage each turn ({hp} hull to destroy).",
+  "guide.principle_heroic": "<b>Heroic cards:</b> Heroic fire gives +1 strength (or 2 repairs); heroic energy adds +1 bonus energy above capacity when recharging (or 2 repairs); heroic battlebots stay active against enemies that return fire (+1 in space); heroic movement teleports straight to the shown room."
 }

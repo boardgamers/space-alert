@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] memindahkan tenaga daripada reaktor pusat ke dalam reaktor ini, sehingga kapasiti.",
   "tactical.perform_c_here_on_turns_1_2_4": "Gunakan [[action:systems]] di sini pada selekoh 1-2, 4-5 dan 8-9 untuk menyelenggara komputer setiap fasa dan mengelak daripada melengahkan program.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] mengambil battlebots bilik ini, atau mengaktifkan semula pasukan yang telah anda bawa.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Dengan battlebots aktif, [[action:systems]] melancarkan anda dalam pemintas (seorang juruterbang di angkasa pada satu masa).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Dengan bot tempur aktif, [[action:systems]] melancarkan anda ke angkasa (seorang juruterbang pada satu masa) dan terus menyerang pada giliran yang sama: kekuatan 3 terhadap satu ancaman luar dalam jarak anda, atau kekuatan 1 terhadap setiap ancaman dalam jarak anda (mana-mana zon). Pada giliran seterusnya, mainkan [[action:bots]] untuk kekal di luar dan menyerang lagi; tunggu atau mainkan kad lain untuk kembali ke kapal.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] melakukan pengesahan visual, yang boleh memperoleh mata pada akhir misi.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] melancarkan roket (1/pusing). Seterusnya, ia mencecah ancaman terdekat dalam julat 1–2 (mana-mana zon) untuk 3 kerosakan.",
   "tactical.upper_deck": "Dek atas",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Roket tersasar (sasaran dalam jarak abaikan roket)",
   "text.rocket_missed_immune": "Roket mengena, 0 kerosakan (kebal roket)",
   "text.rocket_missed_range": "Roket tersasar (tiada ancaman luar dalam jarak 1–2)",
-  "threat.counter.external_negative_armor": "Serang di zon {zone} menggunakan {weapons}. Perisai {shield} menambah +{bonus} kerosakan bonus setiap giliran ({hp} badan untuk dimusnahkan)."
+  "threat.counter.external_negative_armor": "Serang di zon {zone} menggunakan {weapons}. Perisai {shield} menambah +{bonus} kerosakan bonus setiap giliran ({hp} badan untuk dimusnahkan).",
+  "guide.principle_heroic": "<b>Kad heroik:</b> Tembakan heroik memberi +1 kekuatan (atau 2 pembaikan); tenaga heroik menambah +1 tenaga bonus melebihi kapasiti semasa mengecas (atau 2 pembaikan); bot tempur heroik kekal aktif menentang musuh yang membalas tembakan (+1 di angkasa); pergerakan heroik memindahkan anda terus ke bilik yang ditunjukkan."
 }

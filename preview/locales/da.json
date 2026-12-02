@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] overfører energi fra den centrale reaktor til denne reaktor, op til kapacitet.",
   "tactical.perform_c_here_on_turns_1_2_4": "Brug [[action:systems]] her på sving 1-2, 4-5 og 8-9 for at vedligeholde computeren hver fase og undgå at forsinke programmer.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] tager dette rums battlebots eller genaktiverer det hold, du allerede har.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Med aktive battlebots opsender [[action:systems]] dig i en interceptor (en pilot i rummet ad gangen).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Med aktive kamprobotter sender [[action:systems]] dig ud i rummet (én pilot ad gangen) og angriber i samme tur: styrke 3 mod én ekstern trussel inden for rækkevidde, eller styrke 1 mod hver trussel inden for rækkevidde (uanset zone). I efterfølgende ture spiller du [[action:bots]] for at blive ude og angribe igen; vent eller spil et andet kort for at vende tilbage til skibet.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] udfører visuel bekræftelse, som kan optjene point i slutningen af ​​missionen.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] affyrer en raket (1/omdrejning). Næste sving rammer den den nærmeste trussel i området 1-2 (en hvilken som helst zone) for 3 skader.",
   "tactical.upper_deck": "Øverste dæk",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Raket forbi (mål i rækkevidde ignorerer raketter)",
   "text.rocket_missed_immune": "Raket ramte, 0 skade (immun over for raketter)",
   "text.rocket_missed_range": "Raket forbi (ingen ekstern trussel i rækkevidde 1–2)",
-  "threat.counter.external_negative_armor": "Angrib i zonen {zone} med {weapons}. Dens panser på {shield} giver +{bonus} ekstra skade hver tur ({hp} skrogpoint)."
+  "threat.counter.external_negative_armor": "Angrib i zonen {zone} med {weapons}. Dens panser på {shield} giver +{bonus} ekstra skade hver tur ({hp} skrogpoint).",
+  "guide.principle_heroic": "<b>Heroiske kort:</b> Heroisk skud giver +1 styrke (eller 2 reparationer); heroisk energi giver +1 bonusenergi over kapaciteten ved opladning (eller 2 reparationer); heroiske kamprobotter forbliver aktive mod fjender, der skyder igen (+1 i rummet); heroisk bevægelse teleporterer direkte til det viste rum."
 }

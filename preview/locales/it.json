@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] trasferisce l'energia dal reattore centrale a questo reattore, fino alla sua capacità.",
   "tactical.perform_c_here_on_turns_1_2_4": "Usa [[action:systems]] qui ai turni 1-2, 4-5 e 8-9 per mantenere il computer in ogni fase ed evitare ritardi nei programmi.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] prende i robot da battaglia di questa stanza o riattiva la squadra che già porti.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Con i robot da battaglia attivi, [[action:systems]] ti lancia a bordo di un intercettore (un pilota alla volta nello spazio).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Con i robot da battaglia attivi, [[action:systems]] ti lancia nello spazio (un solo pilota alla volta) e attacca nello stesso turno: forza 3 contro una sola minaccia esterna a portata, oppure forza 1 contro ogni minaccia a portata (in qualsiasi zona). Nei turni successivi gioca [[action:bots]] per restare fuori e attaccare ancora; attendi o gioca un’altra carta per rientrare nella nave.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] esegue una conferma visiva, che può guadagnare punti alla fine della missione.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lancia un razzo (1/turno). Nel turno successivo colpisce la minaccia più vicina nel raggio 1-2 (qualsiasi zona) per 3 danni.",
   "tactical.upper_deck": "Ponte superiore",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Razzo mancato (i bersagli a gittata ignorano i razzi)",
   "text.rocket_missed_immune": "Razzo a segno, 0 danni (immune ai razzi)",
   "text.rocket_missed_range": "Razzo mancato (nessuna minaccia esterna a gittata 1–2)",
-  "threat.counter.external_negative_armor": "Attacca nella zona {zone} usando: {weapons}. La sua armatura di {shield} aggiunge +{bonus} danni bonus ogni turno ({hp} scafo)."
+  "threat.counter.external_negative_armor": "Attacca nella zona {zone} usando: {weapons}. La sua armatura di {shield} aggiunge +{bonus} danni bonus ogni turno ({hp} scafo).",
+  "guide.principle_heroic": "<b>Carte eroiche:</b> Fuoco eroico dà +1 forza (o 2 riparazioni); energia eroica aggiunge +1 energia bonus oltre la capacità quando ricarichi (o 2 riparazioni); robot da battaglia eroici restano attivi contro nemici che rispondono al fuoco (+1 nello spazio); movimento eroico teletrasporta direttamente nella stanza indicata."
 }

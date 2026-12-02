@@ -183,7 +183,16 @@ export function mountConsole(root, host = null) {
       : a.startsWith("teleport:")
         ? t("app.heroic_move") + stationLabel(a.slice(9), locale)
         : a.startsWith("hero:")
-          ? t("app.heroic") + label(a.slice(5))
+          ? (() => {
+              const inner = a.slice(5);
+              const bonusKey = {
+                A: "systems.demo.heroic.weapons_val",
+                B: "systems.demo.heroic.energy_val",
+                bots: "systems.demo.heroic.bots_val",
+              }[inner];
+              const base = t("app.heroic") + label(inner);
+              return bonusKey ? `${base} (${t(bonusKey)})` : base;
+            })()
           : a);
   function icon(a) {
     if (a === "bots")

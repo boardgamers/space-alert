@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] transfere energia do reator central para este reator, até a capacidade.",
   "tactical.perform_c_here_on_turns_1_2_4": "Use [[action:systems]] aqui nos turnos 1-2, 4-5 e 8-9 para manter o computador em cada fase e evitar atrasar programas.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] pega os battlebots desta sala ou reativa a equipe que você já carrega.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Com battlebots ativos, [[action:systems]] lança você em um interceptador (um piloto no espaço por vez).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Com robôs de batalha ativos, [[action:systems]] lança você no espaço (um piloto por vez) e ataca no mesmo turno: força 3 contra uma única ameaça externa no seu alcance, ou força 1 contra cada ameaça no seu alcance (qualquer zona). Nos turnos seguintes, jogue [[action:bots]] para permanecer fora e atacar novamente; espere ou jogue outra carta para voltar à nave.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] realiza confirmação visual, que pode render pontos ao final da missão.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] lança um foguete (1/turno). No próximo turno, ele atinge a ameaça mais próxima no alcance 1–2 (qualquer zona) causando 3 de dano.",
   "tactical.upper_deck": "Convés superior",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Foguete errou (alvos no alcance ignoram foguetes)",
   "text.rocket_missed_immune": "Foguete acertou, 0 de dano (imune a foguetes)",
   "text.rocket_missed_range": "Foguete errou (nenhuma ameaça externa no alcance 1–2)",
-  "threat.counter.external_negative_armor": "Ataque na zona {zone} usando: {weapons}. Sua armadura de {shield} adiciona +{bonus} de dano extra a cada turno ({hp} de casco)."
+  "threat.counter.external_negative_armor": "Ataque na zona {zone} usando: {weapons}. Sua armadura de {shield} adiciona +{bonus} de dano extra a cada turno ({hp} de casco).",
+  "guide.principle_heroic": "<b>Cartas heroicas:</b> Disparo heroico dá +1 de força (ou 2 reparos); energia heroica adiciona +1 de energia bônus acima da capacidade ao recarregar (ou 2 reparos); robôs de batalha heroicos permanecem ativos contra inimigos que revidam (+1 no espaço); movimento heroico teleporta direto para a sala mostrada."
 }

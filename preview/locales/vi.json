@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] truyền năng lượng từ lò phản ứng trung tâm vào lò phản ứng này, tùy theo công suất.",
   "tactical.perform_c_here_on_turns_1_2_4": "Sử dụng [[action:systems]] ở đây vào các lượt 1-2, 4-5 và 8-9 để bảo trì máy tính theo từng giai đoạn và tránh làm chậm chương trình.",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] chiếm lấy robot chiến đấu của phòng này hoặc kích hoạt lại đội bạn đã mang theo.",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "Với các battlebot đang hoạt động, [[action:systems]] sẽ phóng bạn lên một máy bay đánh chặn (mỗi lần một phi công vào không gian).",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "Khi có robot chiến đấu đang hoạt động, [[action:systems]] phóng bạn ra không gian (mỗi lần chỉ một phi công) và tấn công ngay trong lượt đó: sức mạnh 3 vào một mối đe dọa bên ngoài duy nhất trong tầm, hoặc sức mạnh 1 vào mọi mối đe dọa trong tầm (mọi khu vực). Ở các lượt sau, chơi [[action:bots]] để ở lại và tấn công tiếp; chờ hoặc chơi thẻ khác để quay về tàu.",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]] thực hiện xác nhận trực quan, có thể kiếm được điểm khi kết thúc nhiệm vụ.",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] phóng tên lửa (1/lần). Lượt tiếp theo, nó tấn công mối đe dọa gần nhất trong phạm vi 1–2 (bất kỳ vùng nào) với 3 sát thương.",
   "tactical.upper_deck": "Tầng trên",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "Tên lửa trượt (mục tiêu trong tầm bỏ qua tên lửa)",
   "text.rocket_missed_immune": "Tên lửa trúng, 0 sát thương (miễn nhiễm tên lửa)",
   "text.rocket_missed_range": "Tên lửa trượt (không có mối đe dọa bên ngoài ở tầm 1–2)",
-  "threat.counter.external_negative_armor": "Tấn công ở khu vực {zone} bằng: {weapons}. Giáp {shield} cộng thêm +{bonus} sát thương mỗi lượt (cần {hp} sát thương)."
+  "threat.counter.external_negative_armor": "Tấn công ở khu vực {zone} bằng: {weapons}. Giáp {shield} cộng thêm +{bonus} sát thương mỗi lượt (cần {hp} sát thương).",
+  "guide.principle_heroic": "<b>Thẻ anh hùng:</b> Bắn anh hùng cho +1 sức mạnh (hoặc 2 lần sửa); năng lượng anh hùng cộng thêm +1 năng lượng vượt sức chứa khi nạp (hoặc 2 lần sửa); robot chiến đấu anh hùng vẫn hoạt động khi gặp kẻ địch bắn trả (+1 ngoài không gian); di chuyển anh hùng dịch chuyển thẳng tới phòng chỉ định."
 }

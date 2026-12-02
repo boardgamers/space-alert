@@ -90,12 +90,33 @@
     const energyDmgNote = energyDamaged
       ? store.t("tactical.damaged_energy_note")
       : "";
-    const pulseRangeLabel = pulseDamaged
-      ? store.t("tactical.range_one_label")
-      : store.t("tactical.range_label", { range: "1–2" });
-    const pulseRangeShort = pulseDamaged
-      ? store.t("tactical.range_one_short")
-      : "R1–2";
+    const weaponRangeLabel = pulse
+      ? pulseDamaged
+        ? store.t("tactical.range_one_label")
+        : store.t("tactical.range_label", { range: 2 })
+      : store.t("app.range_band", { range: "1–3" });
+    const weaponRangeShort = pulse
+      ? pulseDamaged
+        ? store.t("tactical.range_one_short")
+        : store.t("tactical.range_short", { range: 2 })
+      : store.t("tactical.range_short", { range: 3 });
+    const doubleActions = !!store.view?.mission?.doubleActions;
+    const specialRangeShort =
+      station === "blue-lower"
+        ? store.t("tactical.range_short", { range: 2 })
+        : station === "red-upper"
+          ? doubleActions
+            ? store.t("tactical.range_short", { range: 3 })
+            : store.t("tactical.range_one_short")
+          : "";
+    const specialRangeLabel =
+      station === "blue-lower"
+        ? store.t("tactical.range_label", { range: 2 })
+        : station === "red-upper"
+          ? doubleActions
+            ? store.t("tactical.range_label", { range: 3 })
+            : store.t("tactical.range_one_label")
+          : "";
     const [cIcon, cName] = (
       {
         "red-upper": ["interceptor", store.t("app.interceptors")],
@@ -125,8 +146,10 @@
       energyDamaged,
       weaponDmgNote,
       energyDmgNote,
-      pulseRangeLabel,
-      pulseRangeShort,
+      weaponRangeLabel,
+      weaponRangeShort,
+      specialRangeShort,
+      specialRangeLabel,
     };
   }
 </script>
@@ -165,7 +188,7 @@
       {#if pilotsInSpace.length}
         <div class="interceptor-space">
           {#each pilotsInSpace as p (p.id)}
-            {@const labelText = `${store.t("app.interceptors")} · ${crewLabel(p.id)} · ${store.t("tactical.range_label", { range: p.space })}${p.knockedOut ? " · " + store.t("tactical.knocked_out") : ""}`}
+            {@const labelText = `${store.t("app.interceptors")} · ${crewLabel(p.id)} · ${store.t("app.range_band", { range: p.space })}${p.knockedOut ? " · " + store.t("tactical.knocked_out") : ""}`}
             {@const av = crewAvatar(p.id)}
             {@const color = store.playerColor(p.id)}
             <div
@@ -336,13 +359,11 @@
                     <button
                       type="button"
                       class:lesson-focus={focus.has(`${m.station}-A`)}
-                      title={`${m.pulse ? `${m.weapon} · ${m.pulseRangeLabel}` : m.weapon}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
+                      title={`${m.weapon} · ${m.weaponRangeLabel}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
                       data-inspect={`system-${m.station}-A`}
                       data-inspect-title={m.weapon}
                       aria-haspopup="dialog"
-                      aria-label={`${m.pulse
-                        ? `${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })} · ${m.pulseRangeLabel}`
-                        : `${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })}`}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
+                      aria-label={`${m.weapon} · ${store.t("tactical.weapon_power", { power: m.power })} · ${m.weaponRangeLabel}${m.weaponDmgNote ? " · " + m.weaponDmgNote : ""}`}
                       onclick={() =>
                         store.openInspect(
                           { kind: "station", station: m.station, action: "A" },
@@ -365,14 +386,12 @@
                           >
                             {@html pictogram("impact")}<span>{m.power}</span>
                           </span>
-                          {#if m.pulse}
-                            <span
-                              class="weapon-range"
-                              title={m.pulseRangeLabel}
-                            >
-                              {m.pulseRangeShort}
-                            </span>
-                          {/if}
+                          <span
+                            class="weapon-range"
+                            title={m.weaponRangeLabel}
+                          >
+                            {m.weaponRangeShort}
+                          </span>
                         </span>
                       </span>
                     </button>
@@ -450,14 +469,23 @@
                       <span class="system-caption">
                         <strong>{m.cName}</strong>
                         {#if m.station === "blue-lower"}
-                          <span class="rocket-pips" aria-hidden="true">
-                            {#each Array.from({ length: Math.max(3, ship.rockets ?? 0) }, (_, i) => i) as i (i)}
-                              <i
-                                class="rocket-pip"
-                                class:filled={i < (ship.rockets ?? 0)}
-                                class:empty={i >= (ship.rockets ?? 0)}
-                              ></i>
-                            {/each}
+                          <span class="special-status-row">
+                            <span class="rocket-pips" aria-hidden="true">
+                              {#each Array.from({ length: Math.max(3, ship.rockets ?? 0) }, (_, i) => i) as i (i)}
+                                <i
+                                  class="rocket-pip"
+                                  class:filled={i < (ship.rockets ?? 0)}
+                                  class:empty={i >= (ship.rockets ?? 0)}
+                                ></i>
+                              {/each}
+                            </span>
+                            <span class="weapon-range" title={m.specialRangeLabel}>
+                              {m.specialRangeShort}
+                            </span>
+                          </span>
+                        {:else if m.station === "red-upper"}
+                          <span class="weapon-range" title={m.specialRangeLabel}>
+                            {m.specialRangeShort}
                           </span>
                         {:else if m.station === "white-upper"}
                           <span class="computer-pips" aria-hidden="true">

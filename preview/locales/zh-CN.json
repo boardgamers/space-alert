@@ -727,7 +727,7 @@
   "tactical.b_transfers_energy_from_the_central_reactor_into": "[[action:energy]] 将能量从中央反应器转移到该反应器，直至达到容量。",
   "tactical.perform_c_here_on_turns_1_2_4": "这里在第1-2、4-5和8-9轮使用[[action:systems]]来维护每个阶段的计算机并避免延迟程序。",
   "tactical.c_takes_this_room_s_battlebots_or_reactivates": "[[action:systems]] 占据这个房间的战斗机器人，或者重新激活你已经携带的团队。",
-  "tactical.with_active_battlebots_c_launches_you_in_an": "借助主动战斗机器人，[[action:systems]] 可以将您发射到拦截器中（一次在太空中允许一名飞行员）。",
+  "tactical.with_active_battlebots_c_launches_you_in_an": "携带激活的战斗机器人时，[[action:systems]] 会让你驾驶拦截机升空（同时仅限一名飞行员）并在当回合立即攻击：若当前射程内只有一个外部威胁则造成 3 点火力，若有多个则对所有区域内该射程的每个威胁各造成 1 点火力。后续回合打出 [[action:bots]] 可留在太空继续攻击；等待或打出其他卡牌将返回飞船。",
   "tactical.c_performs_visual_confirmation_which_can_earn_points": "[[action:systems]]进行视觉确认，任务结束时可以获得积分。",
   "tactical.c_launches_a_rocket_it_attacks_on_the": "[[action:systems]] 发射火箭（1 次/回合）。下一回合，它会攻击范围 1-2（任何区域）内最近的威胁，造成 3 点伤害。",
   "tactical.upper_deck": "上层甲板",
@@ -962,5 +962,6 @@
   "text.rocket_missed_no_rockets": "火箭落空（射程内目标无视火箭）",
   "text.rocket_missed_immune": "火箭命中但造成 0 点伤害（免疫火箭）",
   "text.rocket_missed_range": "火箭落空（射程 1–2 内没有外部威胁）",
-  "threat.counter.external_negative_armor": "在{zone}区域使用{weapons}攻击。其 {shield} 点护甲会使每回合攻击额外增加 +{bonus} 点伤害（需要 {hp} 点伤害摧毁）。"
+  "threat.counter.external_negative_armor": "在{zone}区域使用{weapons}攻击。其 {shield} 点护甲会使每回合攻击额外增加 +{bonus} 点伤害（需要 {hp} 点伤害摧毁）。",
+  "guide.principle_heroic": "<b>英雄卡：</b>英雄开火获得 +1 火力（或 2 次修理）；英雄能量在充能时可超出上限额外获得 +1 点能量（或 2 次修理）；英雄战斗机器人面对反击敌人时不会失效（在太空中火力 +1）；英雄移动可直接传送至指定舱室。"
 }
