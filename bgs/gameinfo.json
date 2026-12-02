@@ -52,11 +52,13 @@
           },
           {
             "name": "doubleActionEasierMission1",
-            "label": "Double-action easy (New Frontier · 12 turns)"
+            "label": "Double-action easy (New Frontier · 12 turns)",
+            "requiredExpansion": "new-frontier"
           },
           {
             "name": "doubleActionMission1",
-            "label": "Double-action mission (New Frontier · 12 turns)"
+            "label": "Double-action mission (New Frontier · 12 turns)",
+            "requiredExpansion": "new-frontier"
           }
         ]
       },
@@ -65,6 +67,14 @@
         "type": "select",
         "label": "Campaign",
         "default": "0",
+        "requiredOption": {
+          "name": "mission",
+          "values": [
+            "realmission1",
+            "doubleActionEasierMission1",
+            "doubleActionMission1"
+          ]
+        },
         "items": [
           {
             "name": "0",
@@ -100,15 +110,18 @@
           },
           {
             "name": "2,3",
-            "label": "Yellow / red"
+            "label": "Yellow / red",
+            "requiredExpansion": "new-frontier"
           },
           {
             "name": "3",
-            "label": "Red"
+            "label": "Red",
+            "requiredExpansion": "new-frontier"
           },
           {
             "name": "1,2,3",
-            "label": "All"
+            "label": "All",
+            "requiredExpansion": "new-frontier"
           }
         ]
       },
@@ -122,7 +135,11 @@
         "name": "careers",
         "type": "checkbox",
         "label": "Explorer careers at this table",
-        "default": false
+        "default": false,
+        "requiredOption": {
+          "name": "campaign",
+          "notValues": ["3", "5"]
+        }
       }
     ],
     "expansions": [
