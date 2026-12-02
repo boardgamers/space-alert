@@ -237,7 +237,10 @@
                 <ul class="log-entries">
                   {#each group.items as item (item.id)}
                     <li class="log-entry tone-{item.tone}">
-                      <span class="log-icon">{@html pictogram(item.icon)}</span>
+                      <span class="log-icon" class:has-badge={!!item.badge}>
+                        {@html pictogram(item.icon)}
+                        {#if item.badge}<b>{item.badge}</b>{/if}
+                      </span>
                       {#if item.time}
                         <span class="log-time">{item.time}</span>
                       {/if}

@@ -878,6 +878,19 @@ function damageThreats(r) {
     );
     if (!["pulse", "interceptors"].includes(shot.kind))
       targets = targets.slice(0, 1);
+    if (shot.kind === "rocket" && !targets.length) {
+      const ignoredByNoRockets = r.threats.some(
+        (t) =>
+          live(t) &&
+          t.position === "external" &&
+          !t.phasedOut &&
+          Math.min(3, Math.ceil(t.positionOnTrack / 5)) <= 2 &&
+          t.noRockets,
+      );
+      note(r, "rocket-missed", {
+        reason: ignoredByNoRockets ? "no-rockets" : "out-of-range",
+      });
+    }
     for (const t of targets) {
       const list = hits.get(t.instance) ?? [];
       list.push({
@@ -897,7 +910,10 @@ function damageThreats(r) {
     if (!h?.length) continue;
     if (t.rocketMagnet && h.some((x) => x.kind === "rocket"))
       t.pendingShield = 1;
-    if (t.rocketImmune) h = h.filter((x) => x.kind !== "rocket");
+    if (t.rocketImmune && h.some((x) => x.kind === "rocket")) {
+      note(r, "rocket-missed", { threat: t.instance, reason: "rocket-immune" });
+      h = h.filter((x) => x.kind !== "rocket");
+    }
     if (t.behemoth)
       h = h.map((shot) => {
         if (shot.kind === "interceptors" && shot.strength >= 3) {
@@ -947,11 +963,18 @@ function damageThreats(r) {
       delete t.pendingShield;
     }
     if (t.megashield) t.shield = Math.max(0, t.shield - 1);
+    const rawDamage = (t.polarized ? Math.ceil(lasers / 2) : lasers) + other;
     note(r, "threat-hit", {
       threat: t.instance,
       damage,
       shield,
       weapons: h.map((x) => x.kind),
+      hits: h.map((x) => ({ kind: x.kind, strength: x.strength })),
+      rawDamage,
+      polarized: !!t.polarized && lasers > 0,
+      capped:
+        t.damageCap !== undefined &&
+        Math.max(0, rawDamage - shield) > t.damageCap,
     });
   }
   for (const t of r.threats)

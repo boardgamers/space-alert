@@ -104,6 +104,7 @@ export interface ThreatView {
   spans?: boolean;
   accelerates?: number;
   slowsWhenHit?: number;
+  maxTargetRange?: number;
   card?: ThreatView;
   calledCard?: { card: ThreatView; calledCard?: unknown } | null;
 }
@@ -157,6 +158,10 @@ export interface ResolutionEvent {
   shield?: number;
   absorbed?: number;
   weapons?: string[];
+  hits?: { kind: string; strength: number }[];
+  rawDamage?: number;
+  polarized?: boolean;
+  capped?: boolean;
   phase?: number;
   count?: number;
   name?: string;

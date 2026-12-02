@@ -50,5 +50,10 @@ test("every catalog threat has a localized counter hint including Fissure (space
     }
     const fissure = THREATS.find((t) => t.id === "SI1-04");
     assert.match(threatCounterHint(fissure, locale), /interceptor|intercepteur/i);
+    const jelly = THREATS.find((t) => t.id === "E2-05");
+    assert.doesNotMatch(threatCounterHint(jelly, locale), /rocket|roquette/i, "noRockets threat must not recommend rockets");
+    assert.match(threatCounterHint(jelly, locale), /\+2/, "negative armor bonus is explained");
+    const scout = THREATS.find((t) => t.id === "E2-02");
+    assert.doesNotMatch(threatCounterHint(scout, locale), /heavy laser|laser lourd/i, "noHeavy threat must not recommend heavy lasers");
   }
 });

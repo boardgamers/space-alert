@@ -130,10 +130,32 @@ export function threatCounterHint(th, locale) {
       return t(`threat.counter.repair_${th.repair}`, { stations, hp: th.hp });
     return "";
   }
-  const zone = zoneLabel(th.zone ?? "white", locale);
+  const zone = th.spans ? t("text.all_zones") : zoneLabel(th.zone ?? "white", locale);
+  const validWeapons = [
+    !th.noHeavy ? t("tactical.heavy_laser") : null,
+    t("tactical.light_laser"),
+    t("tactical.pulse_cannon"),
+    !th.noRockets && !th.rocketImmune ? t("app.rocket") : null,
+    t("app.interceptors"),
+  ].filter(Boolean);
+  let weapons;
+  try {
+    weapons = new Intl.ListFormat(locale, { style: "long", type: "disjunction" }).format(validWeapons);
+  } catch {
+    weapons = validWeapons.join(", ");
+  }
+  if (th.shield < 0) {
+    return t("threat.counter.external_negative_armor", {
+      zone,
+      weapons,
+      shield: th.shield,
+      bonus: Math.abs(th.shield),
+      hp: th.hp,
+    });
+  }
   return th.shield > 0
-    ? t("threat.counter.external_armored", { zone, shield: th.shield, hp: th.hp })
-    : t("threat.counter.external_unarmored", { zone, hp: th.hp });
+    ? t("threat.counter.external_armored", { zone, weapons, shield: th.shield, hp: th.hp })
+    : t("threat.counter.external_unarmored", { zone, weapons, hp: th.hp });
 }
 export function traitDescriptions(th, locale) {
   const result = Object.entries(traits)
@@ -498,6 +520,62 @@ export function eventDescription(e, locale, threats) {
     e.crew !== undefined ? `${t("app.crew_49685c")} ${e.crew + 1} · ` : "";
   const found = threats.find((t) => t.instance === e.threat);
   const threat = found?.card?.name ?? found?.name ?? e.threat;
+  const weaponName = (kind) =>
+    ({
+      heavy: t("tactical.heavy_laser"),
+      light: t("tactical.light_laser"),
+      pulse: t("tactical.pulse_cannon"),
+      rocket: t("app.rocket"),
+      interceptors: t("app.interceptors"),
+    })[kind] ?? kind;
+  const actionEffects =
+    e.type === "threat-action"
+      ? (found?.effects?.[e.mark] ?? found?.card?.effects?.[e.mark] ?? [])
+      : [];
+  const threatActionText = actionEffects.length
+    ? actionEffects.map((ef) => effectDescription(ef, locale, found)).join(" ")
+    : t("text.action", { mark: e.mark });
+  const threatHitText = (() => {
+    if (e.type !== "threat-hit") return "";
+    if (Array.isArray(e.hits) && e.hits.length) {
+      const weapons = e.hits
+        .map((h) => `${weaponName(h.kind)} ${h.strength}`)
+        .join(" + ");
+      let line =
+        e.shield < 0
+          ? t("text.damage_breakdown_bonus", {
+              weapons,
+              bonus: Math.abs(e.shield),
+              shield: e.shield,
+              damage: e.damage,
+            })
+          : t("text.damage_breakdown", {
+              weapons,
+              shield: e.shield,
+              damage: e.damage,
+            });
+      if (e.polarized) line += ` (${t("text.damage_polarized")})`;
+      if (e.capped) line += ` (${t("text.damage_capped")})`;
+      return line;
+    }
+    const base = t("text.damage_after_shields", {
+      damage: e.damage,
+      shield: e.shield,
+    });
+    return Array.isArray(e.weapons) && e.weapons.length
+      ? `${e.weapons.map(weaponName).join(" + ")} · ${base}`
+      : base;
+  })();
+  const rocketMissedText =
+    e.type === "rocket-missed"
+      ? t(
+          e.reason === "no-rockets"
+            ? "text.rocket_missed_no_rockets"
+            : e.reason === "rocket-immune"
+              ? "text.rocket_missed_immune"
+              : "text.rocket_missed_range",
+        )
+      : "";
   const messages = {
     "threat-called": t("text.reinforcement_called"),
     "threat-jump": t("text.change_trajectory", { value1: w(e.zone) }),
@@ -505,11 +583,9 @@ export function eventDescription(e, locale, threats) {
     "threat-appears": t("text.threat_appears"),
     "threat-destroyed": t("text.threat_destroyed"),
     "threat-survived": t("text.threat_survived"),
-    "threat-action": t("text.action", { mark: e.mark }),
-    "threat-hit": t("text.damage_after_shields", {
-      damage: e.damage,
-      shield: e.shield,
-    }),
+    "threat-action": threatActionText,
+    "threat-hit": threatHitText,
+    "rocket-missed": rocketMissedText,
     "cryoshield-broken": t("text.cryoshield_broken"),
     move: t("text.", {
       value1: stationLabel(e.from, locale),

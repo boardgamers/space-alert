@@ -11,6 +11,7 @@ import { createReplay } from "../preview/replay.js";
 import { createResolutionEffects } from "../preview/resolution-effects.js";
 import { createSoundDesign } from "../preview/sound.js";
 import { eventDescription, missionTitle } from "../preview/text.js";
+import { checkpointAppearance } from "../preview/threat-track.js";
 import {
   announcementText,
   avatarUrl,
@@ -587,6 +588,7 @@ export class ConsoleStore {
       items: {
         id: string;
         icon: string;
+        badge: string;
         tone: string;
         crew: number | null;
         time: string;
@@ -612,6 +614,8 @@ export class ConsoleStore {
             return ["computer", "system"];
           case "rocket-launched":
             return ["rocket", "fire"];
+          case "rocket-missed":
+            return ["rocket", "fail"];
           case "launch-interceptors":
             return ["interceptor", "system"];
           case "bots-activated":
@@ -659,6 +663,7 @@ export class ConsoleStore {
           items: {
             id: string;
             icon: string;
+            badge: string;
             tone: string;
             crew: number | null;
             time: string;
@@ -683,7 +688,20 @@ export class ConsoleStore {
           };
           byTurn.set(e.turn, group);
         }
-        const [icon, tone] = iconAndTone(e);
+        let [icon, tone] = iconAndTone(e);
+        let badge = "";
+        if (e.type === "threat-action") {
+          const found = threats.find((th) => th.instance === e.threat);
+          const effects =
+            found?.effects?.[e.mark ?? ""] ??
+            found?.card?.effects?.[e.mark ?? ""] ??
+            [];
+          const appearance = checkpointAppearance(found, effects);
+          if (appearance?.icon) icon = appearance.icon;
+          if (appearance?.value !== undefined && appearance.value !== "") {
+            badge = String(appearance.value);
+          }
+        }
         // Strip the redundant "Crew N · " prefix when rendering a structured crew badge.
         const raw = eventDescription(e, this.locale, threats);
         const crewPrefixes =
@@ -698,6 +716,7 @@ export class ConsoleStore {
         group.items.push({
           id: `${e.id ?? i}`,
           icon,
+          badge,
           tone,
           crew: e.crew ?? null,
           time: "",
@@ -737,6 +756,7 @@ export class ConsoleStore {
         return {
           id: `ann-${i}`,
           icon,
+          badge: "",
           tone,
           crew: null,
           time: duration(entry.at - v.missionStartAt),

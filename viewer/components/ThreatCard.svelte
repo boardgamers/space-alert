@@ -234,6 +234,52 @@
             {store.t("app.stealth_badge")}
           </span>
         {/if}
+        {#if !gone && (threat.noRockets || threat.rocketImmune)}
+          {@const tip = store.t(
+            threat.noRockets
+              ? "text.rockets_ignore_this_threat"
+              : "text.rockets_can_target_it_but_deal_no_damage",
+          )}
+          <span class="threat-trait-pill trait-icon-pill no-rockets" title={tip} aria-label={tip}>
+            {@html pictogram("no-rocket")}
+          </span>
+        {/if}
+        {#if !gone && threat.noHeavy}
+          {@const tip = store.t("text.heavy_lasers_ignore_this_threat")}
+          <span class="threat-trait-pill trait-icon-pill no-heavy" title={tip} aria-label={tip}>
+            {@html pictogram("no-heavy")}
+          </span>
+        {/if}
+        {#if !gone && threat.repair === "space-bots"}
+          {@const tip = store.t("app.interceptor_attack")}
+          <span class="threat-trait-pill trait-icon-pill interceptor-only" title={tip} aria-label={tip}>
+            {@html pictogram("interceptor")}<span>{store.t("app.interceptors")}</span>
+          </span>
+        {/if}
+        {#if !gone && threat.behemoth}
+          {@const tip = store.t("text.lone_interceptor_target_strength_9_but_the_pilot")}
+          <span class="threat-trait-pill trait-icon-pill interceptor-only" title={tip} aria-label={tip}>
+            {@html pictogram("interceptor")}<span>9</span>
+          </span>
+        {/if}
+        {#if !gone && threat.rocketMagnet}
+          {@const tip = store.t("text.all_rockets_target_it_even_outside_range_1")}
+          <span class="threat-trait-pill trait-icon-pill rocket-magnet" title={tip} aria-label={tip}>
+            {@html pictogram("rocket")}
+          </span>
+        {/if}
+        {#if !gone && threat.cryo && !threat.flags?.includes("cryo-broken")}
+          {@const tip = store.t("text.cryoshield_absorbs_the_first_volley_regardless_of_strength")}
+          <span class="threat-trait-pill trait-icon-pill cryo-shield" title={tip} aria-label={tip}>
+            {@html pictogram("shield")}
+          </span>
+        {/if}
+        {#if !gone && threat.maxTargetRange}
+          {@const tip = store.t("text.targetable_only_at_range_or_less", { maxTargetRange: threat.maxTargetRange })}
+          <span class="threat-trait-pill max-range" title={tip} aria-label={tip}>
+            R≤{threat.maxTargetRange}
+          </span>
+        {/if}
         <span
           class="symbol-stat"
           role="img"

@@ -20,6 +20,7 @@ export function resolutionEffects(resolution, before, after, programs = null) {
     if (e.type === "computer-missed") effects.push({ ...e, kind: "computer-missed" });
     if (e.type === "energy") effects.push({ ...e, kind: "energy", failed: !(e.amount > 0) });
     if (e.type === "rocket-launched") effects.push({ ...e, kind: "rocket-launch" });
+    if (e.type === "rocket-missed") effects.push({ ...e, kind: "rocket-miss" });
     if (e.type === "bots-activated" || e.type === "bots-reactivated") effects.push({ ...e, kind: "bots-pickup" });
     if (e.type === "launch-interceptors") effects.push({ ...e, kind: "interceptor-launch" });
     if (e.type === "repair" || e.type === "hull-repaired") effects.push({ ...e, kind: "repair" });
@@ -489,6 +490,18 @@ export function createResolutionEffects(root, cue) {
         flash(weapon(e.station), "#ffca8690", 200);
         if (from) fly(from, { x: from.x, y: from.y - 100 }, "#8eeaff");
         sound("laser-fire", from);
+      }
+      if (e.kind === "rocket-miss") {
+        const from = point(launcher());
+        flash(launcher(), "#ff9e4299", 260);
+        if (from) {
+          fly(from, { x: from.x, y: from.y - 120 }, "#ff9e42", "rocket");
+          later(() => {
+            burst({ x: from.x, y: from.y - 120 }, "#ff8a70", false);
+            sound("fail", from);
+          }, reduced.matches ? 0 : 420);
+        }
+        sound("rocket-launch", from);
       }
       if (e.kind === "hit") {
         const portrait = threat(e.threat), targetArt = art(portrait), to = point(targetArt);
