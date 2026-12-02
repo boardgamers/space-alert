@@ -53,7 +53,7 @@
           <span>{store.t(labelKey)}</span>
         </button>
       {/each}
-      {#if store.platformChat && store.host?.openChat}
+      {#if !store.isAnalysis && store.platformChat && store.host?.openChat}
         <button
           type="button"
           data-action="open-chat"

@@ -61,6 +61,7 @@ export class ConsoleStore {
   crew = $state(0);
   locale = $state("en");
   sound = $state(true);
+  isAnalysis = $state(false);
   platformChat = $state(false);
   avatars = $state.raw<string[]>([]);
   appearance = $state.raw<BgsAppearance>({});
@@ -225,6 +226,7 @@ export class ConsoleStore {
   toggleSound() {
     this.sound = !this.sound;
     this.audio?.enable(this.sound);
+    this.host?.updatePreference?.("sound", this.sound);
     this.cue("select");
   }
 
@@ -1255,6 +1257,9 @@ export class ConsoleStore {
 
   setPreferences(prefs: Preferences) {
     this.appearance = prefs.bgs ?? {};
+    if (prefs.analysis !== undefined) {
+      this.isAnalysis = prefs.analysis === true;
+    }
     if (prefs.platformChat !== undefined) {
       this.platformChat = !!prefs.platformChat;
     }

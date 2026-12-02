@@ -39,6 +39,8 @@ registerViewer(
           locale,
           missions: missionSummaries,
           openChat: () => context.openChat(),
+          updatePreference: (name, value) =>
+            context.updatePreference(name, value),
           command(command) {
             if (pending)
               return Promise.reject(Error("Waiting for the previous move"));
