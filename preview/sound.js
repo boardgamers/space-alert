@@ -117,6 +117,12 @@ export function createSoundDesign() {
         { from: 320, to: 980, type: "triangle", duration: .38, volume: .028, cutoff: 2200 },
         { type: "noise", cutoff: 900, cutoffTo: 3200, duration: .32, delay: .06, volume: .028 },
       ],
+      countdown: [
+        { from: 520, to: 520, type: "triangle", duration: .055, volume: .022, cutoff: 1800 },
+      ],
+      "countdown-final": [
+        { from: 740, to: 740, type: "sine", duration: .075, volume: .032, cutoff: 2400 },
+      ],
     }[kind];
     if (layers) { for (const layer of layers) voice(layer, pan); return; }
     const notes =

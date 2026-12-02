@@ -62,7 +62,8 @@ export function mountConsole(root, host = null) {
     combine = false,
     basicsStarted = false,
     basicsPicked = false,
-    basicsMarkup;
+    basicsMarkup,
+    lastCountdownSecond = null;
   let route = [],
     previewTurn = null;
   const cursor = createProgramCursor();
@@ -2055,6 +2056,16 @@ export function mountConsole(root, host = null) {
           ),
         });
         if (phaseTime.textContent !== text) phaseTime.textContent = text;
+      }
+      if (view.stage === "countdown" && view.missionStartAt) {
+        const remaining = Math.ceil((view.missionStartAt - now) / 1000);
+        if (remaining > 0 && remaining !== lastCountdownSecond) {
+          lastCountdownSecond = remaining;
+          if (!root.ownerDocument.hidden)
+            cue(remaining <= 3 ? "countdown-final" : "countdown");
+        }
+      } else {
+        lastCountdownSecond = null;
       }
       const untimedPlanning = view.stage === "programming" && !!view.untimed;
       const hideClock = ["resolution", "cancelled"].includes(view.stage);

@@ -101,6 +101,7 @@ export class ConsoleStore {
   private knownThreats = 0;
   private knownPhase = 0;
   private knownAnnouncements = 0;
+  private lastCountdownSecond: number | null = null;
   private renderedFrameKey: string | null = null;
   private recentThreatTimer: ReturnType<typeof setTimeout> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -140,6 +141,7 @@ export class ConsoleStore {
     this.intervals.push(
       setInterval(() => {
         this.nowTick = performance.now();
+        this.tickCountdownAudio();
         const wasPlaying = this.replay.playing;
         this.replay.tick();
         this.replayPlaying = this.replay.playing;
@@ -886,8 +888,26 @@ export class ConsoleStore {
       }
     }
     this.knownStage = next.stage;
+    this.tickCountdownAudio();
 
     await this.triggerFrameTransition(next, nextReplay);
+  }
+
+  private tickCountdownAudio() {
+    const v = this.view;
+    if (!v || v.stage !== "countdown" || !v.missionStartAt) {
+      this.lastCountdownSecond = null;
+      return;
+    }
+    const now = v.serverNow + Math.max(0, this.nowTick - this.receivedAt);
+    const remaining = Math.ceil((v.missionStartAt - now) / 1000);
+    if (remaining <= 0) return;
+    if (remaining !== this.lastCountdownSecond) {
+      this.lastCountdownSecond = remaining;
+      if (!this.doc?.hidden) {
+        this.cue(remaining <= 3 ? "countdown-final" : "countdown");
+      }
+    }
   }
 
   private showToast(ev: NonNullable<AnnouncementLogEntry["event"]>) {
