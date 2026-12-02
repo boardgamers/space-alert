@@ -78,8 +78,27 @@ button {
   gap: 5px;
   white-space: nowrap;
 }
-button:hover {
+button:not(:disabled) {
+  transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease, filter 120ms ease;
+}
+button.quiet {
+  background: transparent;
+  border-color: var(--line);
+  font-size: 12px;
+}
+button:not(:disabled):hover,
+button.quiet:not(:disabled):hover {
   border-color: var(--gold);
+  background: #173041;
+}
+button.primary:not(:disabled):hover {
+  filter: brightness(1.08);
+  background: var(--gold);
+}
+button:not(:disabled):active,
+button.quiet:not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+  filter: brightness(1.12);
 }
 button:focus-visible,
 select:focus-visible,
@@ -88,13 +107,8 @@ input:focus-visible {
   outline-offset: 3px;
 }
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
-}
-button.quiet {
-  background: transparent;
-  border-color: var(--line);
-  font-size: 12px;
 }
 a {
   color: inherit;
@@ -3724,8 +3738,25 @@ input:not([type="checkbox"]):not([type="range"]) {
 .lesson-scope { display: block; color: var(--muted); margin: -8px 0 10px; }
 .practice-clock.stopped > svg { width: 22px; height: 22px; color: var(--cyan); }
 .phase-lesson-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.phase-lesson-controls .practice-clock { margin: 0; min-width: 225px; }
+.phase-lesson-controls .practice-clock { margin: 0; min-width: 230px; }
 .phase-lesson-controls .practice-clock small { color: var(--muted); }
+.phase-lesson-controls .practice-clock.countdown-ending {
+  border-color: #f0b86c;
+  background: #2b2113;
+  box-shadow: 0 0 0 2px #f0b86c33;
+}
+.phase-lesson-controls .practice-clock.countdown-ending strong {
+  color: #ffd38c;
+}
+.phase-lesson-controls .practice-clock.countdown-ending small {
+  color: #f4c67e;
+  font-weight: 600;
+}
+.phase-lesson-controls .phase-skipped {
+  border-color: #f0b86c66;
+  color: #f4c67e;
+  opacity: 0.85;
+}
 .native-tutorial[data-chapter="planning-phases"] #threats { display: block !important; }
 .native-tutorial[data-chapter="planning-phases"] .tactical .section-heading:has(#threat-title) { display: flex !important; }
 .native-tutorial[data-chapter="planning-phases"] #program { display: grid; grid-template-columns: repeat(4, minmax(0, 70px)); gap: 14px 10px; }

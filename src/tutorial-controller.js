@@ -242,14 +242,15 @@ export async function createLessonTutorial(
           {
             id: "first-phase",
             title: t("phases.first"),
-            text: (state) =>
-              t(
-                !state.tutorial.clockStarted
-                  ? "phases.start"
-                  : !state.game.threats.length
-                    ? "phases.listen"
-                    : "phases.revealed",
-              ),
+            text: (state) => {
+              if (!state.tutorial.clockStarted) return t("phases.start");
+              if (!state.game.threats.length) return t("phases.listen");
+              const remaining =
+                state.missionStartAt +
+                state.mission.phaseEndsMs[0] -
+                state.observedAt;
+              return t(remaining <= 5000 ? "phases.ending" : "phases.revealed");
+            },
             complete: (state) => state.phase === 2,
           },
           {

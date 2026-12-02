@@ -213,12 +213,28 @@ export async function mountLesson(
       const ready =
         s.state.game.programs[0][(s.state.phase === 1 ? 1 : 4) - 1]?.cards
           ?.length;
-      const phaseTime = duration(
+      const remainingMs =
         s.state.missionStartAt +
-          s.state.mission.phaseEndsMs[s.state.phase - 1] -
-          s.state.observedAt,
-      );
-      programControls.innerHTML = `<div class="phase-lesson-controls">${s.state.phase === 1 ? transport("phase-deadline", "forward", t("phases.skip"), !ready || !s.state.game.threats.length || s.busy) : `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("phases.execute")} · ↵" ${!ready || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("phases.execute")}</span><kbd aria-hidden="true">↵</kbd></button>`}<div class="practice-clock"><div><strong data-practice-phase>${t("phases.deadline", { phase: s.state.phase, time: phaseTime })}</strong></div>${transport("phase-clock", s.state.tutorial.clockRunning ? "pause" : "clock", t(s.state.tutorial.clockRunning ? "basics.pause" : "basics.start_clock"))}</div></div>`;
+        s.state.mission.phaseEndsMs[s.state.phase - 1] -
+        s.state.observedAt;
+      const phaseTime = duration(remainingMs);
+      const ending = s.state.phase === 1 && remainingMs <= 5000;
+      const canSkip =
+        s.state.phase === 1 &&
+        !!ready &&
+        !!s.state.game.threats.length &&
+        !ending &&
+        !s.busy;
+      const clockNotStarted = !s.state.tutorial.clockStarted;
+      const clockBtn = clockNotStarted
+        ? `<button data-guide="phase-clock" type="button" class="primary lesson-focus icon-label" title="${t("basics.start_clock")}" aria-label="${t("basics.start_clock")}">${pictogram("clock")}<span>${t("basics.start_clock")}</span></button>`
+        : transport(
+            "phase-clock",
+            s.state.tutorial.clockRunning ? "pause" : "clock",
+            t(s.state.tutorial.clockRunning ? "basics.pause" : "basics.start_clock"),
+          );
+      const skipBtn = `<button data-guide="phase-deadline" type="button" class="${canSkip ? "primary lesson-focus" : "quiet"}${ending ? " phase-skipped" : ""} icon-label" title="${t("phases.skip")}" aria-label="${t("phases.skip")}" aria-pressed="${ending}" ${canSkip ? "" : "disabled"}>${pictogram(ending ? "check" : "forward")}<span>${t(ending ? "timing.last_seconds" : "phases.skip_short")}</span></button>`;
+      programControls.innerHTML = `<div class="phase-lesson-controls">${s.state.phase === 1 ? skipBtn : `<button data-guide="run" class="primary icon-label lesson-run" aria-keyshortcuts="Enter" title="${t("phases.execute")} · ↵" ${!ready || s.busy ? "disabled" : ""}>${pictogram("check")}<span>${t("phases.execute")}</span><kbd aria-hidden="true">↵</kbd></button>`}<div class="practice-clock${ending ? " countdown-ending" : ""}${clockNotStarted ? " needs-start" : ""}"><div><strong data-practice-phase>${t("phases.deadline", { phase: s.state.phase, time: phaseTime })}</strong>${ending ? `<small>${t("timing.last_seconds")}</small>` : ""}</div>${clockBtn}</div></div>`;
     }
     const showContinue =
       s.canContinue &&
@@ -357,6 +373,7 @@ export async function mountLesson(
       return;
     }
     if (action === "phase-deadline") {
+      sound.cue("select");
       await play({ type: "practice-phase-deadline" });
       lastTick = performance.now();
       return;
