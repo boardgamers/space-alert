@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+export { achievementDefinitions, achievements } from "./achievements.js";
 import {
   createSession,
   setPresence,

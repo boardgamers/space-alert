@@ -1,6 +1,6 @@
 {
   "name": "@boardgamers/space-alert",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "type": "module",
   "description": "Space Alert and The New Frontier: deterministic game engine and local playtest",
@@ -31,6 +31,7 @@
   },
   "files": [
     "bgs/engine.js",
+    "bgs/achievements.js",
     "src",
     "mission-data",
     "dist/viewer.js",
