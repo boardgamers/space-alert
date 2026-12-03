@@ -8,6 +8,7 @@ import { duration, practiceClockText } from "../preview/clock.js";
 import { createProgramCursor } from "../preview/program-cursor.js";
 import { plannedRoute } from "../preview/program-route.js";
 import { createReplay } from "../preview/replay.js";
+import { createVoiceAnnouncer } from "../preview/announcer.js";
 import { createResolutionEffects } from "../preview/resolution-effects.js";
 import { createSoundDesign } from "../preview/sound.js";
 import { eventDescription, missionTitle } from "../preview/text.js";
@@ -94,6 +95,7 @@ export class ConsoleStore {
   readonly host: ConsoleHost | null;
   readonly cursor = createProgramCursor();
   private audio: ReturnType<typeof createSoundDesign> | null;
+  private announcer: ReturnType<typeof createVoiceAnnouncer> | null;
   private effects: ReturnType<typeof createResolutionEffects> | null = null;
   private replay: ReturnType<typeof createReplay>;
   private language: ReturnType<typeof createLocaleSelection>;
@@ -116,6 +118,7 @@ export class ConsoleStore {
     this.locale = host?.locale ?? "en";
     this.missions = host?.missions ?? [];
     this.audio = host?.cue ? null : createSoundDesign();
+    this.announcer = host?.cue ? null : createVoiceAnnouncer();
     this.language = createLocaleSelection((next: string) => {
       this.locale = next;
     });
@@ -136,7 +139,10 @@ export class ConsoleStore {
     this.effects = createResolutionEffects(root, (kind: string, pan?: number) =>
       this.cue(kind, pan),
     );
-    const unlock = () => this.audio?.enable(this.sound);
+    const unlock = () => {
+      this.audio?.enable(this.sound);
+      this.announcer?.enable(this.sound);
+    };
     this.doc.addEventListener("pointerdown", unlock, true);
     this.doc.addEventListener("keydown", unlock, true);
     this.doc.addEventListener("keydown", this.handlePlanningKey);
@@ -226,6 +232,7 @@ export class ConsoleStore {
   toggleSound() {
     this.sound = !this.sound;
     this.audio?.enable(this.sound);
+    this.announcer?.enable(this.sound);
     this.host?.updatePreference?.("sound", this.sound);
     this.cue("select");
   }
@@ -851,9 +858,28 @@ export class ConsoleStore {
       this.recentThreats = new Set();
       if (this.toastTimer) clearTimeout(this.toastTimer);
       this.activeToast = null;
+      this.announcer?.stop();
+      if (!this.host?.tutorial && next.stage === "programming") {
+        this.announcer?.preload();
+      }
     } else if (!this.host?.tutorial && next.stage === "programming") {
+      const enteringProgramming = this.knownStage !== "programming";
+      if (enteringProgramming) {
+        this.announcer?.preload();
+      }
+      const newAnnouncements =
+        announcements.length > this.knownAnnouncements
+          ? announcements
+              .slice(Math.max(this.knownAnnouncements, announcements.length - 2))
+              .map((a) => a.event)
+              .filter((e): e is NonNullable<typeof e> => Boolean(e))
+          : [];
+      let spoken = false;
+      for (const ev of newAnnouncements) {
+        if (this.announcer?.announce(ev)) spoken = true;
+      }
       if (currentThreatCount > this.knownThreats) {
-        this.cue("alert");
+        if (!spoken) this.cue("alert");
         const added = new Set(this.recentThreats);
         for (let i = this.knownThreats; i < currentThreatCount; i++) {
           const inst = next.game?.threats[i]?.instance;
@@ -865,23 +891,25 @@ export class ConsoleStore {
           this.recentThreats = new Set();
         }, 4000);
       }
-      if ((next.phase ?? 0) > this.knownPhase) this.cue("lock");
+      if ((next.phase ?? 0) > this.knownPhase && !spoken) this.cue("lock");
       if (announcements.length > this.knownAnnouncements) {
         const latestEvent = announcements.at(-1)?.event;
         if (
           latestEvent &&
           !(latestEvent.type === "phase-start" && latestEvent.phase === 1)
         ) {
-          if (latestEvent.type === "phase-warning") this.cue("alert");
-          else if (
-            latestEvent.type === "incoming-data" ||
-            latestEvent.type === "data-transfer"
-          )
-            this.cue("place");
-          else if (latestEvent.type === "communications-down")
-            this.cue("fail");
-          else if (latestEvent.type === "communications-restored")
-            this.cue("system-ok");
+          if (!spoken) {
+            if (latestEvent.type === "phase-warning") this.cue("alert");
+            else if (
+              latestEvent.type === "incoming-data" ||
+              latestEvent.type === "data-transfer"
+            )
+              this.cue("place");
+            else if (latestEvent.type === "communications-down")
+              this.cue("fail");
+            else if (latestEvent.type === "communications-restored")
+              this.cue("system-ok");
+          }
           this.showToast(latestEvent);
         }
       }
@@ -892,14 +920,20 @@ export class ConsoleStore {
       if (
         !this.host?.tutorial &&
         this.knownStage === "programming" &&
-        next.stage === "resolution" &&
-        this.seat === 0 &&
-        !next.game?.resolution?.outcome &&
-        nextReplay === null
+        next.stage === "resolution"
       ) {
-        this.autoMode = "all";
-        this.nextAutoAt = performance.now() + 420;
-        this.cue("start");
+        const spokenEnd = this.announcer?.announce({ type: "mission-complete" });
+        if (
+          this.seat === 0 &&
+          !next.game?.resolution?.outcome &&
+          nextReplay === null
+        ) {
+          this.autoMode = "all";
+          this.nextAutoAt = performance.now() + 420;
+          if (!spokenEnd) this.cue("start");
+        }
+      } else if (next.stage !== "programming" && next.stage !== "resolution") {
+        this.announcer?.stop();
       }
       this.knownThreats = currentThreatCount;
       this.knownPhase = next.phase ?? 0;
@@ -1266,6 +1300,7 @@ export class ConsoleStore {
     if (prefs.sound !== undefined) {
       this.sound = !!prefs.sound;
       this.audio?.enable(this.sound);
+      this.announcer?.enable(this.sound);
     }
     if (prefs.locale) return this.language.set(prefs.locale);
   }
@@ -1373,6 +1408,7 @@ export class ConsoleStore {
     this.replay.pause();
     this.effects?.destroy();
     this.audio?.destroy();
+    this.announcer?.destroy();
     this.language.destroy();
     for (const id of this.intervals) clearInterval(id);
     this.intervals = [];

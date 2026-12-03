@@ -8,7 +8,10 @@ import { missionSummaries } from "../src/missions.js";
 await mkdir("dist", { recursive: true });
 await rm("dist/locales", { recursive: true, force: true });
 await mkdir("dist/locales", { recursive: true });
+await rm("dist/voices", { recursive: true, force: true });
+await mkdir("dist/voices/en", { recursive: true });
 const locales = {};
+const voices = {};
 const source = JSON.parse(await readFile("preview/locales/en.json", "utf8"));
 const placeholders = (text) =>
   [...text.matchAll(/\{\w+\}/g)]
@@ -35,6 +38,15 @@ for (const file of (await readdir("preview/locales")).filter((file) =>
   locales[locale] = `locales/${locale}.${hash}.json`;
   await writeFile(`dist/${locales[locale]}`, content);
 }
+for (const file of (await readdir("preview/voices/en")).filter((file) =>
+  file.endsWith(".mp3"),
+)) {
+  const bytes = await readFile(`preview/voices/en/${file}`);
+  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+  const id = file.slice(0, -4);
+  voices[id] = `voices/en/${id}.${hash}.mp3`;
+  await writeFile(`dist/${voices[id]}`, bytes);
+}
 const result = await build({
   entryPoints: ["bgs/viewer.js"],
   bundle: true,
@@ -47,6 +59,7 @@ const result = await build({
   define: {
     "import.meta.url": "document.currentScript.src",
     BGS_LOCALES: JSON.stringify(locales),
+    BGS_VOICES: JSON.stringify(voices),
     BGS_MISSIONS: JSON.stringify(
       missionSummaries.map(({ id, title, doubleActions, phaseEndsMs }) => ({
         id,

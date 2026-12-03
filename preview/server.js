@@ -497,6 +497,17 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
         res.end(await readFile(new URL(`.${url.pathname}`, import.meta.url)));
         return;
       }
+      if (
+        req.method === "GET" &&
+        /^\/voices\/en\/[a-z0-9-]+\.mp3$/.test(url.pathname)
+      ) {
+        res.writeHead(200, {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "no-store",
+        });
+        res.end(await readFile(new URL(`.${url.pathname}`, import.meta.url)));
+        return;
+      }
       if (req.method === "GET" && url.pathname === "/learn") {
         res.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store" });
         return res.end('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Alert</title></head><body><script type="module" src="/tutorial-bundle.js"></script></body></html>');
@@ -534,6 +545,7 @@ export function createPreviewServer({ clock = Date.now, storagePath } = {}) {
         "/resolution-effects.js": "resolution-effects.js",
         "/replay.js": "replay.js",
         "/sound.js": "sound.js",
+        "/announcer.js": "announcer.js",
         "/i18n.js": "i18n.js",
         "/locales/en.json": "locales/en.json",
         "/locales/fr.json": "locales/fr.json",
